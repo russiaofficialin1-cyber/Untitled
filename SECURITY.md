@@ -20,6 +20,14 @@
 | Secrets | `.env` only, git-ignored, excluded from app archives; production refuses the default session secret |
 | Recovery | Verified backups, retention policy, restored-into-scratch drill |
 
+## Preview framing scope
+
+The cloud preview panel embeds the site in an iframe, so development responses carry
+`frame-ancestors 'self' https://*.style.dev http://*.style.dev` (extendable with `PREVIEW_FRAME_ANCESTORS`)
+and omit `X-Frame-Options`. **Production is unaffected:** it sends `frame-ancestors 'none'` and
+`X-Frame-Options: SAMEORIGIN`, so the live site cannot be framed at all. Keep those two branches
+separate when editing `src/app.js`; `tests/12-frontend-assets.test.js` asserts both properties.
+
 ## Operator responsibilities
 
 - Give every administrator a named account with the minimum role; no shared logins.

@@ -53,13 +53,19 @@ function collectRoutes() {
   };
 
   const groups = new Map();
+  const seen = new Set();
   const walk = (stack, prefix) => {
     for (const layer of stack) {
       if (layer.route) {
         const p = prefix + (layer.route.path === '/' ? '' : layer.route.path);
         const methods = Object.keys(layer.route.methods).filter((m) => m !== '_all').map((m) => m.toUpperCase());
         if (!groups.has(prefix)) groups.set(prefix, []);
-        for (const m of methods) groups.get(prefix).push({ method: m, path: p || '/' });
+        for (const m of methods) {
+          const key = `${m} ${p || '/'}`;
+          if (seen.has(key)) continue; // routers mounted more than once
+          seen.add(key);
+          groups.get(prefix).push({ method: m, path: p || '/' });
+        }
       } else if (layer.name === 'router' && layer.handle && layer.handle.stack) {
         walk(layer.handle.stack, prefix + prefixOf(layer));
       }
@@ -1631,9 +1637,12 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true });
 
   process.stdout.write('Collecting live project data ...\n');
+  // Printed so the figures quoted in the PDFs can be checked against the app.
   const project = collectProject();
   const [database, routes, tests] = [await collectDb(), collectRoutes(), collectTests()];
   const S = { project, db: database, routes, tests, pkg: project.pkg };
+  process.stdout.write(`  schema: ${database.tableCount} tables, ${database.columnCount} columns, ${database.fkCount} foreign keys\n`);
+  process.stdout.write(`  routes: ${routes.total} unique method+path pairs in ${routes.groups.length} mounts\n`);
 
   const docs = buildDocs(S).filter((d) => !only || d.id === only || d.file.toLowerCase().includes(only.toLowerCase()));
   if (!docs.length) throw new Error(`No document matched --only ${only}`);

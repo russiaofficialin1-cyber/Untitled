@@ -10,6 +10,8 @@ node_modules/
 
 # Runtime data
 logs/
+# Local browser-audit screenshots (regenerated on demand)
+artifacts/
 backups/
 uploads/
 !uploads/.gitkeep

@@ -38,8 +38,9 @@
         <% } %>
       </div>
     </nav>
+    <%# Design Studio already has a first-class nav item above, so the header
+        CTA deliberately carries only the account action (no duplicate button). %>
     <div class="nav-cta">
-      <a class="btn btn-outline btn-sm" href="/studio">Design Studio</a>
       <% if (currentUser) { %>
         <a class="btn btn-gold btn-sm" href="/dashboard">My Dashboard</a>
       <% } else { %>

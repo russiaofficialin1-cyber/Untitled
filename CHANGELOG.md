@@ -54,6 +54,38 @@ All notable changes to KRYOFALCON. Dates are UTC.
 - Secrets are environment-only; `.env` is git-ignored and excluded from application archives.
 - Production start-up refuses the default development session secret.
 
+### Fixed (preview + visual verification session)
+- **Blank cloud preview.** The app sent `frame-ancestors 'none'` and `X-Frame-Options: SAMEORIGIN`,
+  so the preview panel could not embed it and showed an empty frame. Development now allows only
+  the preview origins (`*.style.dev`, plus `PREVIEW_FRAME_ANCESTORS` for custom hosts) and drops
+  `X-Frame-Options` (which cannot express a wildcard); production keeps `frame-ancestors 'none'`
+  and `SAMEORIGIN`.
+- Desktop header rendered the mobile CTA block (duplicate Sign In / Register), included a second
+  "Design Studio" button that duplicated a nav item, and wrapped the navigation onto two lines with
+  44–217 px horizontal overflow between 1001 px and 1250 px. Header now runs one line at every width
+  from 1280 px, with the drawer taking over below 1150 px.
+- Hero outline buttons were invisible on the navy hero (dark text on dark background); a scoped
+  light variant fixes the contrast.
+- Bottle mockup labels overflowed the label panel and the vertical brand text spilled outside it;
+  label geometry is now derived from the bottle and every text run is width-fitted, with the size
+  badge text fitted to its circle.
+- `/js/vendor/JsBarcode.all.min.js` returned 404, so the studio barcode silently failed under the
+  strict MIME policy. The MIT-licensed JsBarcode 3.12.3 build is now vendored in `public/js/vendor/`.
+- Documentation generator undercounted HTTP routes (reported 91; the app registers 249 unique
+  method+path pairs) — now de-duplicated by method and path, and the counts are printed when the
+  PDFs are generated.
+
+### Security
+- Rotated the development administrator password that had been shared in a chat transcript. It was
+  never committed (verified against git history) and the new value is generated locally by
+  `node scripts/set-admin-password.js`, outside version control.
+
+### Testing
+- Added `tests/12-frontend-assets.test.js`: every asset referenced by the main pages must be served,
+  the studio vendor script must exist, development must permit preview embedding without relaxing
+  `script-src`, and bottle mockups must render width-fitted label text.
+- Suite is now 64 tests, all passing.
+
 ## [Unreleased]
 - Payment provider (PayPal) remains disabled pending owner credentials and explicit approval.
 - Production SMTP delivery requires owner credentials (delivery is logged to `email_logs` meanwhile).

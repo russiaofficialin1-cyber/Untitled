@@ -29,6 +29,16 @@ function createApp() {
   app.set('views', path.join(config.root, 'views'));
   app.disable('x-powered-by');
 
+  // Preview embedding. The site is designed to sit inside the Freebuff cloud
+  // preview panel, which frames it from a *.style.dev origin. Production keeps
+  // the strict "no embedding at all" policy; development allows only the
+  // preview origins (override with PREVIEW_FRAME_ANCESTORS) plus same-origin.
+  const previewAncestors = (process.env.PREVIEW_FRAME_ANCESTORS || '')
+    .split(',').map((v) => v.trim()).filter(Boolean);
+  const frameAncestors = config.isProd
+    ? ["'none'"]
+    : ["'self'", ...(previewAncestors.length ? previewAncestors : ['https://*.style.dev', 'http://*.style.dev'])];
+
   app.use(helmet({
     contentSecurityPolicy: {
       directives: {
@@ -39,13 +49,16 @@ function createApp() {
         fontSrc: ["'self'"],
         connectSrc: ["'self'"],
         objectSrc: ["'none'"],
-        frameAncestors: ["'none'"],
+        frameAncestors,
         baseUri: ["'self'"],
         formAction: ["'self'"],
       },
     },
     crossOriginEmbedderPolicy: false,
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    // X-Frame-Options cannot express a wildcard origin, and it would override
+    // the policy above inside the preview panel. Production keeps SAMEORIGIN.
+    frameguard: config.isProd ? { action: 'sameorigin' } : false,
   }));
   app.use(compression());
   app.use(express.urlencoded({ extended: true, limit: '1mb' })); // extended: arrays/objects for forms like quantity slabs

@@ -95,6 +95,10 @@ p { margin: 0 0 1em; }
 .btn-outline { border-color: var(--gold-500); color: var(--navy-800); background: transparent; }
 .btn-outline:hover { background: rgba(201, 162, 39, 0.08); color: var(--navy-900); }
 .section-dark .btn-outline { color: var(--gold-300); }
+/* The hero sits on the navy gradient, so outline buttons need the light
+   variant there — otherwise their dark text is invisible on navy. */
+.hero .btn-outline, .hero .btn-outline:hover { color: var(--gold-200); border-color: rgba(201, 162, 39, 0.75); }
+.hero .btn-outline:hover { background: rgba(201, 162, 39, 0.14); }
 .btn-sm { padding: 0.42rem 1rem; font-size: 0.84rem; }
 .btn-danger { background: var(--danger); color: #fff; }
 .btn-block { width: 100%; }
@@ -113,25 +117,37 @@ p { margin: 0 0 1em; }
   background: rgba(7, 20, 38, 0.92); backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(201, 162, 39, 0.28);
 }
-.site-header .container { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 68px; }
+/* The header runs wider than the content grid so the full navigation and the
+   call-to-action buttons stay on one line on laptops and desktops. */
+.site-header .container {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.75rem; min-height: 68px; flex-wrap: nowrap;
+  width: min(1320px, 96%);
+}
 .brand { display: flex; align-items: center; gap: 0.65rem; }
 .brand img { height: 46px; width: auto; }
 .brand-fallback { font-family: var(--font-display); font-weight: bold; font-size: 1.3rem; letter-spacing: 2.5px; color: var(--gold-400); }
 
-.nav { display: flex; align-items: center; gap: 0.2rem; flex-wrap: wrap; }
+.nav { display: flex; align-items: center; gap: 0.1rem; flex-wrap: nowrap; }
 .nav a {
-  color: #d7e3f2; padding: 0.5rem 0.72rem; border-radius: 8px;
-  font-size: 0.9rem; font-weight: 600; letter-spacing: 0.2px;
+  color: #d7e3f2; padding: 0.45rem 0.58rem; border-radius: 8px; white-space: nowrap;
+  font-size: 0.87rem; font-weight: 600; letter-spacing: 0.2px;
 }
 .nav a:hover, .nav a.active { color: var(--gold-300); background: rgba(201, 162, 39, 0.10); }
-.nav-cta { display: flex; gap: 0.5rem; align-items: center; }
+.nav-cta { display: flex; gap: 0.5rem; align-items: center; flex-shrink: 0; }
+.nav-cta .btn { white-space: nowrap; }
+.brand { flex-shrink: 0; }
+/* The in-menu CTA block belongs to the mobile drawer only; without this the
+   desktop header renders a second set of Sign In / Register buttons and the
+   extra width forces the navigation to wrap onto a second line. */
+.nav .nav-cta-mobile { display: none; }
 
 .nav-toggle {
   display: none; background: none; border: 1px solid rgba(201,162,39,.4); border-radius: 8px;
   color: var(--gold-300); font-size: 1.35rem; padding: 0.15rem 0.6rem; cursor: pointer;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1150px) {
   .nav-toggle { display: block; }
   .nav {
     position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch;

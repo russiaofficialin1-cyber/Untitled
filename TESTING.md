@@ -27,6 +27,7 @@ loads, so a test run cannot touch development or production data. Each file runs
 | `09-ratelimit.test.js` | Login, admin login, OTP and enquiry limiter thresholds |
 | `10-backup.test.js` | Dump validity, restore drill into a scratch DB, retention safety, archive exclusions |
 | `11-isolation.test.js` | Test/development database isolation |
+| `12-frontend-assets.test.js` | Every referenced asset is served, studio vendor script present, preview framing allowed in development only, bottle labels width-fitted |
 
 ## Latest executed run
 
@@ -40,7 +41,24 @@ DML result destructuring, validator rule factories and plain-value rules, `Valid
 breaking the error handler, wrong account API mount, missing `doc.end()` on PDF streams, redundant
 `JSON.parse` on JSON columns, OTP Date comparison, and the shared customer/admin login limiter.
 
-## Manual checks (no browser automation here)
+## Browser checks (executed with headless Chromium)
+
+Run locally against the dev server, these checks found and verified the fixes for the blank preview,
+the broken header and the missing studio script:
+
+| Check | Result |
+| --- | --- |
+| All 36 public routes | 200, real text, no console errors, no failed requests |
+| Admin sign-in, dashboard, orders, pricing, designs, compliance, CMS, health | Rendered and permission-checked |
+| Admin sign-out (POST form) | Session cleared, `/admin` redirects to login |
+| Registration → email OTP → verification → dashboard | Completed end to end |
+| Design studio while signed in | Loads with its canvas and vendor script |
+| Header at 1440 / 1366 / 1280 / 1200 / 1151 / 390 px | Single-line navigation or drawer, no horizontal overflow |
+
+Not covered in the browser: TOTP enrolment flow and real SMTP delivery (need owner credentials),
+and print production.
+
+## Manual checks still recommended
 
 | Check | How |
 | --- | --- |
