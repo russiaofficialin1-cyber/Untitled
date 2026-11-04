@@ -1,0 +1,221 @@
+<%- include('../partials/head', { title: 'My Dashboard — KRYOFALCON' }) %>
+<%- include('../partials/header') %>
+
+<%
+  var initialTab = (typeof tab !== 'undefined' && tab) ? tab : 'overview';
+%>
+
+<div class="page-hero" style="padding:2rem 0">
+  <div class="container">
+    <span class="eyebrow" style="color:var(--ice-400)">Customer portal</span>
+    <h1>My Dashboard</h1>
+    <p><%= profile && profile.full_name ? profile.full_name : (currentUser ? currentUser.email : '') %>
+       <% if (profile && profile.category_name) { %> · <%= profile.category_name %><% } %></p>
+  </div>
+</div>
+
+<div class="dash-layout">
+  <nav class="dash-nav" id="dash-nav">
+    <button data-tab="overview" class="active">🏠 Overview</button>
+    <button data-tab="designs">🎨 My Designs <span class="badge-count"><%= counts.designs || 0 %></span></button>
+    <button data-tab="quotations">📄 Quotations <span class="badge-count"><%= counts.quotations || 0 %></span></button>
+    <button data-tab="orders">📦 Orders <span class="badge-count"><%= counts.orders || 0 %></span></button>
+    <button data-tab="payments">💳 Payments</button>
+    <button data-tab="enquiries">✉️ Enquiries <span class="badge-count"><%= counts.enquiries || 0 %></span></button>
+    <button data-tab="addresses">📍 Addresses</button>
+    <button data-tab="logos">🖼 Logos &amp; uploads</button>
+    <button data-tab="complaints">⚠️ Complaints</button>
+    <button data-tab="profile">👤 Profile</button>
+    <button data-tab="support">💬 Support</button>
+    <a href="/studio">🎨 Open Design Studio →</a>
+    <form method="POST" action="/logout"><button type="submit" class="dash-logout">🚪 Sign out</button></form>
+  </nav>
+
+  <main class="dash-main">
+
+    <!-- ============================= OVERVIEW ============================ -->
+    <section data-panel="overview" class="dash-panel">
+      <% if (counts && counts.paymentsDue) { %>
+        <div class="alert alert-warning">
+          <strong><%= counts.paymentsDue %> order(s) await 50% advance payment verification.</strong>
+          Upload your payment proof from the Payments tab — production begins only after our team verifies it.
+        </div>
+      <% } %>
+      <div class="grid grid-4" style="gap:0.9rem">
+        <div class="stat-card"><span class="stat-num"><%= counts.designs || 0 %></span><span class="stat-label">Saved designs</span></div>
+        <div class="stat-card"><span class="stat-num"><%= counts.designsApproved || 0 %></span><span class="stat-label">Approved artworks</span></div>
+        <div class="stat-card"><span class="stat-num"><%= counts.quotations || 0 %></span><span class="stat-label">Quotations</span></div>
+        <div class="stat-card"><span class="stat-num"><%= counts.orders || 0 %></span><span class="stat-label">Orders</span></div>
+      </div>
+
+      <h2 style="margin-top:1.6rem">How an order moves</h2>
+      <ol class="steps">
+        <li><strong>Design</strong> — create your bottle in the Studio and submit for review.</li>
+        <li><strong>Approval</strong> — review corrections, then give final approval to lock the artwork.</li>
+        <li><strong>Quotation</strong> — our team sends a written quotation (price, freight, MOQ, timeline).</li>
+        <li><strong>Advance</strong> — accept the quotation and pay 50%; we verify it manually.</li>
+        <li><strong>Production</strong> — batch, fill, cap, quality-check and pack.</li>
+        <li><strong>Dispatch</strong> — shipped with tracking; invoice and artwork available to download.</li>
+      </ol>
+
+      <% if (recentNotices && recentNotices.length) { %>
+        <h2 style="margin-top:1.4rem">Recent notifications</h2>
+        <ul class="studio-list">
+          <% recentNotices.forEach(function(n) { %>
+            <li><span><strong><%= n.title %></strong><br><span class="muted"><%= n.body %></span></span>
+            <span class="muted"><%= fmtDate(n.created_at) %></span></li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+
+    <!-- ============================== DESIGNS ============================ -->
+    <section data-panel="designs" class="dash-panel" hidden>
+      <div class="dash-panel-head">
+        <h2>My bottle designs</h2>
+        <a class="btn btn-gold btn-sm" href="/studio">+ New design</a>
+      </div>
+      <div id="list-designs" class="dash-list"><p class="muted">Loading…</p></div>
+    </section>
+
+    <!-- ============================ QUOTATIONS =========================== -->
+    <section data-panel="quotations" class="dash-panel" hidden>
+      <div class="dash-panel-head"><h2>Quotations</h2></div>
+      <div id="list-quotations" class="dash-list"><p class="muted">Loading…</p></div>
+      <div id="quote-detail"></div>
+    </section>
+
+    <!-- =============================== ORDERS ============================ -->
+    <section data-panel="orders" class="dash-panel" hidden>
+      <div class="dash-panel-head"><h2>Orders</h2></div>
+      <div id="list-orders" class="dash-list"><p class="muted">Loading…</p></div>
+      <div id="order-detail"></div>
+    </section>
+
+    <!-- ============================== PAYMENTS =========================== -->
+    <section data-panel="payments" class="dash-panel" hidden>
+      <div class="dash-panel-head"><h2>Payments</h2></div>
+      <div id="list-payments" class="dash-list"><p class="muted">Loading…</p></div>
+      <div class="card" style="margin-top:1.2rem"><div class="card-body">
+        <h3 class="card-title">Submit payment proof</h3>
+        <p class="form-note">Upload the transaction screenshot or receipt. Our team verifies every payment manually — status stays “proof submitted” until then.</p>
+        <form id="payment-form" class="form-grid">
+          <div><label>Order</label><select name="orderId" id="pay-order" required></select></div>
+          <div>
+            <label>Type</label>
+            <select name="type"><option value="advance">50% advance</option><option value="balance">Balance</option><option value="full">Full</option></select>
+          </div>
+          <div><label>Amount (₹) *</label><input name="amount" type="number" min="1" step="0.01" required></div>
+          <div>
+            <label>Method</label>
+            <select name="method"><option value="bank_transfer">Bank transfer</option><option value="upi">UPI</option><option value="cheque">Cheque</option><option value="cash">Cash</option><option value="other">Other</option></select>
+          </div>
+          <div><label>Reference / UTR no.</label><input name="referenceNo" maxlength="120"></div>
+          <div><label>Paid on</label><input name="paidAt" type="date"></div>
+          <div class="full"><label>Proof (image or PDF) *</label><input name="proof" type="file" accept="image/*,application/pdf" required></div>
+          <div class="full"><button class="btn btn-gold">Submit proof</button> <span id="pay-result" class="form-note"></span></div>
+        </form>
+      </div></div>
+    </section>
+
+    <!-- ============================= ENQUIRIES =========================== -->
+    <section data-panel="enquiries" class="dash-panel" hidden>
+      <div class="dash-panel-head">
+        <h2>Enquiries</h2>
+        <a class="btn btn-navy btn-sm" href="/enquiry">+ New enquiry</a>
+      </div>
+      <div id="list-enquiries" class="dash-list"><p class="muted">Loading…</p></div>
+      <div id="enquiry-detail"></div>
+    </section>
+
+    <!-- ============================ ADDRESSES ============================ -->
+    <section data-panel="addresses" class="dash-panel" hidden>
+      <div class="dash-panel-head"><h2>Delivery addresses</h2></div>
+      <div id="list-addresses" class="dash-list"><p class="muted">Loading…</p></div>
+      <div class="card" style="margin-top:1.2rem"><div class="card-body">
+        <h3 class="card-title">Add address</h3>
+        <form id="address-form" class="form-grid" method="POST" action="/api/account/addresses">
+          <div><label>Label</label><select name="label"><option>Home</option><option>Office</option><option>Warehouse</option><option>Site</option><option>Other</option></select></div>
+          <div><label>Contact name</label><input name="contact_name" maxlength="160"></div>
+          <div><label>Phone</label><input name="phone" maxlength="25"></div>
+          <div><label>PIN code *</label><input name="pincode" pattern="\d{6}" required maxlength="6"></div>
+          <div class="full"><label>Address line 1 *</label><input name="address_line1" required maxlength="255"></div>
+          <div class="full"><label>Address line 2</label><input name="address_line2" maxlength="255"></div>
+          <div><label>City *</label><input name="city" required maxlength="120"></div>
+          <div><label>State</label><input name="state" value="Uttar Pradesh" maxlength="120"></div>
+          <div class="full"><label><input type="checkbox" name="is_default" value="1" style="width:auto"> Make default</label></div>
+          <div class="full"><button class="btn btn-gold">Save address</button> <span id="addr-result" class="form-note"></span></div>
+        </form>
+      </div></div>
+    </section>
+
+    <!-- =============================== LOGOS ============================= -->
+    <section data-panel="logos" class="dash-panel" hidden>
+      <div class="dash-panel-head"><h2>Logo library</h2></div>
+      <p class="form-note">Upload once, reuse in any design.</p>
+      <form id="logo-form" class="form-grid" style="max-width:520px">
+        <div class="full"><label>Logo file (PNG / JPG / WebP)</label><input name="file" type="file" accept="image/png,image/jpeg,image/webp" required></div>
+        <div class="full"><button class="btn btn-gold">Upload logo</button> <span id="logo-result" class="form-note"></span></div>
+      </form>
+      <div id="list-logos" class="logo-grid" style="margin-top:1.2rem"><p class="muted">Loading…</p></div>
+    </section>
+
+    <!-- ============================= COMPLAINTS ========================== -->
+    <section data-panel="complaints" class="dash-panel" hidden>
+      <div class="dash-panel-head"><h2>Complaints</h2></div>
+      <div id="list-complaints" class="dash-list"><p class="muted">Loading…</p></div>
+      <div class="card" style="margin-top:1.2rem"><div class="card-body">
+        <h3 class="card-title">Raise a complaint</h3>
+        <form id="complaint-form" class="form-grid">
+          <div>
+            <label>Category</label>
+            <select name="category"><option value="product">Product</option><option value="delivery">Delivery</option><option value="service">Service</option><option value="billing">Billing</option></select>
+          </div>
+          <div><label>Related order no. (optional)</label><input name="orderRef" maxlength="40"></div>
+          <div class="full"><label>Subject *</label><input name="subject" required maxlength="255"></div>
+          <div class="full"><label>Description *</label><textarea name="description" required minlength="10" maxlength="5000"></textarea></div>
+          <div class="full"><button class="btn btn-gold">Submit complaint</button> <span id="cmp-result" class="form-note"></span></div>
+        </form>
+      </div></div>
+    </section>
+
+    <!-- ============================== PROFILE ============================ -->
+    <section data-panel="profile" class="dash-panel" hidden>
+      <div class="dash-panel-head"><h2>Profile</h2></div>
+      <div class="card"><div class="card-body">
+        <form id="profile-form" class="form-grid" method="POST" data-method="PUT" action="/api/account/me">
+          <div><label>Full name *</label><input name="full_name" required maxlength="160" value="<%= profile ? profile.full_name || '' : '' %>"></div>
+          <div><label>Phone</label><input name="phone" maxlength="25" value="<%= profile ? profile.phone || '' : '' %>"></div>
+          <div><label>Company</label><input name="company_name" maxlength="190" value="<%= profile ? profile.company_name || '' : '' %>"></div>
+          <div><label>Website</label><input name="website" maxlength="190" value="<%= profile ? profile.website || '' : '' %>"></div>
+          <div class="full"><label>Email</label><input value="<%= currentUser ? currentUser.email : '' %>" readonly></div>
+          <div class="full"><button class="btn btn-gold">Save profile</button> <span id="prof-result" class="form-note"></span></div>
+        </form>
+      </div></div>
+    </section>
+
+    <!-- =============================== SUPPORT =========================== -->
+    <section data-panel="support" class="dash-panel" hidden>
+      <div class="dash-panel-head"><h2>Contact support</h2></div>
+      <div class="card"><div class="card-body">
+        <p class="form-note">We respond on business days. For urgent matters use the phone or WhatsApp numbers on the <a href="/contact">contact page</a>.</p>
+        <form id="support-form" class="form-grid" method="POST" action="/api/account/support">
+          <div>
+            <label>Topic</label>
+            <select name="topic"><option value="support">Support</option><option value="callback">Callback request</option><option value="complaint">Complaint</option><option value="feedback">Feedback</option></select>
+          </div>
+          <div><label>Subject *</label><input name="subject" required maxlength="255"></div>
+          <div class="full"><label>Message *</label><textarea name="message" required minlength="5" maxlength="4000"></textarea></div>
+          <div class="full"><button class="btn btn-gold">Send</button> <span id="sup-result" class="form-note"></span></div>
+        </form>
+      </div></div>
+    </section>
+
+  </main>
+</div>
+
+<link rel="stylesheet" href="/css/dashboard.css?v=1">
+<input type="hidden" id="dash-boot" value="<%= initialTab %>">
+<script src="/js/account.js" defer></script>
+
+<%- include('../partials/footer') %>

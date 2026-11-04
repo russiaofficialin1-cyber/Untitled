@@ -1,0 +1,71 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted">Everything needing attention today, across designs, sales, production and compliance.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-navy btn-sm" href="/admin/designs">Review designs</a>
+    <a class="btn btn-gold btn-sm" href="/admin/quotations/new">New quotation</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <a class="stat-tile" href="/admin/designs"><span class="stat-tile-num"><%= stats.pendingDesigns %></span><span class="stat-tile-label">Designs awaiting review</span></a>
+  <a class="stat-tile" href="/admin/enquiries?status=new"><span class="stat-tile-num"><%= stats.newEnquiries %></span><span class="stat-tile-label">New enquiries</span></a>
+  <a class="stat-tile" href="/admin/quotations?status=sent"><span class="stat-tile-num"><%= stats.quotesSent %></span><span class="stat-tile-label">Quotations sent</span></a>
+  <a class="stat-tile" href="/admin/orders?status=advance_payment_pending"><span class="stat-tile-num"><%= stats.advancePending %></span><span class="stat-tile-label">Advance payment pending</span></a>
+  <a class="stat-tile" href="/admin/production"><span class="stat-tile-num"><%= stats.ordersInProduction %></span><span class="stat-tile-label">Orders in production</span></a>
+  <a class="stat-tile" href="/admin/payments?status=proof_submitted"><span class="stat-tile-num"><%= stats.paymentProofs %></span><span class="stat-tile-label">Payment proofs to verify</span></a>
+  <a class="stat-tile" href="/admin/compliance?status=expired"><span class="stat-tile-num"><%= stats.expiringDocs %></span><span class="stat-tile-label">Expired documents</span></a>
+  <a class="stat-tile" href="/admin/compliance"><span class="stat-tile-num"><%= stats.expSoon %></span><span class="stat-tile-label">Expiring in 60 days</span></a>
+  <a class="stat-tile" href="/admin/inventory"><span class="stat-tile-num"><%= stats.lowStock %></span><span class="stat-tile-label">Low-stock items</span></a>
+  <a class="stat-tile" href="/admin/quality"><span class="stat-tile-num"><%= stats.openComplaints %></span><span class="stat-tile-label">Open complaints</span></a>
+  <a class="stat-tile" href="/admin/orders"><span class="stat-tile-num"><%= stats.todaysOrders %></span><span class="stat-tile-label">Orders today</span></a>
+  <a class="stat-tile" href="/admin/customers"><span class="stat-tile-num"><%= stats.totalCustomers %></span><span class="stat-tile-label">Registered customers</span></a>
+</div>
+
+<div class="grid grid-2" style="margin-top:1.4rem;gap:1.2rem">
+  <div class="card">
+    <div class="card-body">
+      <h3 class="card-title">Verified revenue</h3>
+      <p style="font-size:1.8rem;font-family:Georgia,serif;color:var(--gold-700);margin:0.3rem 0">
+        <%= inr(stats.verifiedPayments) %>
+      </p>
+      <p class="form-note">Only manually verified payments count — submitted proofs are excluded.</p>
+      <a class="btn btn-outline btn-sm" href="/admin/payments">Open payments →</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h3 class="card-title">Recent activity</h3>
+      <ul class="admin-activity">
+        <% recentActivity.forEach(function(a) { %>
+          <li>
+            <span><strong><%= a.action %></strong><% if (a.summary) { %> — <%= a.summary %><% } %></span>
+            <span class="muted"><%= a.entity ? a.entity + (a.entity_id ? '#' + a.entity_id : '') + ' · ' : '' %><%= fmtDate(a.created_at) %></span>
+          </li>
+        <% }) %>
+      </ul>
+      <a class="btn btn-outline btn-sm" href="/admin/logs">All logs →</a>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.2rem">
+  <div class="card-body">
+    <h3 class="card-title">Quick actions</h3>
+    <div class="admin-quick">
+      <a class="btn btn-outline" href="/admin/products/new">+ Product</a>
+      <a class="btn btn-outline" href="/admin/templates">Templates</a>
+      <a class="btn btn-outline" href="/admin/cms-content">Founders &amp; content</a>
+      <a class="btn btn-outline" href="/admin/media">Banners &amp; posters</a>
+      <a class="btn btn-outline" href="/admin/compliance">Licence documents</a>
+      <a class="btn btn-outline" href="/admin/backups">Run backup</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

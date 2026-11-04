@@ -1,0 +1,53 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div><h1>Enquiries</h1><p class="muted">Website forms, bulk quotes, distributor &amp; dealer applications.</p></div>
+</div>
+
+<div class="admin-tabs">
+  <a href="/admin/enquiries" class="<%= !query.status ? 'active' : '' %>">All</a>
+  <% ['new','in_progress','quoted','converted','closed'].forEach(function(s) { %>
+    <a href="/admin/enquiries?status=<%= s %>" class="<%= query.status === s ? 'active' : '' %>"><%= s.replace(/_/g,' ') %></a>
+  <% }) %>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" action="/admin/enquiries" style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:flex-end">
+    <div class="field"><label>Search</label><input name="q" value="<%= query.q || '' %>" placeholder="subject, name, email"></div>
+    <div class="field">
+      <label>Type</label>
+      <select name="type">
+        <option value="">Any</option>
+        <% ['general','bulk','distributor','dealer','sample','support'].forEach(function(t) { %>
+          <option value="<%= t %>" <%= query.type === t ? 'selected' : '' %>><%= t %></option>
+        <% }) %>
+      </select>
+    </div>
+    <button class="btn btn-navy btn-sm">Filter</button>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Ref</th><th>Subject</th><th>Contact</th><th>Type</th><th>Category</th><th>Status</th><th>Received</th><th></th></tr></thead>
+    <tbody>
+      <% enquiries.forEach(function(e) { %>
+        <tr>
+          <td>KFY-ENQ-<%= String(e.id).padStart(5, '0') %></td>
+          <td><strong><%= e.subject %></strong></td>
+          <td><%= e.contact_name %><br><small class="muted"><%= e.contact_email %></small></td>
+          <td><span class="pill pill-ice"><%= e.type %></span></td>
+          <td><%= e.category_name || '—' %></td>
+          <td><span class="pill <%= e.status === 'new' ? 'pill-gold' : e.status === 'converted' ? 'pill-green' : 'pill-grey' %>"><%= e.status.replace(/_/g,' ') %></span></td>
+          <td><%= fmtDate(e.created_at) %></td>
+          <td><a class="btn btn-navy btn-sm" href="/admin/enquiries/<%= e.id %>">Open</a></td>
+        </tr>
+      <% }) %>
+      <% if (!enquiries.length) { %><tr><td colspan="8" class="muted">No enquiries match.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pagination', { meta: meta, query: query }) %>
+
+<%- include('partials/foot') %>

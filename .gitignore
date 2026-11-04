@@ -1,0 +1,29 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies
+node_modules/
+
+# Runtime data
+logs/
+backups/
+uploads/
+!uploads/.gitkeep
+
+# Local MySQL server binaries & data (development sandbox only)
+tools/
+mysql-*.tar.xz
+
+# Test / OS noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+coverage/
+
+# Build output
+dist/

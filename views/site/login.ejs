@@ -1,0 +1,30 @@
+<%- include('../partials/head', { title: 'Sign In — KRYOFALCON' }) %>
+<%- include('../partials/header') %>
+
+<div class="auth-wrap">
+  <div class="auth-card fade-in">
+    <h1>Sign In</h1>
+    <p class="muted" style="margin-bottom:1.2rem">Access your designs, quotations and orders.</p>
+    <% if (notice) { %><div class="alert alert-<%= notice.type === 'success' ? 'success' : 'info' %>"><%= notice.text %></div><% } %>
+    <form method="POST" action="/login" class="form-grid">
+      <div class="full">
+        <label>Email address *</label>
+        <input type="email" name="email" required autofocus autocomplete="email"
+               value="<%= formBody && formBody.email ? formBody.email : '' %>">
+        <% if (formErrors && formErrors.email) { %><span class="field-error"><%= formErrors.email %></span><% } %>
+      </div>
+      <div class="full">
+        <label>Password *</label>
+        <input type="password" name="password" required autocomplete="current-password">
+        <% if (formErrors && formErrors.password) { %><span class="field-error"><%= formErrors.password %></span><% } %>
+      </div>
+      <div class="full" style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap">
+        <a href="/forgot-password" style="font-size:0.88rem">Forgot password?</a>
+        <button class="btn btn-gold" type="submit">Sign In</button>
+      </div>
+    </form>
+    <p class="form-note" style="margin-top:1rem">New to KRYOFALCON? <a href="/register">Create an account</a> — verified by email OTP only.</p>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

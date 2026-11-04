@@ -1,0 +1,154 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1><%= customer.full_name || customer.email %></h1>
+    <p class="muted"><%= customer.email %> · joined <%= fmtDate(customer.created_at) %>
+      <% if (customer.last_login_at) { %> · last login <%= fmtDateTime(customer.last_login_at) %><% } %></p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/admin/customers">← Customers</a>
+  </div>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start">
+  <!-- Profile -->
+  <div class="admin-form-card">
+    <h3>Profile</h3>
+    <table class="kv-table">
+      <tr><th>Company</th><td><%= customer.company_name || '—' %></td></tr>
+      <tr><th>Phone</th><td><%= customer.phone || '—' %></td></tr>
+      <tr><th>Website</th><td><%= customer.website || '—' %></td></tr>
+      <tr><th>GSTIN</th><td><%= customer.gstin || '—' %></td></tr>
+      <tr><th>Category</th><td><%= customer.category_name || '—' %></td></tr>
+      <tr><th>Status</th><td><span class="pill <%= customer.status === 'active' ? 'pill-green' : 'pill-red' %>"><%= customer.status %></span></td></tr>
+    </table>
+
+    <h3 style="margin-top:1.2rem">Account status</h3>
+    <div style="display:flex;gap:0.5rem">
+      <% ['active','blocked','pending'].forEach(function(s) { %>
+        <button class="btn <%= customer.status === s ? 'btn-navy' : 'btn-outline' %> btn-sm"
+          data-action="customer-status" data-id="<%= customer.id %>" data-status="<%= s %>"><%= s %></button>
+      <% }) %>
+    </div>
+
+    <h3 style="margin-top:1.2rem">Add CRM note</h3>
+    <form method="POST" action="/admin/customers/<%= customer.id %>/note" data-busy>
+      <textarea name="note" rows="3" required minlength="2" maxlength="2000" placeholder="follow-up note…"></textarea>
+      <button class="btn btn-gold btn-sm" style="margin-top:0.5rem">Add note</button>
+    </form>
+
+    <ul class="timeline" style="margin-top:1rem">
+      <% notes.forEach(function(n) { %>
+        <li>
+          <div><%= n.note %></div>
+          <small class="muted"><%= n.admin_name || 'admin' %> · <%= fmtDateTime(n.created_at) %></small>
+        </li>
+      <% }) %>
+      <% if (!notes.length) { %><li class="muted">No notes yet.</li><% } %>
+    </ul>
+  </div>
+
+  <div>
+    <!-- Addresses -->
+    <div class="admin-form-card">
+      <h3>Addresses</h3>
+      <% if (!addresses.length) { %><p class="muted">No saved addresses.</p><% } %>
+      <% addresses.forEach(function(a) { %>
+        <div class="address-card">
+          <strong><%= a.label || 'Address' %><%= a.is_default ? ' · default' : '' %></strong>
+          <div><%= [a.line1, a.line2, a.city, a.state, a.pincode].filter(Boolean).join(', ') %></div>
+          <small class="muted"><%= a.phone || '' %></small>
+        </div>
+      <% }) %>
+    </div>
+
+    <!-- Orders / quotations -->
+    <div class="admin-form-card">
+      <h3>Orders</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order</th><th>Status</th><th>Total</th><th>Date</th></tr></thead>
+          <tbody>
+            <% orders.forEach(function(o) { %>
+              <tr>
+                <td><a href="/admin/orders/<%= o.id %>"><%= o.order_number %></a></td>
+                <td><span class="pill pill-ice"><%= (o.status || '').replace(/_/g,' ') %></span></td>
+                <td><%= inr(o.total) %></td>
+                <td><small><%= fmtDate(o.created_at) %></small></td>
+              </tr>
+            <% }) %>
+            <% if (!orders.length) { %><tr><td colspan="4" class="muted">No orders.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:1rem">Quotations</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Quote</th><th>Status</th><th>Total</th><th>Date</th></tr></thead>
+          <tbody>
+            <% quotations.forEach(function(q) { %>
+              <tr>
+                <td><a href="/admin/quotations/<%= q.id %>"><%= q.quote_number %></a></td>
+                <td><span class="pill pill-gold"><%= (q.status || '').replace(/_/g,' ') %></span></td>
+                <td><%= inr(q.total) %></td>
+                <td><small><%= fmtDate(q.created_at) %></small></td>
+              </tr>
+            <% }) %>
+            <% if (!quotations.length) { %><tr><td colspan="4" class="muted">No quotations.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-3" style="gap:1.2rem;align-items:start;margin-top:1.2rem">
+  <!-- Designs -->
+  <div class="admin-form-card">
+    <h3>Saved designs</h3>
+    <% designs.forEach(function(d) { %>
+      <div class="list-row">
+        <div>
+          <strong><%= d.title || 'Untitled' %></strong><br>
+          <small class="muted"><%= (d.status || '').replace(/_/g,' ') %><%= d.locked_at ? ' · locked' : '' %></small>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/admin/designs/<%= d.id %>">Open</a>
+      </div>
+    <% }) %>
+    <% if (!designs.length) { %><p class="muted">No designs.</p><% } %>
+  </div>
+
+  <!-- Enquiries -->
+  <div class="admin-form-card">
+    <h3>Enquiries</h3>
+    <% enquiries.forEach(function(e) { %>
+      <div class="list-row">
+        <div>
+          <strong><%= e.subject || e.type %></strong><br>
+          <small class="muted"><%= e.type %> · <%= e.status %> · <%= fmtDate(e.created_at) %></small>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/admin/enquiries/<%= e.id %>">Open</a>
+      </div>
+    <% }) %>
+    <% if (!enquiries.length) { %><p class="muted">No enquiries.</p><% } %>
+  </div>
+
+  <!-- Complaints -->
+  <div class="admin-form-card">
+    <h3>Complaints</h3>
+    <% complaints.forEach(function(c) { %>
+      <div class="list-row">
+        <div>
+          <strong><%= c.complaint_no %></strong><br>
+          <small class="muted"><%= (c.subject || '').slice(0, 50) %> · <%= c.status %></small>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/admin/quality#complaints">Open</a>
+      </div>
+    <% }) %>
+    <% if (!complaints.length) { %><p class="muted">No complaints.</p><% } %>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

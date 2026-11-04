@@ -1,0 +1,61 @@
+<%- include('../partials/head', { title: title, meta: page ? { description: page.meta_description, keywords: page.meta_keywords } : null }) %>
+<%- include('../partials/header') %>
+
+<div class="page-hero">
+  <div class="container">
+    <h1><%= page ? (page.hero_title || page.title) : 'Our Products' %></h1>
+    <p><%= page ? page.hero_subtitle : 'Packaged drinking water engineered for every occasion.' %></p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="tmpl-filters">
+      <a href="/products" class="<%= !activeCategory ? 'active' : '' %>">All</a>
+      <% categories.forEach(function(c) { %>
+        <a href="/products?category=<%= c.slug %>" class="<%= activeCategory === c.slug ? 'active' : '' %>"><%= c.name %></a>
+      <% }) %>
+    </div>
+
+    <% if (!products.length) { %>
+      <div class="alert alert-info">No products in this category yet.</div>
+    <% } %>
+
+    <div class="grid grid-3">
+      <% products.forEach(function(p) { %>
+      <article class="card">
+        <div class="card-media">
+          <% if (p.primary_image) { %>
+            <img src="/<%= p.primary_image %>" alt="<%= p.name %>" loading="lazy">
+          <% } else { %>
+            <%- include('../partials/bottles', { heights: [{ h: (p.size_name || '').indexOf('250') >= 0 ? 210 : (p.size_name || '').indexOf('500') >= 0 ? 290 : 380, w: 84, badge: p.badge_text || '' }] }) %>
+          <% } %>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+            <% if (p.category_name) { %><span class="pill pill-grey"><%= p.category_name %></span><% } %>
+            <% if (p.size_name) { %><span class="pill pill-ice"><%= p.size_name %></span><% } %>
+            <% if (!p.in_stock) { %><span class="pill pill-red">Out of stock</span><% } %>
+            <% if (p.offer_label) { %><span class="pill pill-green"><%= p.offer_label %></span><% } %>
+          </div>
+          <h3 class="card-title"><a href="/products/<%= p.slug %>"><%= p.name %></a></h3>
+          <p class="muted" style="font-size:0.9rem;flex:1"><%= p.short_desc || '' %></p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+            <% if (p.price_status === 'published' && p.selling_price) { %>
+              <span class="price-tag"><%= inr(p.selling_price) %><span style="font-size:0.75rem;font-weight:500">/btl</span></span>
+            <% } else { %>
+              <span class="price-on-request">Price on request</span>
+            <% } %>
+            <a class="btn btn-navy btn-sm" href="/products/<%= p.slug %>">Details</a>
+          </div>
+          <p class="form-note">MOQ <%= p.moq_units %> • Carton <%= p.carton_qty %> • SKU <%= p.sku || '—' %></p>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+
+    <%- include('../partials/pagination', { meta: meta, query: query }) %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

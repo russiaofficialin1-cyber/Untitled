@@ -1,0 +1,82 @@
+<%- include('../partials/head', { title: title }) %>
+<%- include('../partials/header') %>
+
+<div class="page-hero">
+  <div class="container">
+    <h1>Contact KRYOFALCON</h1>
+    <p>We respond on business days — usually within 24 hours.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container two-col">
+    <div class="card"><div class="card-body">
+      <h2 style="font-size:1.3rem">Reach us</h2>
+      <p><a href="mailto:<%= brand.supportEmail %>"><strong>✉ <%= brand.supportEmail %></strong></a></p>
+      <% if (contacts.length) { %>
+        <div class="table-wrap" style="box-shadow:none">
+          <table>
+            <thead><tr><th>Purpose</th><th>Number</th></tr></thead>
+            <tbody>
+              <% contacts.forEach(function(c) { %>
+                <tr>
+                  <td><%= c.label %></td>
+                  <td>
+                    <a href="tel:<%= c.number.replace(/\s/g,'') %>"><%= c.number %></a>
+                    <% if (c.whatsapp) { %>
+                      <a href="https://wa.me/<%= c.whatsapp.replace(/\D/g,'') %>" target="_blank" rel="noopener" class="pill pill-green" style="margin-left:8px">WhatsApp</a>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="alert alert-info">Phone numbers are being configured in the admin panel and will appear here.</div>
+      <% } %>
+      <% if (page && page.content) { %><div class="prose" style="margin-top:1rem"><%- page.content %></div><% } %>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <h2 style="font-size:1.3rem">Send a message</h2>
+      <form id="contact-form" class="form-grid">
+        <div>
+          <label>Name *</label>
+          <input name="name" required maxlength="160">
+        </div>
+        <div>
+          <label>Email *</label>
+          <input name="email" type="email" required maxlength="190">
+        </div>
+        <div>
+          <label>Phone</label>
+          <input name="phone" maxlength="25">
+        </div>
+        <div>
+          <label>Topic</label>
+          <select name="topic">
+            <option value="support">Support</option>
+            <option value="callback">Callback request</option>
+            <option value="complaint">Complaint</option>
+            <option value="feedback">Feedback</option>
+          </select>
+        </div>
+        <div class="full">
+          <label>Subject *</label>
+          <input name="subject" required maxlength="255">
+        </div>
+        <div class="full">
+          <label>Message *</label>
+          <textarea name="message" required maxlength="4000"></textarea>
+        </div>
+        <div class="full">
+          <button class="btn btn-gold">Send message</button>
+          <span id="contact-result" style="margin-left:0.7rem"></span>
+        </div>
+      </form>
+    </div></div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

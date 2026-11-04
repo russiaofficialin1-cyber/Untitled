@@ -1,0 +1,137 @@
+<%- include('partials/head', { title: title }) %>
+<%
+  function dv(v) { return v == null ? '' : String(v); }
+  var rows = items.length ? items : [{ description: '', bottle_size_id: null, quantity: 100, unit_price: 0, label_type: '' }];
+%>
+
+<div class="admin-page-head">
+  <div>
+    <h1><%= title %></h1>
+    <p class="muted">Totals are computed server-side (items − discount + freight + other + tax). Manual overrides always beat automatic pricing.</p>
+  </div>
+  <div class="admin-head-actions"><a class="btn btn-outline btn-sm" href="/admin/quotations">← Quotations</a></div>
+</div>
+
+<% if (enquiry) { %>
+  <div class="alert alert-info">Creating from enquiry <strong><%= enquiry.subject %></strong> (KFY-ENQ-<%= String(enquiry.id).padStart(5,'0') %>) — <%= enquiry.contact_name %> · <%= enquiry.contact_email %></div>
+<% } %>
+
+<% if (quote && quote.status && quote.status !== 'draft') { %>
+  <div class="alert alert-warning">
+    Status <strong><%= quote.status %></strong>, revision <strong><%= quote.revision %></strong>.
+    Saving an already-sent quote snapshots the previous revision automatically.
+    <a href="/admin/quotations/<%= quote.id %>/pdf" target="_blank">Current PDF</a>
+  </div>
+<% } %>
+
+<form method="POST" action="/admin/quotations/save" data-busy>
+  <% if (quote) { %><input type="hidden" name="id" value="<%= quote.id %>"><% } %>
+  <% if (enquiry) { %><input type="hidden" name="enquiryId" value="<%= enquiry.id %>"><% } %>
+
+  <div class="admin-form-card">
+    <h3>Customer &amp; validity</h3>
+    <div class="form-grid">
+      <div>
+        <label>Customer *</label>
+        <select name="user_id" required>
+          <option value="">— select —</option>
+          <% users.forEach(function(u) { %>
+            <option value="<%= u.id %>" <%= quote && quote.user_id === u.id ? 'selected' : '' %>>
+              <%= u.full_name || u.email %> <%= u.company_name ? '· ' + u.company_name : '' %> (<%= u.email %>)
+            </option>
+          <% }) %>
+        </select>
+        <% if (formErrors && formErrors.user_id) { %><span class="field-error"><%= formErrors.user_id %></span><% } %>
+      </div>
+      <div>
+        <label>Valid until</label>
+        <input type="date" name="valid_until" value="<%= dv(quote && quote.valid_until && quote.valid_until.toISOString ? quote.valid_until.toISOString().slice(0,10) : quote && quote.valid_until) %>">
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Line items</h3>
+    <% if (formErrors && formErrors.items) { %><div class="alert alert-danger"><%= formErrors.items %></div><% } %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:32%">Description</th><th>Size</th><th>Qty</th><th>Unit price ₹</th><th>Label type</th><th></th></tr></thead>
+        <tbody id="qitem-rows">
+          <% rows.forEach(function(it, i) { %>
+            <tr>
+              <td><input name="item_desc[]" required value="<%= dv(it.description) %>" placeholder="500ml custom label bottles"></td>
+              <td>
+                <select name="item_size[]">
+                  <option value="">—</option>
+                  <% sizes.forEach(function(s) { %>
+                    <option value="<%= s.id %>" <%= it.bottle_size_id === s.id ? 'selected' : '' %>><%= s.name %></option>
+                  <% }) %>
+                </select>
+              </td>
+              <td><input type="number" name="item_qty[]" min="1" required value="<%= it.quantity || 1 %>"></td>
+              <td><input type="number" step="0.01" min="0" name="item_price[]" required value="<%= it.unit_price || 0 %>"></td>
+              <td><input name="item_label[]" value="<%= dv(it.label_type) %>" placeholder="printed"></td>
+              <td><button type="button" class="btn btn-danger btn-sm" data-action="qitem-remove">✕</button></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" data-action="qitem-add" style="margin-top:0.6rem">+ Add line</button>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Adjustments</h3>
+    <div class="form-grid">
+      <div>
+        <label>Discount type</label>
+        <select name="discount_type">
+          <option value="percent" <%= quote && quote.discount_type === 'percent' ? 'selected' : '' %>>Percentage</option>
+          <option value="flat" <%= quote && quote.discount_type === 'flat' ? 'selected' : '' %>>Flat ₹</option>
+        </select>
+      </div>
+      <div><label>Discount value</label><input type="number" step="0.01" min="0" name="discount_value" value="<%= dv(quote && quote.discount_value) %>"></div>
+      <div><label>Freight (₹)</label><input type="number" step="0.01" min="0" name="freight" value="<%= dv(quote && quote.freight) %>"></div>
+      <div><label>Other charges (₹)</label><input type="number" step="0.01" min="0" name="other_charges" value="<%= dv(quote && quote.other_charges) %>"></div>
+      <div><label>Other charges label</label><input name="other_charges_label" maxlength="120" value="<%= dv(quote && quote.other_charges_label) %>" placeholder="Urgent delivery"></div>
+      <div><label>Tax rate (%)</label><input type="number" step="0.01" min="0" max="100" name="tax_rate" value="<%= dv(quote && quote.tax_rate) %>"></div>
+      <div class="full"><label>Terms</label><textarea name="terms" rows="2" maxlength="3000"><%= dv(quote && quote.terms) %></textarea></div>
+      <div class="full"><label>Internal / customer notes</label><textarea name="notes" rows="2" maxlength="3000"><%= dv(quote && quote.notes) %></textarea></div>
+      <div class="full" style="display:flex;gap:0.6rem;flex-wrap:wrap">
+        <button class="btn btn-gold">Save quotation</button>
+        <% if (quote) { %>
+          <button type="button" class="btn btn-navy" data-post="/admin/quotations/<%= quote.id %>/send">Email to customer</button>
+          <a class="btn btn-outline" href="/admin/quotations/<%= quote.id %>/pdf" target="_blank">Preview PDF</a>
+          <button type="button" class="btn btn-outline" data-post="/admin/quotations/<%= quote.id %>/create-order" data-confirm="Convert this accepted quotation into an order?">Create order</button>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</form>
+
+<% if (quote) { %>
+  <div class="admin-form-card">
+    <h3>Record customer response</h3>
+    <form method="POST" action="/admin/quotations/<%= quote.id %>/record-response" data-busy class="form-grid" style="max-width:560px">
+      <div>
+        <label>Decision</label>
+        <select name="decision"><option value="accepted">Accepted</option><option value="rejected">Rejected</option></select>
+      </div>
+      <div style="display:flex;align-items:flex-end"><button class="btn btn-navy">Record</button></div>
+    </form>
+    <p class="form-note">Customers normally respond from their dashboard — this records offline decisions.</p>
+  </div>
+
+  <% if (typeof revisions !== 'undefined' && revisions && revisions.length) { %>
+    <div class="admin-form-card">
+      <h3>Revision history</h3>
+      <ul class="admin-activity">
+        <% revisions.forEach(function(r) { %>
+          <li><span>Rev <%= r.revision %> — <%= r.reason || 'snapshot' %></span><span class="muted"><%= fmtDate(r.created_at) %></span></li>
+        <% }) %>
+      </ul>
+    </div>
+  <% } %>
+<% } %>
+
+<%- include('partials/foot') %>

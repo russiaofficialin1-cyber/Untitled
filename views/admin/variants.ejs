@@ -1,0 +1,70 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Bottle Shapes, Caps &amp; Label Formats</h1>
+    <p class="muted">These options populate the Design Studio selectors.</p>
+  </div>
+  <div class="admin-head-actions"><a class="btn btn-outline btn-sm" href="/admin/bottle-sizes">← Bottle sizes</a></div>
+</div>
+
+<div class="admin-form-card">
+  <h3>Add option</h3>
+  <form method="POST" action="/admin/variants/save" data-busy>
+    <div class="form-grid" style="max-width:760px">
+      <div>
+        <label>Type *</label>
+        <select name="variant_kind" required>
+          <option value="shape">Bottle shape</option>
+          <option value="cap_color">Cap colour</option>
+          <option value="label_format">Label format</option>
+        </select>
+      </div>
+      <div><label>Display name *</label><input name="name" required maxlength="80" placeholder="Faceted Sport"></div>
+      <div><label>Value *</label><input name="value" required maxlength="80" placeholder="faceted"></div>
+      <div><label>Sort order</label><input type="number" name="sort_order" value="0"></div>
+      <div><label>Status</label><select name="is_active"><option value="1">Active</option><option value="0">Inactive</option></select></div>
+      <div class="full"><button class="btn btn-gold">Add option</button></div>
+    </div>
+  </form>
+</div>
+
+<%
+  var groups = [
+    { key: 'shape', title: 'Bottle shapes', rows: shapes },
+    { key: 'cap_color', title: 'Cap colours', rows: caps },
+    { key: 'label_format', title: 'Label formats', rows: formats },
+  ];
+%>
+
+<div class="grid grid-3" style="gap:1.2rem;align-items:start">
+  <% groups.forEach(function(g) { %>
+    <div class="admin-form-card">
+      <h3><%= g.title %> (<%= g.rows.length %>)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Value</th><th></th></tr></thead>
+          <tbody>
+            <% g.rows.forEach(function(v) { %>
+              <tr>
+                <td><%= v.name %></td>
+                <td><code><%= v.value %></code></td>
+                <td>
+                  <form method="POST" action="/admin/variants/<%= v.id %>/toggle" style="display:inline">
+                    <button class="btn btn-outline btn-sm"><%= v.is_active ? 'Disable' : 'Enable' %></button>
+                  </form>
+                  <form method="POST" action="/admin/variants/<%= v.id %>/delete" data-confirm="Delete '<%= v.name %>' permanently?" style="display:inline">
+                    <button class="btn btn-danger btn-sm">✕</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+            <% if (!g.rows.length) { %><tr><td colspan="3" class="muted">None yet.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<%- include('partials/foot') %>

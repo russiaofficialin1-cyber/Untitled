@@ -1,0 +1,78 @@
+<%- include('../partials/head', { title: title }) %>
+<%- include('../partials/header') %>
+
+<div class="page-hero">
+  <div class="container">
+    <h1>Delivery &amp; Freight Estimate</h1>
+    <p>Hub: Aligarh • Initial coverage ~150 km + Delhi NCR belt, subject to transport feasibility.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container two-col">
+    <div class="card"><div class="card-body">
+      <h2 style="font-size:1.3rem">Check your PIN code</h2>
+      <form class="form-grid" method="GET" action="/delivery-check">
+        <div>
+          <label>Delivery PIN code *</label>
+          <input name="pin" value="<%= pin %>" pattern="\d{6}" inputmode="numeric" required maxlength="6" placeholder="e.g. 202001">
+        </div>
+        <div>
+          <label>Cartons (approx.)</label>
+          <input name="cartons" value="<%= cartons %>" inputmode="numeric" min="1" placeholder="e.g. 10">
+        </div>
+        <div class="full">
+          <button class="btn btn-gold">Check availability &amp; estimate</button>
+        </div>
+      </form>
+
+      <% if (result) { %>
+        <div class="delivery-result" style="margin-top:1.2rem">
+          <% if (result.available) { %>
+            <span class="pill pill-green">Delivery available</span>
+            <h3 style="margin-top:0.7rem"><%= result.city %><%= result.state ? ', ' + result.state : '' %> — <%= result.zone %></h3>
+            <dl class="kv">
+              <dt>Distance band</dt><dd><%= result.distanceBandKm %></dd>
+              <dt>Estimated freight</dt><dd style="font-size:1.15rem;color:var(--gold-700)"><strong><%= inr(result.estimatedCharge) %></strong></dd>
+              <dt>Transport type</dt><dd><%= result.transportType %></dd>
+              <dt>Estimated delivery</dt><dd><%= result.etaDays %> days</dd>
+            </dl>
+            <% if (result.breakdown) { %>
+              <details style="margin-top:0.6rem">
+                <summary style="cursor:pointer;font-weight:700;color:var(--navy-700)">View calculation</summary>
+                <ul style="font-size:0.88rem;color:var(--text-muted)">
+                  <li>Base: <%= inr(result.breakdown.base) %></li>
+                  <li><%= result.breakdown.cartons %> cartons × <%= inr(result.breakdown.perCarton) %> = <%= inr(result.breakdown.cartonCharge) %></li>
+                  <% if (result.breakdown.weightKg) { %><li><%= result.breakdown.weightKg %> kg × <%= inr(result.breakdown.perKg) %> = <%= inr(result.breakdown.weightCharge) %></li><% } %>
+                  <% if (result.breakdown.loadingUnloading) { %><li>Loading/unloading: <%= inr(result.breakdown.loadingUnloading) %></li><% } %>
+                  <% if (result.breakdown.remoteSurcharge) { %><li>Remote location: <%= inr(result.breakdown.remoteSurcharge) %></li><% } %>
+                  <% if (result.breakdown.urgentSurcharge) { %><li>Urgent delivery: <%= inr(result.breakdown.urgentSurcharge) %></li><% } %>
+                </ul>
+              </details>
+            <% } %>
+            <p class="form-note"><%= result.note %></p>
+          <% } else { %>
+            <span class="pill pill-gold">Manual quotation required</span>
+            <p style="margin-top:0.7rem"><%= result.message || result.error || 'We will confirm feasibility manually.' %></p>
+            <a class="btn btn-navy btn-sm" href="/enquiry?type=bulk">Request manual delivery quote</a>
+          <% } %>
+        </div>
+      <% } %>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <h2 style="font-size:1.3rem">Service zones</h2>
+      <% zones.forEach(function(z) { %>
+        <div style="border-bottom:1px solid var(--line);padding:0.6rem 0">
+          <strong><%= z.name %></strong>
+          <div class="form-note"><%= z.distance_min_km %>–<%= z.distance_max_km %> km from hub</div>
+          <p class="muted" style="font-size:0.88rem;margin:0.2rem 0 0"><%= z.description %></p>
+        </div>
+      <% }) %>
+      <p class="form-note" style="margin-top:0.8rem">Freight depends on zone, carton count, weight, transport type, loading/unloading, remote surcharge and urgency. Every rate is controlled by our admin team — nothing is auto-promised.</p>
+      <a class="btn btn-outline btn-sm" href="/delivery-policy">Read the delivery policy →</a>
+    </div></div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,215 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Quality, Batches &amp; Complaints</h1>
+    <p class="muted">Batch traceability: order → production → batch → dispatch → complaint/recall.</p>
+  </div>
+</div>
+
+<div class="admin-tabs">
+  <a href="#batches" class="active">Batches</a>
+  <a href="#checks">Quality checks</a>
+  <a href="#complaints">Complaints</a>
+  <a href="#recalls">Recalls</a>
+  <a href="#labs">Lab reports</a>
+</div>
+
+<!-- Batches -->
+<div class="admin-form-card" id="batches" style="margin-top:1.2rem">
+  <h3>Create batch</h3>
+  <form method="POST" action="/admin/quality/batches" data-busy>
+    <div class="form-grid" style="max-width:900px">
+      <div>
+        <label>Production order</label>
+        <select name="production_order_id">
+          <option value="">— standalone —</option>
+          <% prodOrders.forEach(function(p) { %><option value="<%= p.id %>">#<%= p.id %> — <%= p.order_number %></option><% }) %>
+        </select>
+      </div>
+      <div>
+        <label>Bottle size</label>
+        <select name="bottle_size_id">
+          <option value="">—</option>
+          <% sizes.forEach(function(s) { %><option value="<%= s.id %>"><%= s.name %></option><% }) %>
+        </select>
+      </div>
+      <div><label>Quantity produced *</label><input type="number" name="quantity_produced" min="0" required></div>
+      <div><label>Quantity rejected</label><input type="number" name="quantity_rejected" min="0" value="0"></div>
+      <div><label>Manufactured on</label><input type="date" name="manufactured_on"></div>
+      <div><label>Source note</label><input name="source_note" maxlength="255" placeholder="water source / RO line"></div>
+      <div class="full"><label>Notes</label><textarea name="notes" rows="2" maxlength="2000"></textarea></div>
+      <div class="full"><button class="btn btn-gold">Create batch (auto batch no. + best-before 12 months)</button></div>
+    </div>
+  </form>
+
+  <div class="table-wrap" style="margin-top:1rem">
+    <table>
+      <thead><tr><th>Batch</th><th>Order</th><th>Size</th><th>Produced</th><th>Rejected</th><th>Mfg</th><th>Best before</th><th>Status</th></tr></thead>
+      <tbody>
+        <% batches.forEach(function(b) { %>
+          <tr>
+            <td><strong><%= b.batch_number %></strong></td>
+            <td><%= b.order_number || '—' %></td>
+            <td><%= b.bottle_size_id || '—' %></td>
+            <td><%= b.quantity_produced %></td>
+            <td><%= b.quantity_rejected || 0 %></td>
+            <td><small><%= fmtDate(b.manufactured_on) %></small></td>
+            <td><small><%= fmtDate(b.best_before) %></small></td>
+            <td><span class="pill pill-ice"><%= b.status || 'released' %></span></td>
+          </tr>
+        <% }) %>
+        <% if (!batches.length) { %><tr><td colspan="8" class="muted">No batches yet.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Quality checks -->
+<div class="admin-form-card" id="checks">
+  <h3>Record quality check</h3>
+  <div class="alert alert-info">Parameters must be a JSON array, e.g. <code>[{"parameter":"pH","result":"7.1","unit":"","pass":true}]</code>. A <strong>fail</strong> result quarantines the selected batch.</div>
+  <form method="POST" action="/admin/quality/checks" data-busy>
+    <div class="form-grid" style="max-width:900px">
+      <div>
+        <label>Production order</label>
+        <select name="production_order_id">
+          <option value="">—</option>
+          <% prodOrders.forEach(function(p) { %><option value="<%= p.id %>">#<%= p.id %> — <%= p.order_number %></option><% }) %>
+        </select>
+      </div>
+      <div>
+        <label>Batch</label>
+        <select name="batch_id">
+          <option value="">—</option>
+          <% batches.forEach(function(b) { %><option value="<%= b.id %>"><%= b.batch_number %></option><% }) %>
+        </select>
+      </div>
+      <div>
+        <label>Check type</label>
+        <select name="check_type">
+          <option value="raw_water">raw_water</option><option value="in_process">in_process</option>
+          <option value="finished" selected>finished</option><option value="periodic_micro">periodic_micro</option>
+        </select>
+      </div>
+      <div>
+        <label>Result</label>
+        <select name="result"><option value="pass">pass</option><option value="fail">fail</option><option value="conditional">conditional</option></select>
+      </div>
+      <div><label>Checked by</label><input name="checked_by" maxlength="160"></div>
+      <div><label>Lab name</label><input name="lab_name" maxlength="190"></div>
+      <div class="full"><label>Parameters (JSON)</label><input name="parameters" placeholder='[{"parameter":"TDS","result":"40","unit":"ppm","pass":true}]'></div>
+      <div class="full"><label>Remarks</label><textarea name="remarks" rows="2" maxlength="2000"></textarea></div>
+      <div class="full"><button class="btn btn-gold">Record check</button></div>
+    </div>
+  </form>
+
+  <div class="table-wrap" style="margin-top:1rem">
+    <table>
+      <thead><tr><th>When</th><th>Batch</th><th>Type</th><th>Result</th><th>Checked by</th><th>Lab</th><th>Remarks</th></tr></thead>
+      <tbody>
+        <% checks.forEach(function(q) { %>
+          <tr>
+            <td><small><%= fmtDateTime(q.created_at) %></small></td>
+            <td><%= q.batch_number || '—' %></td>
+            <td><%= q.check_type %></td>
+            <td><span class="pill <%= q.result === 'pass' ? 'pill-green' : q.result === 'fail' ? 'pill-red' : 'pill-gold' %>"><%= q.result %></span></td>
+            <td><%= q.checked_by || '—' %></td>
+            <td><%= q.lab_name || '—' %></td>
+            <td><small><%= (q.remarks || '').slice(0, 60) %></small></td>
+          </tr>
+        <% }) %>
+        <% if (!checks.length) { %><tr><td colspan="7" class="muted">No quality checks yet.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Complaints -->
+<div class="admin-form-card" id="complaints">
+  <h3>Product complaints</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Complaint</th><th>Customer</th><th>Batch</th><th>Subject</th><th>Status</th><th style="width:320px">Resolve</th></tr></thead>
+      <tbody>
+        <% complaints.forEach(function(c) { %>
+          <tr>
+            <td><strong><%= c.complaint_no %></strong></td>
+            <td><small><%= c.customer_email || 'guest' %></small></td>
+            <td><%= c.batch_number || '—' %></td>
+            <td><%= (c.subject || '').slice(0, 60) %></td>
+            <td><span class="pill <%= c.status === 'resolved' ? 'pill-green' : c.status === 'open' ? 'pill-red' : 'pill-gold' %>"><%= c.status %></span></td>
+            <td>
+              <form method="POST" action="/admin/quality/complaints/<%= c.id %>" data-busy style="display:flex;gap:0.4rem">
+                <select name="status">
+                  <% ['open','investigating','resolved','rejected'].forEach(function(s) { %>
+                    <option value="<%= s %>" <%= c.status === s ? 'selected' : '' %>><%= s %></option>
+                  <% }) %>
+                </select>
+                <input name="resolution" placeholder="resolution note" maxlength="400" style="min-width:120px">
+                <button class="btn btn-navy btn-sm">Save</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (!complaints.length) { %><tr><td colspan="6" class="muted">No complaints.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start;margin-top:1.2rem">
+  <!-- Recall -->
+  <div class="admin-form-card" id="recalls">
+    <h3>Initiate recall / withdrawal</h3>
+    <div class="alert alert-danger">Marks the batch as recalled and flags every linked order to <strong>complaint</strong>. Use only for genuine withdrawal decisions.</div>
+    <form method="POST" action="/admin/quality/recalls" data-busy>
+      <div class="form-grid">
+        <div class="full">
+          <label>Batch *</label>
+          <select name="batch_id" required>
+            <% batches.forEach(function(b) { %><option value="<%= b.id %>"><%= b.batch_number %></option><% }) %>
+          </select>
+        </div>
+        <div class="full"><label>Title *</label><input name="title" required maxlength="255"></div>
+        <div class="full"><label>Reason *</label><textarea name="reason" rows="3" required minlength="5" maxlength="4000"></textarea></div>
+        <div class="full"><label>Scope</label><input name="scope" maxlength="400" placeholder="which orders / areas"></div>
+        <div class="full"><button class="btn btn-danger">Record recall</button></div>
+      </div>
+    </form>
+    <ul class="timeline" style="margin-top:1rem">
+      <% recalls.forEach(function(r) { %>
+        <li>
+          <strong><%= r.title %></strong> <span class="pill pill-red"><%= r.batch_number || '' %></span>
+          <div class="muted"><%= (r.reason || '').slice(0, 140) %></div>
+          <small class="muted"><%= fmtDateTime(r.created_at) %></small>
+        </li>
+      <% }) %>
+      <% if (!recalls.length) { %><li class="muted">No recalls.</li><% } %>
+    </ul>
+  </div>
+
+  <!-- Lab reports -->
+  <div class="admin-form-card" id="labs">
+    <h3>Laboratory reports</h3>
+    <div class="form-note">Uploaded lab reports are listed here. Upload them via Licenses &amp; Compliance Documents for public display.</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Report</th><th>Batch</th><th>Lab</th><th>Date</th></tr></thead>
+        <tbody>
+          <% labs.forEach(function(l) { %>
+            <tr>
+              <td><%= l.title || l.report_no || ('#' + l.id) %></td>
+              <td><%= l.batch_number || '—' %></td>
+              <td><%= l.lab_name || '—' %></td>
+              <td><small><%= fmtDate(l.tested_at || l.created_at) %></small></td>
+            </tr>
+          <% }) %>
+          <% if (!labs.length) { %><tr><td colspan="4" class="muted">No lab reports recorded.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

@@ -1,0 +1,70 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Coupons &amp; Offers</h1>
+    <p class="muted">Coupon codes apply at cart checkout and on manual quotations.</p>
+  </div>
+  <div class="admin-head-actions"><a class="btn btn-outline btn-sm" href="/admin/pricing">Pricing dashboard →</a></div>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start">
+  <div class="admin-form-card">
+    <h3 id="coupon-form-title">Create coupon</h3>
+    <form method="POST" action="/admin/coupons/save" data-busy id="coupon-form">
+      <input type="hidden" name="id" id="c-id" value="">
+      <div class="form-grid">
+        <div><label>Code *</label><input name="code" id="c-code" required maxlength="40" placeholder="WELCOME10" style="text-transform:uppercase"></div>
+        <div><label>Description</label><input name="description" id="c-desc" maxlength="255"></div>
+        <div>
+          <label>Discount type</label>
+          <select name="discount_type" id="c-type"><option value="percent">Percentage</option><option value="flat">Flat ₹</option></select>
+        </div>
+        <div><label>Value *</label><input type="number" step="0.01" min="0" name="discount_value" id="c-value" required></div>
+        <div><label>Min order amount (₹)</label><input type="number" step="0.01" min="0" name="min_order_amount" id="c-min" value="0"></div>
+        <div><label>Max uses</label><input type="number" min="1" name="max_uses" id="c-max" placeholder="unlimited"></div>
+        <div><label>Valid from</label><input type="date" name="valid_from" id="c-from"></div>
+        <div><label>Valid until</label><input type="date" name="valid_until" id="c-until"></div>
+        <div><label>Status</label><select name="is_active" id="c-active"><option value="1">Active</option><option value="0">Inactive</option></select></div>
+        <div class="full" style="display:flex;gap:0.6rem">
+          <button class="btn btn-gold">Save coupon</button>
+          <button type="button" class="btn btn-outline" data-action="coupon-reset">Clear</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Existing coupons (<%= coupons.length %>)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Code</th><th>Discount</th><th>Validity</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <% coupons.forEach(function(c) { %>
+            <tr>
+              <td><strong><%= c.code %></strong><br><small class="muted"><%= c.description || '' %></small></td>
+              <td><%= c.discount_type === 'percent' ? c.discount_value + '%' : inr(c.discount_value) %>
+                  <br><small class="muted">min <%= inr(c.min_order_amount || 0) %></small></td>
+              <td><small><%= c.valid_from ? fmtDate(c.valid_from) : '—' %> → <%= c.valid_until ? fmtDate(c.valid_until) : '—' %></small></td>
+              <td><span class="pill <%= c.is_active ? 'pill-green' : 'pill-grey' %>"><%= c.is_active ? 'active' : 'off' %></span></td>
+              <td>
+                <button class="btn btn-navy btn-sm" data-action="coupon-edit"
+                  data-id="<%= c.id %>" data-code="<%= c.code %>" data-desc="<%= c.description || '' %>"
+                  data-type="<%= c.discount_type %>" data-value="<%= c.discount_value %>"
+                  data-min="<%= c.min_order_amount || 0 %>" data-max="<%= c.max_uses || '' %>"
+                  data-from="<%= c.valid_from || '' %>" data-until="<%= c.valid_until || '' %>"
+                  data-active="<%= c.is_active %>">Edit</button>
+                <form method="POST" action="/admin/coupons/<%= c.id %>/delete" data-confirm="Delete coupon <%= c.code %>?" style="display:inline">
+                  <button class="btn btn-danger btn-sm">✕</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!coupons.length) { %><tr><td colspan="5" class="muted">No coupons yet.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

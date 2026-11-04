@@ -1,0 +1,341 @@
+'use strict';
+/**
+ * Authentication routes: customer registration (email OTP), login/logout,
+ * forgot/reset password, and admin login with optional TOTP two-factor.
+ */
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const db = require('../db');
+const config = require('../config');
+const emailLib = require('../lib/email');
+const cryptoLib = require('../lib/crypto');
+const { validate, str, email: vEmail, ValidationError } = require('../middleware/validate');
+const { otpLimiter, loginLimiter, adminLoginLimiter } = require('../middleware/security');
+const { audit, adminLog } = require('../lib/utils');
+const logger = require('../logger');
+
+const router = express.Router();
+
+function clientIp(req) { return req.ip || (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || null; }
+
+/* ----------------------------- Customer pages ----------------------------- */
+
+router.get('/login', (req, res) => {
+  if (req.session.userId) return res.redirect('/dashboard');
+  res.render('site/login', { title: 'Sign In' });
+});
+
+router.get('/register', (req, res) => {
+  if (req.session.userId) return res.redirect('/dashboard');
+  res.render('site/register', { title: 'Create Account' });
+});
+
+router.get('/verify-email', (req, res) => {
+  const email = String(req.query.email || '').toLowerCase();
+  res.render('site/verify-email', { title: 'Verify Email', email });
+});
+
+router.get('/forgot-password', (req, res) => {
+  res.render('site/forgot-password', { title: 'Forgot Password' });
+});
+
+router.get('/reset-password', async (req, res) => {
+  const token = String(req.query.token || '');
+  if (!/^[a-f0-9]{64}$/.test(token)) return res.render('site/message', { title: 'Invalid link', message: 'This password reset link is invalid.' });
+  const tokenHash = require('crypto').createHash('sha256').update(token).digest('hex');
+  const row = await db.one('SELECT id FROM password_resets WHERE token_hash = ? AND consumed_at IS NULL AND expires_at > UTC_TIMESTAMP()', [tokenHash]);
+  if (!row) return res.render('site/message', { title: 'Link expired', message: 'This password reset link has expired. Please request a new one.' });
+  res.render('site/reset-password', { title: 'Reset Password', token });
+});
+
+/* ----------------------------- Customer actions ----------------------------- */
+
+async function issueOtp(email, purpose, userId) {
+  const code = cryptoLib.randomOtp();
+  const hash = await bcrypt.hash(code, 8);
+  await db.query(
+    `INSERT INTO email_otps (email, user_id, purpose, code_hash, expires_at)
+     VALUES (?, ?, ?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 10 MINUTE))`,
+    [email, userId || null, purpose, hash]
+  );
+  const url = purpose === 'registration'
+    ? `${config.app.url}/verify-email?email=${encodeURIComponent(email)}`
+    : `${config.app.url}/forgot-password`;
+  await emailLib.sendMail({
+    to: email,
+    ...emailLib.brandLayout(
+      purpose === 'registration' ? 'Verify your email' : 'Password reset code',
+      purpose === 'registration'
+        ? `Your KRYOFALCON verification code is <strong>${code}</strong>. It expires in 10 minutes. If you did not register, ignore this email.`
+        : `Your password reset code is <strong>${code}</strong>. It expires in 10 minutes. If you did not request this, ignore this email.`,
+      purpose === 'registration' ? 'Verify email' : null,
+      purpose === 'registration' ? url : null
+    ),
+  });
+  return code; // returned only for dev-log testing paths; never rendered to users in production
+}
+
+router.post('/register', otpLimiter, async (req, res, next) => {
+  try {
+    const data = validate(req.body, {
+      email: vEmail,
+      password: (v) => {
+        const s = String(v || '');
+        if (s.length < 8) return { error: 'minimum 8 characters' };
+        if (s.length > 72) return { error: 'maximum 72 characters' };
+        if (!/[a-zA-Z]/.test(s) || !/[0-9]/.test(s)) return { error: 'must contain letters and numbers' };
+        return { value: s };
+      },
+      full_name: (v) => str(v, { max: 160, min: 2, required: true }),
+      phone: require('../middleware/validate').phone,
+      company_name: (v) => str(v, { max: 190 }),
+      category: (v) => str(v, { max: 80 }),
+    });
+
+    const existing = await db.one('SELECT id, status FROM users WHERE email = ? AND deleted_at IS NULL', [data.email]);
+    if (existing) {
+      if (existing.status === 'pending') {
+        await issueOtp(data.email, 'registration', existing.id);
+        req.session.notice = { type: 'info', text: 'An account with that email is awaiting verification — we sent a new code.' };
+        return res.redirect(`/verify-email?email=${encodeURIComponent(data.email)}`);
+      }
+      throw new ValidationError({ email: 'an account with this email already exists — please sign in' });
+    }
+
+    const hash = await bcrypt.hash(data.password, 12);
+    const [result] = await db.query(
+      'INSERT INTO users (email, password_hash, status) VALUES (?, ?, ?)',
+      [data.email, hash, 'pending']
+    );
+    const userId = result.insertId;
+    await db.query(
+      `INSERT INTO user_profiles (user_id, full_name, phone, company_name, category_id) VALUES (?, ?, ?, ?, (
+         SELECT id FROM customer_categories WHERE slug = ? LIMIT 1))`,
+      [userId, data.full_name, data.phone || null, data.company_name || null, data.category || null]
+    );
+    await issueOtp(data.email, 'registration', userId);
+    await audit({ actorType: 'customer', actorId: userId, actorEmail: data.email, action: 'register', summary: 'Customer registered (pending verification)', ip: clientIp(req) });
+    req.session.notice = { type: 'success', text: 'Almost there — enter the verification code we emailed you.' };
+    res.redirect(`/verify-email?email=${encodeURIComponent(data.email)}`);
+  } catch (err) { next(err); }
+});
+
+router.post('/verify-email', otpLimiter, async (req, res, next) => {
+  try {
+    const email = String(req.body.email || '').toLowerCase();
+    const code = String(req.body.code || '').trim();
+    if (!/^\d{6}$/.test(code)) throw new ValidationError({ code: 'enter the 6-digit code' });
+
+    const otp = await db.one(
+      `SELECT * FROM email_otps WHERE email = ? AND purpose = 'registration' AND consumed_at IS NULL
+       ORDER BY id DESC LIMIT 1`,
+      [email]
+    );
+    if (!otp) throw new ValidationError({ code: 'no pending code — request a new one' });
+    const expiresAt = otp.expires_at instanceof Date
+      ? otp.expires_at
+      : new Date(String(otp.expires_at).replace(' ', 'T') + 'Z');
+    if (expiresAt < new Date()) {
+      throw new ValidationError({ code: 'this code has expired — request a new one' });
+    }
+    if (otp.attempts >= 5) throw new ValidationError({ code: 'too many attempts — request a new code' });
+
+    const ok = await bcrypt.compare(code, otp.code_hash);
+    if (!ok) {
+      await db.query('UPDATE email_otps SET attempts = attempts + 1 WHERE id = ?', [otp.id]);
+      throw new ValidationError({ code: 'incorrect code' });
+    }
+
+    await db.query('UPDATE email_otps SET consumed_at = UTC_TIMESTAMP() WHERE id = ?', [otp.id]);
+    await db.query("UPDATE users SET status = 'active', email_verified_at = UTC_TIMESTAMP() WHERE email = ?", [email]);
+    const user = await db.one('SELECT id, email FROM users WHERE email = ?', [email]);
+
+    await new Promise((resolve) => req.session.regenerate(() => resolve()));
+    req.session.userId = user.id;
+    req.session.user = { id: user.id, email: user.email };
+    await audit({ actorType: 'customer', actorId: user.id, actorEmail: email, action: 'email_verified', ip: clientIp(req) });
+    req.session.notice = { type: 'success', text: 'Email verified — welcome to KRYOFALCON.' };
+    res.redirect('/dashboard');
+  } catch (err) {
+    // PRG: any validation problem (wrong code, expired, too many attempts) sends
+    // the visitor back to the form with a flash message instead of a dead-end page.
+    if (err && err.name === 'ValidationError') {
+      const text = Object.values(err.fields || {})[0] || 'Verification failed — please try again.';
+      req.session.notice = { type: 'error', text };
+      return res.redirect(`/verify-email?email=${encodeURIComponent(req.body.email || '')}`);
+    }
+    next(err);
+  }
+});
+
+router.post('/resend-otp', otpLimiter, async (req, res, next) => {
+  try {
+    const email = String(req.body.email || '').toLowerCase();
+    const user = await db.one('SELECT id, status FROM users WHERE email = ? AND deleted_at IS NULL', [email]);
+    if (!user) throw new ValidationError({ email: 'no account with this email' });
+    if (user.status === 'active') return res.redirect('/login');
+    await issueOtp(email, 'registration', user.id);
+    req.session.notice = { type: 'info', text: 'A new verification code has been emailed.' };
+    res.redirect(`/verify-email?email=${encodeURIComponent(email)}`);
+  } catch (err) { next(err); }
+});
+
+router.post('/login', loginLimiter, async (req, res, next) => {
+  try {
+    const data = validate(req.body, { email: vEmail, password: (v) => ({ value: String(v || '') }) });
+    const user = await db.one('SELECT * FROM users WHERE email = ? AND deleted_at IS NULL', [data.email]);
+    const ok = user && await bcrypt.compare(data.password, user.password_hash);
+
+    if (!ok || !user) {
+      if (user) {
+        await db.query('UPDATE users SET failed_logins = failed_logins + 1 WHERE id = ?', [user.id]);
+        if (user.failed_logins + 1 >= 10) await db.query("UPDATE users SET status = 'blocked' WHERE id = ?", [user.id]);
+      }
+      await audit({ actorType: 'system', action: 'login_failed', actorEmail: data.email, ip: clientIp(req) });
+      throw new ValidationError({ password: 'invalid email or password' });
+    }
+    if (user.status === 'pending') {
+      req.session.notice = { type: 'info', text: 'Please verify your email first — we can resend the code.' };
+      return res.redirect(`/verify-email?email=${encodeURIComponent(data.email)}`);
+    }
+    if (user.status === 'blocked') {
+      throw new ValidationError({ password: 'this account has been locked after repeated failed attempts — contact support' });
+    }
+
+    await new Promise((resolve) => req.session.regenerate(() => resolve()));
+    req.session.userId = user.id;
+    req.session.user = { id: user.id, email: user.email };
+    await db.query('UPDATE users SET last_login_at = UTC_TIMESTAMP(), failed_logins = 0 WHERE id = ?', [user.id]);
+    await audit({ actorType: 'customer', actorId: user.id, actorEmail: user.email, action: 'login', ip: clientIp(req) });
+    const dest = req.session.returnTo && req.session.returnTo.startsWith('/') ? req.session.returnTo : '/dashboard';
+    delete req.session.returnTo;
+    res.redirect(dest);
+  } catch (err) { next(err); }
+});
+
+router.post('/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie('kfy_sid');
+    res.redirect('/');
+  });
+});
+
+router.post('/forgot-password', otpLimiter, async (req, res, next) => {
+  try {
+    const email = String(req.body.email || '').toLowerCase();
+    const user = await db.one('SELECT id FROM users WHERE email = ? AND deleted_at IS NULL', [email]);
+    // Do not reveal whether the account exists.
+    if (user) {
+      const token = cryptoLib.randomToken(32);
+      const tokenHash = require('crypto').createHash('sha256').update(token).digest('hex');
+      await db.query(
+        'INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 HOUR))',
+        [user.id, tokenHash]
+      );
+      await emailLib.sendMail({
+        to: email,
+        ...emailLib.brandLayout(
+          'Reset your password',
+          `A password reset was requested for your KRYOFALCON account. Your reset code is <strong>${token}</strong> — or use the button below.`,
+          'Reset password',
+          `${config.app.url}/reset-password?token=${token}`
+        ),
+      });
+    }
+    req.session.notice = { type: 'info', text: 'If an account exists for that email, a reset link has been sent.' };
+    res.redirect('/login');
+  } catch (err) { next(err); }
+});
+
+router.post('/reset-password', async (req, res, next) => {
+  try {
+    const token = String(req.body.token || '');
+    const password = String(req.body.password || '');
+    if (!/^[a-f0-9]{64}$/.test(token)) throw new ValidationError({ token: 'invalid link' });
+    if (password.length < 8 || !/[a-zA-Z]/.test(password) || !/[0-9]/.test(password)) {
+      throw new ValidationError({ password: 'minimum 8 characters with letters and numbers' });
+    }
+    const tokenHash = require('crypto').createHash('sha256').update(token).digest('hex');
+    const row = await db.one(
+      'SELECT id, user_id FROM password_resets WHERE token_hash = ? AND consumed_at IS NULL AND expires_at > UTC_TIMESTAMP()',
+      [tokenHash]
+    );
+    if (!row) throw new ValidationError({ token: 'this link has expired — request a new one' });
+    const hash = await bcrypt.hash(password, 12);
+    await db.query('UPDATE users SET password_hash = ?, failed_logins = 0 WHERE id = ?', [hash, row.user_id]);
+    await db.query('UPDATE password_resets SET consumed_at = UTC_TIMESTAMP() WHERE id = ?', [row.id]);
+    await audit({ actorType: 'customer', actorId: row.user_id, action: 'password_reset', ip: clientIp(req) });
+    req.session.notice = { type: 'success', text: 'Password updated — you can sign in now.' };
+    res.redirect('/login');
+  } catch (err) { next(err); }
+});
+
+/* ------------------------------ Admin auth ------------------------------ */
+
+router.get('/admin/login', (req, res) => {
+  if (req.session.admin) return res.redirect('/admin');
+  res.render('admin/login', { title: 'Admin Sign In', twofa: false, email: '' });
+});
+
+router.post('/admin/login', adminLoginLimiter, async (req, res, next) => {
+  try {
+    const data = validate(req.body, { email: vEmail, password: (v) => ({ value: String(v || '') }) });
+    const admin = await db.one('SELECT * FROM admins WHERE email = ? AND deleted_at IS NULL', [data.email]);
+    const ok = admin && await bcrypt.compare(data.password, admin.password_hash);
+
+    if (!ok || !admin || admin.status !== 'active') {
+      if (admin && admin.status === 'active') await db.query('UPDATE admins SET failed_logins = failed_logins + 1 WHERE id = ?', [admin.id]);
+      await audit({ actorType: 'system', action: 'admin_login_failed', actorEmail: data.email, ip: clientIp(req) });
+      throw new ValidationError({ password: 'invalid credentials' });
+    }
+    if (admin.totp_enabled && admin.totp_secret) {
+      // Step 1: credentials OK — require TOTP code.
+      await new Promise((resolve) => req.session.regenerate(() => resolve()));
+      req.session.pendingAdmin = { id: admin.id, at: Date.now() };
+      return res.render('admin/login', { title: 'Two-Factor Verification', twofa: true, email: data.email });
+    }
+    await new Promise((resolve) => req.session.regenerate(() => resolve()));
+    const role = await db.one(
+      `SELECT r.id, r.slug, r.name FROM admin_role_assignments a JOIN roles r ON r.id = a.role_id WHERE a.admin_id = ? LIMIT 1`,
+      [admin.id]
+    );
+    req.session.admin = { id: admin.id, email: admin.email, name: admin.full_name, roleId: role ? role.id : null, roleSlug: role ? role.slug : 'none', roleName: role ? role.name : 'No role' };
+    await db.query('UPDATE admins SET last_login_at = UTC_TIMESTAMP(), last_login_ip = ?, failed_logins = 0 WHERE id = ?', [clientIp(req), admin.id]);
+    await adminLog(req.session.admin, 'admin_login', 'session', admin.id, 'Admin signed in', req);
+    res.redirect('/admin');
+  } catch (err) { next(err); }
+});
+
+router.post('/admin/2fa', adminLoginLimiter, async (req, res, next) => {
+  try {
+    const pending = req.session.pendingAdmin;
+    if (!pending || Date.now() - pending.at > 5 * 60 * 1000) {
+      delete req.session.pendingAdmin;
+      return res.redirect('/admin/login');
+    }
+    const admin = await db.one('SELECT * FROM admins WHERE id = ?', [pending.id]);
+    const code = String(req.body.code || '').trim();
+    if (!admin || !cryptoLib.verifyTotp(admin.totp_secret, code)) {
+      throw new ValidationError({ code: 'invalid code — try again' });
+    }
+    delete req.session.pendingAdmin;
+    const role = await db.one(
+      `SELECT r.id, r.slug, r.name FROM admin_role_assignments a JOIN roles r ON r.id = a.role_id WHERE a.admin_id = ? LIMIT 1`,
+      [admin.id]
+    );
+    req.session.admin = { id: admin.id, email: admin.email, name: admin.full_name, roleId: role ? role.id : null, roleSlug: role ? role.slug : 'none', roleName: role ? role.name : 'No role' };
+    await adminLog(req.session.admin, 'admin_login_2fa', 'session', admin.id, 'Admin signed in with 2FA', req);
+    res.redirect('/admin');
+  } catch (err) { next(err); }
+});
+
+router.post('/admin/logout', (req, res) => {
+  const admin = req.session.admin;
+  req.session.destroy(() => {
+    res.clearCookie('kfy_sid');
+    if (admin) adminLog(admin, 'admin_logout', 'session', admin.id, 'Admin signed out', null);
+    res.redirect('/admin/login');
+  });
+});
+
+module.exports = router;

@@ -1,0 +1,22 @@
+<% if (meta && meta.totalPages > 1) { %>
+<%
+  var qs = Object.assign({}, query || {});
+  function pageUrl(p) {
+    var parts = [];
+    for (var k in qs) { if (qs[k] !== '' && qs[k] != null && k !== 'page') parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(qs[k])); }
+    parts.push('page=' + p);
+    return '?' + parts.join('&');
+  }
+%>
+<nav class="pagination" aria-label="Pagination">
+  <% if (meta.hasPrev) { %><a href="<%= pageUrl(meta.page - 1) %>">← Previous</a><% } %>
+  <%
+    var start = Math.max(1, meta.page - 2);
+    var end = Math.min(meta.totalPages, meta.page + 2);
+  %>
+  <% for (var p = start; p <= end; p++) { %>
+    <% if (p === meta.page) { %><span class="current"><%= p %></span><% } else { %><a href="<%= pageUrl(p) %>"><%= p %></a><% } %>
+  <% } %>
+  <% if (meta.hasNext) { %><a href="<%= pageUrl(meta.page + 1) %>">Next →</a><% } %>
+</nav>
+<% } %>

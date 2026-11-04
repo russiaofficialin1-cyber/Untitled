@@ -1,0 +1,91 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Template Library</h1>
+    <p class="muted">168 original templates across 24 categories — every one editable by customers.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-gold btn-sm" href="/admin/templates/new">+ New template</a>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" action="/admin/templates" style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:flex-end">
+    <div class="field"><label>Search</label><input name="q" value="<%= query.q || '' %>" placeholder="template name"></div>
+    <div class="field">
+      <label>Category</label>
+      <select name="category">
+        <option value="">All</option>
+        <% categories.forEach(function(c) { %>
+          <option value="<%= c.slug %>" <%= query.category === c.slug ? 'selected' : '' %>><%= c.name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label>Status</label>
+      <select name="status">
+        <option value="">Any</option>
+        <% ['published','draft','archived'].forEach(function(s) { %>
+          <option value="<%= s %>" <%= query.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+    </div>
+    <button class="btn btn-navy btn-sm">Filter</button>
+  </form>
+</div>
+
+<div class="grid grid-4" style="gap:0.9rem">
+  <% templates.forEach(function(t) { %>
+    <div class="card tmpl-card">
+      <div class="card-media" style="background:#0a1220"><%- t.thumbnail_svg %></div>
+      <div class="card-body" style="padding:0.7rem 0.8rem">
+        <div style="display:flex;gap:0.3rem;flex-wrap:wrap;margin-bottom:0.35rem">
+          <span class="pill pill-grey"><%= t.category_name || '—' %></span>
+          <span class="pill <%= t.status === 'published' ? 'pill-green' : t.status === 'draft' ? 'pill-gold' : 'pill-red' %>"><%= t.status %></span>
+          <% if (t.is_featured) { %><span class="pill pill-gold">★</span><% } %>
+        </div>
+        <strong style="font-size:0.86rem"><%= t.name %></strong>
+        <p class="form-note" style="margin:0.2rem 0 0.5rem">used <%= t.usage_count %>×</p>
+        <div style="display:flex;gap:0.35rem;flex-wrap:wrap">
+          <a class="btn btn-navy btn-sm" href="/admin/templates/<%= t.id %>/edit">Edit</a>
+          <button class="btn btn-outline btn-sm" data-post="/admin/templates/<%= t.id %>/toggle-status"><%= t.status === 'published' ? 'Unpublish' : 'Publish' %></button>
+          <button class="btn btn-outline btn-sm" data-post="/admin/templates/<%= t.id %>/feature"><%= t.is_featured ? 'Unfeature' : 'Feature' %></button>
+          <button class="btn btn-outline btn-sm" data-post="/admin/templates/<%= t.id %>/duplicate">Duplicate</button>
+          <form method="POST" action="/admin/templates/<%= t.id %>/delete" data-confirm="Archive template '<%= t.name %>'?" style="display:inline">
+            <button class="btn btn-danger btn-sm">Archive</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<%- include('../partials/pagination', { meta: meta, query: query }) %>
+
+<div class="admin-form-card" style="margin-top:1.4rem">
+  <h3>Template categories</h3>
+  <form method="POST" action="/admin/template-categories/save" data-busy>
+    <input type="hidden" name="id" id="tc-id" value="">
+    <div class="form-grid" style="max-width:760px">
+      <div><label>Name *</label><input name="name" id="tc-name" required maxlength="120"></div>
+      <div><label>Slug *</label><input name="slug" id="tc-slug" required maxlength="140"></div>
+      <div class="full"><label>Description</label><input name="description" id="tc-desc" maxlength="400"></div>
+      <div><label>Sort order</label><input type="number" name="sort_order" id="tc-sort" value="0"></div>
+      <div class="full" style="display:flex;gap:0.6rem">
+        <button class="btn btn-gold">Save category</button>
+        <button type="button" class="btn btn-outline" data-action="tc-reset">Clear</button>
+      </div>
+    </div>
+  </form>
+  <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.8rem">
+    <% categories.forEach(function(c) { %>
+      <button class="btn btn-outline btn-sm" data-action="tc-edit" data-id="<%= c.id %>" data-name="<%= c.name %>"
+        data-slug="<%= c.slug %>" data-desc="<%= c.description || '' %>" data-sort="<%= c.sort_order %>">
+        <%= c.name %>
+      </button>
+    <% }) %>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

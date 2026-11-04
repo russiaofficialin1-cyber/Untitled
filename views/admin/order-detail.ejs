@@ -1,0 +1,162 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1><%= order.order_number %> <span class="pill <%= order.status === 'delivered' ? 'pill-green' : order.status === 'cancelled' ? 'pill-red' : 'pill-gold' %>"><%= order.status.replace(/_/g,' ') %></span></h1>
+    <p class="muted"><%= order.customer_name || order.customer_email %> · <%= order.customer_email %><% if (order.customer_phone) { %> · <%= order.customer_phone %><% } %></p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/admin/orders">← Orders</a>
+    <% if (order.quotation_id) { %><a class="btn btn-outline btn-sm" href="/admin/quotations/<%= order.quotation_id %>/edit">Quotation</a><% } %>
+  </div>
+</div>
+
+<div class="grid grid-3" style="gap:1.2rem;align-items:start">
+  <div class="admin-form-card">
+    <h3>Financials</h3>
+    <dl class="kv">
+      <dt>Subtotal</dt><dd><%= inr(order.subtotal) %></dd>
+      <dt>Discount</dt><dd><%= inr(order.discount_amount) %></dd>
+      <dt>Tax</dt><dd><%= inr(order.tax_amount) %></dd>
+      <dt>Other</dt><dd><%= inr(order.other_charges) %></dd>
+      <dt>Delivery</dt><dd><%= inr(order.delivery_charge) %></dd>
+      <dt><strong>Total</strong></dt><dd><strong><%= inr(order.total) %></strong></dd>
+      <dt>Advance 50%</dt>
+      <dd><%= inr(order.advance_amount) %>
+        <% if (order.advance_verified_at) { %><span class="pill pill-green">verified <%= fmtDate(order.advance_verified_at) %></span>
+        <% } else { %><span class="pill pill-gold">not verified</span><% } %></dd>
+      <dt>Balance</dt><dd><%= inr(order.balance_amount) %></dd>
+    </dl>
+    <% if (order.quotation_id) { %><a class="btn btn-outline btn-sm" href="/admin/quotations/<%= order.quotation_id %>/pdf" target="_blank">Quotation PDF</a><% } %>
+    <a class="btn btn-outline btn-sm" href="/admin/payments?status=proof_submitted">Verify payments →</a>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Items</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead>
+        <tbody>
+          <% items.forEach(function(it) { %>
+            <tr><td><%= it.description %></td><td><%= it.quantity %></td><td><%= inr(it.amount) %></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% if (batch) { %><p class="form-note">Batch: <strong><%= batch.batch_number %></strong> (<%= batch.status %>)</p><% } %>
+    <% if (prodOrders.length) { %>
+      <h4>Production orders</h4>
+      <ul class="admin-activity">
+        <% prodOrders.forEach(function(po) { %>
+          <li><span>#<%= po.id %> <%= (po.status || '').replace(/_/g,' ') %></span>
+          <a class="btn btn-navy btn-sm" href="/admin/production/<%= po.id %>">Open</a></li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Move status</h3>
+    <% if (nextStatuses.length) { %>
+      <form method="POST" action="/admin/orders/<%= order.id %>/status" data-fetch data-stay>
+        <div class="form-grid">
+          <div class="full">
+            <label>Next status</label>
+            <select name="status" required>
+              <% nextStatuses.forEach(function(s) { %>
+                <option value="<%= s %>"><%= s.replace(/_/g,' ') %></option>
+              <% }) %>
+            </select>
+            <% if (nextStatuses.indexOf('production_pending') >= 0 && !order.advance_verified_at) { %>
+              <p class="form-note" style="color:#a12b2b">Production entry stays blocked until the 50% advance is verified.</p>
+            <% } %>
+          </div>
+          <div class="full"><label>Note (recorded in history)</label><input name="note" maxlength="500"></div>
+          <div class="full"><button class="btn btn-gold">Apply status</button></div>
+        </div>
+      </form>
+    <% } else { %>
+      <p class="muted">No further transitions from <strong><%= order.status %></strong>.</p>
+    <% } %>
+
+    <% if (cancelReqs.length) { %>
+      <h4 style="margin-top:1rem">Cancellation requests</h4>
+      <% cancelReqs.forEach(function(cr) { %>
+        <div style="border:1px solid #f0c8c8;border-radius:9px;padding:0.7rem;margin-bottom:0.6rem;background:#fffafa">
+          <strong><%= cr.status %></strong> — <%= cr.reason %>
+          <% if (cr.admin_note) { %><br><small class="muted">Admin: <%= cr.admin_note %></small><% } %>
+          <% if (cr.status === 'pending') { %>
+            <form method="POST" action="/admin/orders/<%= order.id %>/cancellation" data-busy style="margin-top:0.5rem">
+              <input type="hidden" name="decision" value="approved">
+              <input name="note" placeholder="note" style="width:100%;margin-bottom:0.4rem">
+              <button class="btn btn-danger btn-sm">Approve cancellation</button>
+            </form>
+            <form method="POST" action="/admin/orders/<%= order.id %>/cancellation" data-busy style="margin-top:0.4rem">
+              <input type="hidden" name="decision" value="rejected">
+              <input name="note" placeholder="note" style="width:100%;margin-bottom:0.4rem">
+              <button class="btn btn-outline btn-sm">Reject request</button>
+            </form>
+          <% } %>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start;margin-top:1.2rem">
+  <div class="admin-form-card">
+    <h3>Payments</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Amount</th><th>Type</th><th>Method</th><th>Status</th><th>Proof</th><th></th></tr></thead>
+        <tbody>
+          <% payments.forEach(function(p) { %>
+            <tr>
+              <td><%= inr(p.amount) %></td>
+              <td><%= p.type %></td>
+              <td><%= (p.method || '').replace(/_/g,' ') %></td>
+              <td><span class="pill <%= p.status === 'verified' ? 'pill-green' : p.status === 'rejected' ? 'pill-red' : 'pill-gold' %>"><%= p.status.replace(/_/g,' ') %></span></td>
+              <td>
+                <% p.proofs.forEach(function(pr) { %>
+                  <a href="/<%= pr.file_path %>" target="_blank" rel="noopener">proof</a>
+                <% }) %>
+              </td>
+              <td>
+                <% if (p.status === 'proof_submitted') { %>
+                  <button class="btn btn-gold btn-sm" data-action="verify-payment" data-id="<%= p.id %>" data-decision="verified">Verify</button>
+                  <button class="btn btn-danger btn-sm" data-action="verify-payment" data-id="<%= p.id %>" data-decision="rejected">Reject</button>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!payments.length) { %><tr><td colspan="6" class="muted">No payments yet.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+    <p class="form-note">Verification is manual: check the proof against your bank statement. Verifying the full advance unlocks production.</p>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Status history</h3>
+    <ul class="admin-activity" style="max-height:none">
+      <% history.forEach(function(h) { %>
+        <li>
+          <span><strong><%= (h.to_status || '').replace(/_/g,' ') %></strong>
+            <% if (h.note) { %> — <span class="muted"><%= h.note %></span><% } %></span>
+          <span class="muted"><%= h.actor_type %> · <%= fmtDate(h.created_at) %></span>
+        </li>
+      <% }) %>
+    </ul>
+
+    <% if (shipments.length) { %>
+      <h4>Shipments</h4>
+      <ul class="admin-activity">
+        <% shipments.forEach(function(s) { %>
+          <li><span><%= s.tracking_no || 'no tracking' %> — <%= (s.status || '').replace(/_/g,' ') %></span><span class="muted"><%= s.destination_city || '' %></span></li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

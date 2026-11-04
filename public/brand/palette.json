@@ -1,0 +1,34 @@
+{
+  "brand": "KRYOFALCON",
+  "note": "Brand palette used across the website, admin panel and generated PDFs.",
+  "colors": {
+    "navy": "#0B1F3A",
+    "navyDeep": "#071527",
+    "black": "#0A0A0A",
+    "gold": "#C9A227",
+    "goldLight": "#E4C567",
+    "silver": "#B8C0C8",
+    "ice": "#D6ECF7",
+    "white": "#FFFFFF"
+  },
+  "usage": {
+    "primary": [
+      "navy",
+      "navyDeep",
+      "black"
+    ],
+    "secondary": [
+      "gold",
+      "goldLight",
+      "silver"
+    ],
+    "accent": [
+      "ice",
+      "white"
+    ]
+  },
+  "typography": {
+    "display": "Helvetica/Arial bold, generous letter-spacing",
+    "body": "Helvetica/Arial regular, 1.5–1.65 line height"
+  }
+}

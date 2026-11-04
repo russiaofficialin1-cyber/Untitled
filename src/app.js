@@ -1,0 +1,165 @@
+'use strict';
+/**
+ * KRYOFALCON Express application factory.
+ * Single backend framework (Node.js/Express) serving:
+ *   - public website (CMS-driven)
+ *   - customer portal (auth + dashboard)
+ *   - internal REST-style API (studio, catalogue, cart, delivery, account)
+ *   - admin panel (/admin)
+ */
+const path = require('path');
+const express = require('express');
+const session = require('express-session');
+const helmet = require('helmet');
+const compression = require('compression');
+const cookieParser = require('cookie-parser');
+const rateLimit = require('express-rate-limit');
+
+const config = require('./config');
+const db = require('./db');
+const MysqlStore = require('./lib/sessionStore');
+const { csrfIssue, csrfProtect } = require('./middleware/security');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
+const { inr, formatDate, statusLabel } = require('./lib/utils');
+
+function createApp() {
+  const app = express();
+  app.set('trust proxy', 1);
+  app.set('view engine', 'ejs');
+  app.set('views', path.join(config.root, 'views'));
+  app.disable('x-powered-by');
+
+  app.use(helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"], // inline style attributes used for layout utilities; scripts stay strict 'self'
+        imgSrc: ["'self'", 'data:', 'blob:'],
+        fontSrc: ["'self'"],
+        connectSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+      },
+    },
+    crossOriginEmbedderPolicy: false,
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  }));
+  app.use(compression());
+  app.use(express.urlencoded({ extended: true, limit: '1mb' })); // extended: arrays/objects for forms like quantity slabs
+  app.use(express.json({ limit: '2mb' }));
+  app.use(cookieParser());
+  app.use(session({
+    name: 'kfy_sid',
+    secret: config.session.secret,
+    store: new MysqlStore({ ttlMs: config.session.maxAgeMs }),
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: config.isProd,
+      maxAge: config.session.maxAgeMs,
+    },
+  }));
+
+  // Uploaded files: private location, served with strict content types.
+  app.use('/uploads', express.static(path.join(config.root, config.upload.dir), {
+    dotfiles: 'deny',
+    index: false,
+    setHeaders(res) {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Disposition', 'inline');
+      res.setHeader('Cache-Control', 'private, max-age=3600');
+    },
+  }));
+  app.use(express.static(path.join(config.root, 'public'), {
+    maxAge: config.isProd ? '1d' : 0,
+    etag: true,
+  }));
+
+  app.use(csrfIssue);
+
+  // Shared template locals
+  app.use(async (req, res, next) => {
+    try {
+      const [brand, contacts, socials, navHeader, navFooter, announcement, pages] = await Promise.all([
+        db.one("SELECT setting_value FROM system_settings WHERE setting_key = 'site_brand'"),
+        db.all('SELECT label, number, whatsapp FROM contact_numbers WHERE is_active = 1 AND number IS NOT NULL AND number != "" ORDER BY sort_order'),
+        db.all('SELECT platform, url, icon FROM social_links WHERE is_active = 1 ORDER BY sort_order'),
+        db.all('SELECT label, url FROM navigation_menus WHERE location = "header" AND is_active = 1 ORDER BY sort_order'),
+        db.all('SELECT label, url FROM navigation_menus WHERE location = "footer" AND is_active = 1 ORDER BY sort_order'),
+        db.one("SELECT title, message, style, link_url FROM announcements WHERE status = 'published' AND (publish_at IS NULL OR publish_at <= UTC_TIMESTAMP()) AND (expire_at IS NULL OR expire_at >= UTC_TIMESTAMP()) ORDER BY id DESC LIMIT 1"),
+        db.all("SELECT slug, title FROM website_pages WHERE status = 'published' AND show_in_footer = 1 ORDER BY sort_order"),
+      ]);
+      res.locals.brand = brand && brand.setting_value ? JSON.parse(brand.setting_value) : { name: 'KRYOFALCON', supportEmail: 'support@kryofalcon.com' };
+      res.locals.contacts = contacts;
+      res.locals.socials = socials;
+      res.locals.navHeader = navHeader;
+      res.locals.navFooter = navFooter;
+      res.locals.footerPages = pages;
+      res.locals.announcement = announcement;
+      res.locals.currentUser = req.session.user || null;
+      res.locals.currentAdmin = req.session.admin || null;
+      res.locals.csrfToken = req.csrfToken;
+      res.locals.path = req.path;
+      res.locals.inr = inr;
+      res.locals.fmtDate = formatDate;
+      res.locals.fmtDateTime = (d) => formatDate(d, true);
+      res.locals.statusLabel = statusLabel;
+      res.locals.year = new Date().getUTCFullYear();
+      res.locals.notice = req.session.notice || null;
+      res.locals.formErrors = req.session.formErrors || null;
+      res.locals.formBody = req.session.formBody || null;
+      delete req.session.notice;
+      delete req.session.formErrors;
+      delete req.session.formBody;
+      next();
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Lightweight API rate limit (generous; specific limits exist on auth/enquiry)
+  app.use('/api/', rateLimit({ windowMs: 60000, limit: 300, standardHeaders: true, legacyHeaders: false,
+    message: { ok: false, error: 'Rate limit exceeded.' } }));
+
+  // Liveness/readiness probe for the reverse proxy and uptime monitoring.
+  // Never exposes configuration; reports database reachability only.
+  app.get('/health', async (req, res) => {
+    const started = Date.now();
+    let database = 'ok';
+    try {
+      await db.query('SELECT 1');
+    } catch (_) {
+      database = 'unreachable';
+    }
+    res.status(database === 'ok' ? 200 : 503).json({
+      ok: database === 'ok',
+      app: config.app.name,
+      env: config.env,
+      database,
+      uptimeSeconds: Math.round(process.uptime()),
+      responseMs: Date.now() - started,
+      time: new Date().toISOString(),
+    });
+  });
+
+  // Routes
+  app.use('/', require('./routes/auth'));
+  app.use('/', require('./routes/portal'));
+  app.use('/api/studio', csrfProtect, require('./routes/api/studio'));
+  app.use('/api', csrfProtect, require('./routes/api/catalogue'));
+  app.use('/api/account', csrfProtect, require('./routes/api/account'));
+  app.use('/admin', require('./routes/admin'));
+  app.use('/', require('./routes/public'));
+
+  app.use(notFound);
+  app.use(errorHandler);
+  return app;
+}
+
+module.exports = { createApp };

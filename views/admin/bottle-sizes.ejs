@@ -1,0 +1,64 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Bottle Sizes &amp; Variants</h1>
+    <p class="muted">Add sizes here and they appear in the Studio and catalogue immediately — no code changes.</p>
+  </div>
+  <div class="admin-head-actions"><a class="btn btn-outline btn-sm" href="/admin/variants">Shapes, caps &amp; label formats →</a></div>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start">
+  <div class="admin-form-card">
+    <h3>Add / edit size</h3>
+    <form method="POST" action="/admin/bottle-sizes/save" data-busy>
+      <input type="hidden" name="id" id="size-id" value="">
+      <div class="form-grid">
+        <div><label>Name *</label><input name="name" id="f-name" required maxlength="60" placeholder="750 ml"></div>
+        <div><label>Slug *</label><input name="slug" id="f-slug" required maxlength="80" placeholder="750ml"></div>
+        <div><label>Volume (ml) *</label><input type="number" name="volume_ml" id="f-volume" required min="1" max="20000"></div>
+        <div><label>Badge text</label><input name="badge_text" id="f-badge" maxlength="20" placeholder="750ml"></div>
+        <div><label>Label width (mm) <span class="form-note">from manufacturer</span></label><input type="number" step="0.01" min="0" name="label_width_mm" id="f-lw"></div>
+        <div><label>Label height (mm)</label><input type="number" step="0.01" min="0" name="label_height_mm" id="f-lh"></div>
+        <div><label>Sort order</label><input type="number" name="sort_order" id="f-sort" value="0"></div>
+        <div><label>Status</label><select name="is_active" id="f-active"><option value="1">Active</option><option value="0">Inactive</option></select></div>
+        <div class="full" style="display:flex;gap:0.6rem">
+          <button class="btn btn-gold">Save size</button>
+          <button type="button" class="btn btn-outline" data-action="size-reset">Clear</button>
+        </div>
+      </div>
+    </form>
+    <p class="form-note">Label print dimensions must come from the bottle manufacturer — leave blank until they are supplied. Never invent them.</p>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Configured sizes</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Size</th><th>Volume</th><th>Label (mm)</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <% sizes.forEach(function(s) { %>
+            <tr>
+              <td><strong><%= s.name %></strong><br><small class="muted"><%= s.badge_text || '' %></small></td>
+              <td><%= s.volume_ml %> ml</td>
+              <td><%= s.label_width_mm && s.label_height_mm ? s.label_width_mm + ' × ' + s.label_height_mm : 'pending' %></td>
+              <td><span class="pill <%= s.is_active ? 'pill-green' : 'pill-grey' %>"><%= s.is_active ? 'active' : 'inactive' %></span></td>
+              <td>
+                <button class="btn btn-navy btn-sm" data-action="size-edit"
+                  data-id="<%= s.id %>" data-name="<%= s.name %>" data-slug="<%= s.slug %>"
+                  data-volume="<%= s.volume_ml %>" data-badge="<%= s.badge_text || '' %>"
+                  data-lw="<%= s.label_width_mm || '' %>" data-lh="<%= s.label_height_mm || '' %>"
+                  data-sort="<%= s.sort_order %>" data-active="<%= s.is_active %>">Edit</button>
+                <form method="POST" action="/admin/bottle-sizes/<%= s.id %>/delete" data-confirm="Archive <%= s.name %>?" style="display:inline">
+                  <button class="btn btn-danger btn-sm">Archive</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

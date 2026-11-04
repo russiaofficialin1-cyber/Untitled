@@ -1,0 +1,56 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Design Reviews</h1>
+    <p class="muted">Customer submissions awaiting review. Nothing reaches production without final customer approval.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/admin/templates">Template library</a>
+  </div>
+</div>
+
+<div class="admin-tabs">
+  <a href="/admin/designs" class="<%= !query.status ? 'active' : '' %>">All</a>
+  <% ['submitted','in_review','changes_requested','ready_for_approval','approved'].forEach(function(s) { %>
+    <a href="/admin/designs?status=<%= s %>" class="<%= query.status === s ? 'active' : '' %>"><%= s.replace(/_/g, ' ') %></a>
+  <% }) %>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" action="/admin/designs" style="display:flex;gap:0.6rem;align-items:flex-end">
+    <div class="field"><label>Search title / customer</label><input name="q" value="<%= query.q || '' %>"></div>
+    <% if (query.status) { %><input type="hidden" name="status" value="<%= query.status %>"><% } %>
+    <button class="btn btn-navy btn-sm">Search</button>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Design</th><th>Customer</th><th>Size</th><th>Template</th><th>Version</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
+    <tbody>
+      <% designs.forEach(function(d) { %>
+        <tr>
+          <td><strong>#<%= d.id %> <%= d.title %></strong></td>
+          <td><%= d.customer_email %></td>
+          <td><%= d.size_name || '—' %></td>
+          <td><%= d.template_name || '—' %></td>
+          <td>v<%= d.latest_version || 1 %></td>
+          <td>
+            <span class="pill <%= d.status === 'approved' ? 'pill-green' : d.status === 'changes_requested' ? 'pill-red' : d.status === 'draft' ? 'pill-grey' : 'pill-gold' %>">
+              <%= d.status.replace(/_/g, ' ') %>
+            </span>
+            <% if (d.locked_at) { %><span class="pill pill-green">locked</span><% } %>
+          </td>
+          <td><%= d.submitted_at ? fmtDate(d.submitted_at) : '—' %></td>
+          <td><a class="btn btn-navy btn-sm" href="/admin/designs/<%= d.id %>">Review</a></td>
+        </tr>
+      <% }) %>
+      <% if (!designs.length) { %><tr><td colspan="8" class="muted">No designs match this filter.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pagination', { meta: meta, query: query }) %>
+
+<%- include('partials/foot') %>

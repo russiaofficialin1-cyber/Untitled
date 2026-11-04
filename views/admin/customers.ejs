@@ -1,0 +1,52 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Customers</h1>
+    <p class="muted">Registered customer accounts.</p>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" action="/admin/customers" style="display:flex;gap:0.6rem;align-items:flex-end;flex-wrap:wrap">
+    <div class="field"><label>Search</label><input name="q" value="<%= query.q || '' %>" placeholder="email, name, company"></div>
+    <div class="field">
+      <label>Status</label>
+      <select name="status">
+        <option value="">all</option>
+        <% ['active','blocked','pending'].forEach(function(s) { %>
+          <option value="<%= s %>" <%= query.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+    </div>
+    <button class="btn btn-navy btn-sm">Search</button>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>Customer</th><th>Company / Category</th><th>Orders</th><th>Designs</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+    <tbody>
+      <% customers.forEach(function(c) { %>
+        <tr>
+          <td><%= c.id %></td>
+          <td>
+            <strong><%= c.full_name || '—' %></strong><br>
+            <small class="muted"><%= c.email %></small>
+          </td>
+          <td><small><%= c.company_name || '—' %><%= c.category_name ? ' · ' + c.category_name : '' %></small></td>
+          <td><%= c.order_count %></td>
+          <td><%= c.design_count %></td>
+          <td><span class="pill <%= c.status === 'active' ? 'pill-green' : c.status === 'blocked' ? 'pill-red' : 'pill-gold' %>"><%= c.status %></span></td>
+          <td><small><%= fmtDate(c.created_at) %></small></td>
+          <td><a class="btn btn-navy btn-sm" href="/admin/customers/<%= c.id %>">Open</a></td>
+        </tr>
+      <% }) %>
+      <% if (!customers.length) { %><tr><td colspan="8" class="muted">No customers match.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pagination', { meta: meta, query: query }) %>
+
+<%- include('partials/foot') %>

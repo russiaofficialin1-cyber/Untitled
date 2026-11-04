@@ -1,0 +1,325 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Testimonials, FAQ, Founders &amp; Contact</h1>
+    <p class="muted">Every public trust element is admin-controlled. No phone number is ever hardcoded.</p>
+  </div>
+</div>
+
+<div class="admin-tabs">
+  <a href="#founders" class="active">Founders</a>
+  <a href="#faqs">FAQ</a>
+  <a href="#testimonials">Testimonials</a>
+  <a href="#offers">Offers</a>
+  <a href="#announcements">Announcements</a>
+  <a href="#socials">Social links</a>
+  <a href="#contacts">Contact numbers</a>
+</div>
+
+<!-- ============================== FOUNDERS ============================== -->
+<div class="admin-form-card" id="founders" style="margin-top:1.2rem">
+  <h3>Add / edit founder</h3>
+  <div class="form-note">Names are placeholders until the owner supplies the real ones — photographs are optional and the section works without them.</div>
+  <form method="POST" action="/admin/cms/founders" data-busy>
+    <input type="hidden" name="id" id="f-id" value="">
+    <div class="form-grid" style="max-width:860px">
+      <div><label>Name *</label><input name="name" id="f-name" required maxlength="160" placeholder="Founder name (placeholder)"></div>
+      <div><label>Designation</label><input name="designation" id="f-designation" maxlength="160" placeholder="Founder &amp; Director"></div>
+      <div class="full"><label>Description</label><textarea name="description" id="f-description" rows="3" maxlength="4000"></textarea></div>
+      <div><label>Sort order</label><input type="number" name="sort_order" id="f-sort" value="0"></div>
+      <div>
+        <label>Status</label>
+        <select name="status" id="f-status"><option value="published">published</option><option value="draft">draft</option></select>
+      </div>
+      <div class="full" style="display:flex;gap:0.6rem">
+        <button class="btn btn-gold">Save founder</button>
+        <button type="button" class="btn btn-outline" data-action="f-reset">Clear</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="table-wrap" style="margin-top:1rem">
+    <table>
+      <thead><tr><th>Sort</th><th>Name</th><th>Designation</th><th>Status</th><th style="width:230px"></th></tr></thead>
+      <tbody>
+        <% founders.forEach(function(f) { %>
+          <tr>
+            <td><%= f.sort_order %></td>
+            <td><strong><%= f.name %></strong><% if (f.description) { %><br><small class="muted"><%= f.description.slice(0, 80) %></small><% } %></td>
+            <td><%= f.designation || '—' %></td>
+            <td>
+              <button class="btn btn-sm <%= f.status === 'published' ? 'btn-navy' : 'btn-outline' %>" data-post="/admin/cms/founders/<%= f.id %>/toggle">
+                <%= f.status %>
+              </button>
+            </td>
+            <td>
+              <button class="btn btn-navy btn-sm" data-action="f-edit"
+                data-id="<%= f.id %>" data-name="<%= f.name %>" data-designation="<%= f.designation || '' %>"
+                data-description="<%= (f.description || '').replace(/"/g, '&quot;') %>"
+                data-sort="<%= f.sort_order %>" data-status="<%= f.status %>">Edit</button>
+              <form method="POST" action="/admin/cms/founders/<%= f.id %>/delete" data-confirm="Archive founder <%= f.name %>?" style="display:inline">
+                <button class="btn btn-danger btn-sm">✕</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (!founders.length) { %><tr><td colspan="5" class="muted">No founders yet — add the first placeholder entry.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================== FAQ ============================== -->
+<div class="admin-form-card" id="faqs">
+  <h3>Add / edit FAQ</h3>
+  <form method="POST" action="/admin/cms/faqs" data-busy>
+    <input type="hidden" name="id" id="q-id" value="">
+    <div class="form-grid" style="max-width:860px">
+      <div><label>Category</label><input name="category" id="q-category" value="General" maxlength="120"></div>
+      <div>
+        <label>Status</label>
+        <select name="status" id="q-status"><option value="published">published</option><option value="draft">draft</option></select>
+      </div>
+      <div class="full"><label>Question *</label><input name="question" id="q-question" required maxlength="300"></div>
+      <div class="full"><label>Answer *</label><textarea name="answer" id="q-answer" rows="4" required maxlength="6000"></textarea></div>
+      <div><label>Sort</label><input type="number" name="sort_order" id="q-sort" value="0"></div>
+      <div class="full" style="display:flex;gap:0.6rem">
+        <button class="btn btn-gold">Save FAQ</button>
+        <button type="button" class="btn btn-outline" data-action="q-reset">Clear</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="table-wrap" style="margin-top:1rem;max-height:420px;overflow:auto">
+    <table>
+      <thead><tr><th>Category</th><th>Question</th><th>Status</th><th style="width:180px"></th></tr></thead>
+      <tbody>
+        <% faqs.forEach(function(f) { %>
+          <tr>
+            <td><span class="pill pill-ice"><%= f.category %></span></td>
+            <td><strong><%= f.question %></strong><br><small class="muted"><%= (f.answer || '').slice(0, 90) %></small></td>
+            <td><span class="pill <%= f.status === 'published' ? 'pill-green' : 'pill-grey' %>"><%= f.status %></span></td>
+            <td>
+              <button class="btn btn-navy btn-sm" data-action="q-edit"
+                data-id="<%= f.id %>" data-category="<%= f.category %>" data-question="<%= f.question %>"
+                data-answer="<%= (f.answer || '').replace(/"/g, '&quot;') %>"
+                data-sort="<%= f.sort_order %>" data-status="<%= f.status %>">Edit</button>
+              <form method="POST" action="/admin/cms/faqs/<%= f.id %>/delete" data-confirm="Delete this FAQ?" style="display:inline">
+                <button class="btn btn-danger btn-sm">✕</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (!faqs.length) { %><tr><td colspan="4" class="muted">No FAQs yet.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start">
+  <!-- ============================== TESTIMONIALS ============================== -->
+  <div class="admin-form-card" id="testimonials">
+    <h3>Add testimonial</h3>
+    <form method="POST" action="/admin/cms/testimonials" data-busy>
+      <div class="form-grid">
+        <div><label>Author name *</label><input name="author_name" required maxlength="160"></div>
+        <div><label>Role</label><input name="author_role" maxlength="160" placeholder="Purchase Manager"></div>
+        <div><label>Company</label><input name="company" maxlength="190"></div>
+        <div><label>Rating (1-5)</label><input type="number" name="rating" min="1" max="5" value="5"></div>
+        <div class="full"><label>Content *</label><textarea name="content" rows="3" required maxlength="3000"></textarea></div>
+        <div>
+          <label>Status</label>
+          <select name="status"><option value="draft">draft</option><option value="published">published</option></select>
+        </div>
+        <div><label>Sort</label><input type="number" name="sort_order" value="0"></div>
+        <div class="full"><button class="btn btn-gold btn-sm">Save testimonial</button></div>
+      </div>
+    </form>
+
+    <div class="table-wrap" style="margin-top:1rem;max-height:340px;overflow:auto">
+      <table>
+        <thead><tr><th>Author</th><th>Rating</th><th>Status</th><th style="width:150px"></th></tr></thead>
+        <tbody>
+          <% testimonials.forEach(function(t) { %>
+            <tr>
+              <td><strong><%= t.author_name %></strong><br><small class="muted"><%= [t.author_role, t.company].filter(Boolean).join(' · ') %></small></td>
+              <td>★ <%= t.rating %></td>
+              <td>
+                <button class="btn btn-sm <%= t.status === 'published' ? 'btn-navy' : 'btn-outline' %>" data-post="/admin/cms/testimonials/<%= t.id %>/toggle">
+                  <%= t.status %>
+                </button>
+              </td>
+              <td>
+                <form method="POST" action="/admin/cms/testimonials/<%= t.id %>/delete" data-confirm="Delete this testimonial?" style="display:inline">
+                  <button class="btn btn-danger btn-sm">✕</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!testimonials.length) { %><tr><td colspan="4" class="muted">No testimonials yet.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============================== OFFERS ============================== -->
+  <div class="admin-form-card" id="offers">
+    <h3>Add offer</h3>
+    <form method="POST" action="/admin/cms/offers" data-busy>
+      <div class="form-grid">
+        <div class="full"><label>Title *</label><input name="title" required maxlength="190"></div>
+        <div><label>Coupon code</label><input name="code" maxlength="60" placeholder="WELCOME10"></div>
+        <div><label>Discount note</label><input name="discount_note" maxlength="120" placeholder="10% off first bulk order"></div>
+        <div class="full"><label>Description</label><input name="description" maxlength="500"></div>
+        <div class="full"><label>Terms</label><input name="terms" maxlength="500"></div>
+        <div><label>Valid from</label><input type="date" name="valid_from"></div>
+        <div><label>Valid until</label><input type="date" name="valid_until"></div>
+        <div>
+          <label>Status</label>
+          <select name="status"><option value="draft">draft</option><option value="published">published</option></select>
+        </div>
+        <div><label>Sort</label><input type="number" name="sort_order" value="0"></div>
+        <div class="full"><button class="btn btn-gold btn-sm">Save offer</button></div>
+      </div>
+    </form>
+
+    <ul class="timeline" style="margin-top:1rem">
+      <% offers.forEach(function(o) { %>
+        <li>
+          <strong><%= o.title %></strong>
+          <% if (o.code) { %><span class="pill pill-gold"><%= o.code %></span><% } %>
+          <span class="pill <%= o.status === 'published' ? 'pill-green' : 'pill-grey' %>"><%= o.status %></span>
+          <div class="muted"><small>
+            <%= o.discount_note || '' %> <%= o.valid_from ? '· from ' + fmtDate(o.valid_from) : '' %>
+            <%= o.valid_until ? '· until ' + fmtDate(o.valid_until) : '' %>
+          </small></div>
+        </li>
+      <% }) %>
+      <% if (!offers.length) { %><li class="muted">No offers yet.</li><% } %>
+    </ul>
+  </div>
+</div>
+
+<div class="grid grid-3" style="gap:1.2rem;align-items:start;margin-top:1.2rem">
+  <!-- ============================== ANNOUNCEMENTS ============================== -->
+  <div class="admin-form-card" id="announcements">
+    <h3>Announcement</h3>
+    <form method="POST" action="/admin/cms/announcements" data-busy>
+      <div class="form-grid">
+        <div class="full"><label>Title *</label><input name="title" required maxlength="190"></div>
+        <div class="full"><label>Message *</label><textarea name="message" rows="2" required maxlength="500"></textarea></div>
+        <div>
+          <label>Style</label>
+          <select name="style"><option value="info">info</option><option value="warning">warning</option><option value="success">success</option></select>
+        </div>
+        <div><label>Link URL</label><input name="link_url" maxlength="255"></div>
+        <div>
+          <label>Status</label>
+          <select name="status"><option value="published">published</option><option value="draft">draft</option></select>
+        </div>
+        <div><label>Publish from</label><input type="datetime-local" name="publish_at"></div>
+        <div class="full"><label>Expire at</label><input type="datetime-local" name="expire_at"></div>
+        <div class="full"><button class="btn btn-gold btn-sm">Save announcement</button></div>
+      </div>
+    </form>
+    <ul class="timeline" style="margin-top:0.8rem">
+      <% announcements.forEach(function(a) { %>
+        <li>
+          <strong><%= a.title %></strong>
+          <span class="pill <%= a.status === 'published' ? 'pill-green' : 'pill-grey' %>"><%= a.status %></span>
+          <div class="muted"><small><%= (a.message || '').slice(0, 90) %></small></div>
+          <form method="POST" action="/admin/cms/announcements/<%= a.id %>/delete" data-confirm="Delete this announcement?" style="display:inline">
+            <button class="btn btn-danger btn-sm">✕</button>
+          </form>
+        </li>
+      <% }) %>
+      <% if (!announcements.length) { %><li class="muted">No announcements.</li><% } %>
+    </ul>
+  </div>
+
+  <!-- ============================== SOCIALS ============================== -->
+  <div class="admin-form-card" id="socials">
+    <h3>Social links</h3>
+    <form method="POST" action="/admin/cms/socials" data-busy>
+      <input type="hidden" name="id" id="s-id" value="">
+      <div class="form-grid">
+        <div><label>Platform *</label><input name="platform" id="s-platform" required maxlength="60" placeholder="instagram"></div>
+        <div><label>Icon</label><input name="icon" id="s-icon" maxlength="60" placeholder="instagram"></div>
+        <div class="full"><label>URL *</label><input name="url" id="s-url" required maxlength="255" placeholder="https://…"></div>
+        <div><label>Sort</label><input type="number" name="sort_order" id="s-sort" value="0"></div>
+        <div><label><input type="checkbox" name="is_active" id="s-active" value="1" checked> Active</label></div>
+        <div class="full" style="display:flex;gap:0.6rem">
+          <button class="btn btn-gold btn-sm">Save link</button>
+          <button type="button" class="btn btn-outline btn-sm" data-action="s-reset">Clear</button>
+        </div>
+      </div>
+    </form>
+    <ul class="timeline" style="margin-top:0.8rem">
+      <% socials.forEach(function(s) { %>
+        <li>
+          <strong><%= s.platform %></strong> <%= s.is_active ? '<span class="pill pill-green">on</span>' : '<span class="pill pill-grey">off</span>' %>
+          <div class="muted"><small><%= s.url %></small></div>
+          <button class="btn btn-navy btn-sm" data-action="s-edit" data-id="<%= s.id %>"
+            data-platform="<%= s.platform %>" data-icon="<%= s.icon || '' %>" data-url="<%= s.url %>"
+            data-sort="<%= s.sort_order %>" data-active="<%= s.is_active %>">Edit</button>
+          <form method="POST" action="/admin/cms/socials/<%= s.id %>/delete" data-confirm="Delete this social link?" style="display:inline">
+            <button class="btn btn-danger btn-sm">✕</button>
+          </form>
+        </li>
+      <% }) %>
+      <% if (!socials.length) { %><li class="muted">No social links yet.</li><% } %>
+    </ul>
+  </div>
+
+  <!-- ============================== CONTACT NUMBERS ============================== -->
+  <div class="admin-form-card" id="contacts">
+    <h3>Contact numbers <small class="muted">(min 5 entries)</small></h3>
+    <div class="form-note">No phone number is hardcoded anywhere on the website — only these admin-managed entries are shown.</div>
+    <form method="POST" action="/admin/cms/contacts" data-busy>
+      <input type="hidden" name="id" id="n-id" value="">
+      <div class="form-grid">
+        <div><label>Label *</label><input name="label" id="n-label" required maxlength="80" placeholder="Sales / Support / Bulk Orders"></div>
+        <div><label>Number</label><input name="number" id="n-number" maxlength="30"></div>
+        <div><label>WhatsApp</label><input name="whatsapp" id="n-whatsapp" maxlength="30"></div>
+        <div><label>Sort</label><input type="number" name="sort_order" id="n-sort" value="0"></div>
+        <div><label><input type="checkbox" name="is_active" id="n-active" value="1" checked> Show</label></div>
+        <div class="full" style="display:flex;gap:0.6rem">
+          <button class="btn btn-gold btn-sm">Save number</button>
+          <button type="button" class="btn btn-outline btn-sm" data-action="n-reset">Clear</button>
+        </div>
+      </div>
+    </form>
+    <div class="table-wrap" style="margin-top:0.8rem">
+      <table>
+        <thead><tr><th>Sort</th><th>Label</th><th>Number</th><th>Show</th><th style="width:180px"></th></tr></thead>
+        <tbody>
+          <% contacts.forEach(function(c) { %>
+            <tr>
+              <td><%= c.sort_order %></td>
+              <td><strong><%= c.label %></strong></td>
+              <td><%= c.number || '—' %><% if (c.whatsapp) { %><br><small class="muted">WA: <%= c.whatsapp %></small><% } %></td>
+              <td>
+                <button class="btn btn-sm <%= c.is_active ? 'btn-navy' : 'btn-outline' %>" data-post="/admin/cms/contacts/<%= c.id %>/toggle">
+                  <%= c.is_active ? 'visible' : 'hidden' %>
+                </button>
+              </td>
+              <td>
+                <button class="btn btn-navy btn-sm" data-action="n-edit" data-id="<%= c.id %>"
+                  data-label="<%= c.label %>" data-number="<%= c.number || '' %>"
+                  data-whatsapp="<%= c.whatsapp || '' %>" data-sort="<%= c.sort_order %>"
+                  data-active="<%= c.is_active %>">Edit</button>
+                <form method="POST" action="/admin/cms/contacts/<%= c.id %>/delete" data-confirm="Delete contact <%= c.label %>?" style="display:inline">
+                  <button class="btn btn-danger btn-sm">✕</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!contacts.length) { %><tr><td colspan="5" class="muted">No contact numbers yet — add at least 5.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

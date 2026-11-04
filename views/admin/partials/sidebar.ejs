@@ -1,0 +1,20 @@
+<aside class="admin-sidebar" id="admin-sidebar">
+  <div class="admin-brand">
+    <img src="/img/logo.svg" alt="KRYOFALCON" width="170">
+    <span>Control Centre</span>
+  </div>
+  <nav class="admin-nav">
+    <% adminNav.forEach(function(item) { %>
+      <% if (can(item.perm)) { %>
+        <a href="<%= item.href %>" class="<%= (path === item.href || (item.href !== '/admin' && path.indexOf(item.href) === 0)) ? 'active' : '' %>">
+          <%= item.label %>
+        </a>
+      <% } %>
+    <% }) %>
+    <a href="/admin/health" class="<%= path === '/admin/health' ? 'active' : '' %>">System Health</a>
+  </nav>
+  <div class="admin-side-foot">
+    <span>KRYOFALCON v1.0</span>
+    <span>Support: <%= brand.supportEmail %></span>
+  </div>
+</aside>

@@ -1,0 +1,50 @@
+<% if (announcement) { %>
+<div class="announcement">
+  <div class="container">
+    <strong><%= announcement.title %></strong> — <%= announcement.message %>
+    <% if (announcement.link_url) { %> <a href="<%= announcement.link_url %>">Open →</a><% } %>
+  </div>
+</div>
+<% } %>
+
+<div class="topbar">
+  <div class="container">
+    <span>✉ <a href="mailto:<%= brand.supportEmail %>"><%= brand.supportEmail %></a></span>
+    <span>
+      <% contacts.slice(0, 3).forEach(function(c) { %>
+        <% if (c.number) { %><a href="tel:<%= c.number.replace(/\s/g,'') %>" style="margin-left:12px"><%= c.label %>: <%= c.number %></a><% } %>
+      <% }) %>
+      <a href="/delivery-check" style="margin-left:12px">Check delivery</a>
+    </span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="/" aria-label="KRYOFALCON home">
+      <img src="/img/logo.svg" alt="KRYOFALCON — premium packaged drinking water" width="460" height="150">
+    </a>
+    <button class="nav-toggle" aria-label="Toggle menu" data-action="nav-toggle">☰</button>
+    <nav class="nav" id="kfy-nav">
+      <% navHeader.forEach(function(item) { %>
+        <a href="<%= item.url %>" class="<%= path === item.url ? 'active' : '' %>"><%= item.label %></a>
+      <% }) %>
+      <div class="nav-cta nav-cta-mobile">
+        <% if (currentUser) { %>
+          <a class="btn btn-gold btn-sm" href="/dashboard">My Dashboard</a>
+        <% } else { %>
+          <a class="btn btn-outline btn-sm" href="/login">Sign In</a>
+          <a class="btn btn-gold btn-sm" href="/register">Register</a>
+        <% } %>
+      </div>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-outline btn-sm" href="/studio">Design Studio</a>
+      <% if (currentUser) { %>
+        <a class="btn btn-gold btn-sm" href="/dashboard">My Dashboard</a>
+      <% } else { %>
+        <a class="btn btn-gold btn-sm" href="/login">Sign In</a>
+      <% } %>
+    </div>
+  </div>
+</header>

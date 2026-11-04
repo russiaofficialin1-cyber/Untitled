@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %> · KRYOFALCON</title>
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+  <link rel="stylesheet" href="/css/kfy.css?v=1">
+</head>
+<body class="admin-login-body">
+  <div class="auth-wrap">
+    <div class="auth-card fade-in" style="max-width:420px">
+      <div class="center" style="margin-bottom:1rem">
+        <img src="/img/logo.svg" alt="KRYOFALCON" width="230">
+        <p class="form-note">Admin Panel · authorised staff only</p>
+      </div>
+
+      <% if (twofa) { %>
+        <h1>Two-Factor Verification</h1>
+        <p class="muted">Enter the 6-digit code from your authenticator app.</p>
+        <form method="POST" action="/admin/2fa" class="form-grid">
+          <div class="full">
+            <label>Authentication code *</label>
+            <input name="code" required inputmode="numeric" pattern="\d{6}" maxlength="6"
+                   style="letter-spacing:0.5em;font-size:1.3rem;text-align:center" autofocus>
+            <% if (formErrors && formErrors.code) { %><span class="field-error"><%= formErrors.code %></span><% } %>
+          </div>
+          <div class="full"><button class="btn btn-gold btn-block">Verify</button></div>
+        </form>
+      <% } else { %>
+        <h1>Admin Sign In</h1>
+        <% if (notice) { %><div class="alert alert-<%= notice.type === 'success' ? 'success' : 'info' %>"><%= notice.text %></div><% } %>
+        <form method="POST" action="/admin/login" class="form-grid">
+          <div class="full">
+            <label>Email *</label>
+            <input type="email" name="email" required autofocus autocomplete="username"
+                   value="<%= formBody && formBody.email ? formBody.email : '' %>">
+            <% if (formErrors && formErrors.email) { %><span class="field-error"><%= formErrors.email %></span><% } %>
+          </div>
+          <div class="full">
+            <label>Password *</label>
+            <input type="password" name="password" required autocomplete="current-password">
+            <% if (formErrors && formErrors.password) { %><span class="field-error"><%= formErrors.password %></span><% } %>
+          </div>
+          <div class="full"><button class="btn btn-gold btn-block">Sign In</button></div>
+        </form>
+      <% } %>
+      <p class="form-note center" style="margin-top:1rem"><a href="/">← Back to website</a></p>
+    </div>
+  </div>
+</body>
+</html>

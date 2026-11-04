@@ -1,0 +1,25 @@
+<%- include('../partials/head', { title: title, meta: page ? { description: page.meta_description } : null }) %>
+<%- include('../partials/header') %>
+
+<div class="page-hero">
+  <div class="container">
+    <h1>Frequently Asked Questions</h1>
+    <p>Straight answers about designing, ordering, payments and delivery.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container prose">
+    <% var lastCat = null; %>
+    <% faqs.forEach(function(f) { %>
+      <% if (f.category !== lastCat) { lastCat = f.category; %><h2><%= f.category %></h2><% } %>
+      <details style="border:1px solid var(--line);border-radius:var(--radius-sm);margin-bottom:0.7rem;background:var(--white);padding:0.85rem 1rem" <%= 'open' %>>
+        <summary style="font-weight:700;cursor:pointer;color:var(--navy-800)"><%= f.question %></summary>
+        <p style="margin:0.7rem 0 0.2rem;white-space:pre-line"><%= f.answer %></p>
+      </details>
+    <% }) %>
+    <div class="alert alert-info" style="margin-top:1.6rem">Your question is not covered? <a href="/contact">Send us a message</a> or <a href="/enquiry?type=bulk">submit an enquiry</a>.</div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

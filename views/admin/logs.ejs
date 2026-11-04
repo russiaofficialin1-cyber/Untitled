@@ -1,0 +1,58 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Logs &amp; Reports</h1>
+    <p class="muted">Audit trail, staff activity, errors and email delivery — no credentials are ever logged.</p>
+  </div>
+</div>
+
+<div class="admin-tabs">
+  <% [['audit','Audit log'],['activity','Staff activity'],['errors','Errors'],['email','Email delivery']].forEach(function(t) { %>
+    <a href="/admin/logs?tab=<%= t[0] %>" class="<%= tab === t[0] ? 'active' : '' %>"><%= t[1] %></a>
+  <% }) %>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>When</th>
+        <% if (tab === 'audit') { %><th>Action</th><th>Entity</th><th>Detail</th><th>Admin</th><th>IP</th>
+        <% } else if (tab === 'activity') { %><th>Action</th><th>Entity</th><th>Detail</th><th>Admin</th><th>IP</th>
+        <% } else if (tab === 'errors') { %><th>Level</th><th>Message</th><th>Path</th><th>Stack</th>
+        <% } else { %><th>Recipient</th><th>Subject</th><th>Status</th><th>Error</th><% } %>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.forEach(function(r) { %>
+        <tr>
+          <td><%= r.id %></td>
+          <td><small><%= fmtDateTime(r.created_at) %></small></td>
+          <% if (tab === 'audit' || tab === 'activity') { %>
+            <td><code><%= r.action || r.event || '—' %></code></td>
+            <td><small><%= r.entity_type || '—' %><%= r.entity_id ? ' #' + r.entity_id : '' %></small></td>
+            <td><small><%= (r.detail || r.description || r.metadata || '').toString().slice(0, 90) %></small></td>
+            <td><small><%= r.admin_email || r.admin_id || '—' %></small></td>
+            <td><small><%= r.ip_address || r.ip || '—' %></small></td>
+          <% } else if (tab === 'errors') { %>
+            <td><span class="pill <%= r.level === 'error' || r.level === 'fatal' ? 'pill-red' : 'pill-gold' %>"><%= r.level || 'error' %></span></td>
+            <td><small><%= (r.message || '').slice(0, 140) %></small></td>
+            <td><small><%= r.path || r.route || '—' %></small></td>
+            <td><small class="muted"><%= (r.stack || '').slice(0, 120) %></small></td>
+          <% } else { %>
+            <td><small><%= r.to_email || r.recipient || '—' %></small></td>
+            <td><small><%= (r.subject || '').slice(0, 80) %></small></td>
+            <td><span class="pill <%= r.status === 'sent' || r.status === 'delivered' || r.status === 'logged' ? 'pill-green' : r.status === 'failed' ? 'pill-red' : 'pill-gold' %>"><%= r.status || r.provider || '—' %></span></td>
+            <td><small class="muted"><%= (r.error || '').slice(0, 80) %></small></td>
+          <% } %>
+        </tr>
+      <% }) %>
+      <% if (!rows.length) { %><tr><td colspan="7" class="muted">No log entries in this tab.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pagination', { meta: meta, query: query }) %>
+
+<%- include('partials/foot') %>

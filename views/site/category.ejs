@@ -1,0 +1,39 @@
+<%- include('../partials/head', { title: (cat.landing_title || cat.name) + ' — KRYOFALCON' }) %>
+<%- include('../partials/header') %>
+
+<div class="page-hero">
+  <div class="container">
+    <span class="eyebrow" style="color:var(--ice-400)"><a href="/industries" style="color:inherit">Industries</a> / <%= cat.name %></span>
+    <h1><%= cat.landing_title || cat.name %></h1>
+    <% if (cat.landing_subtitle) { %><p><%= cat.landing_subtitle %></p><% } %>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container prose fade-in">
+    <% if (cat.landing_content) { %><%- cat.landing_content %><% } %>
+
+    <div class="grid grid-3" style="margin-top:2rem">
+      <div class="card"><div class="card-body">
+        <h3 class="card-title">Custom labels</h3>
+        <p class="muted" style="font-size:0.9rem">Your name, logo and message on 250 ml, 500 ml or 1 L bottles — designed in the browser, approved by you.</p>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <h3 class="card-title">Written quotations</h3>
+        <p class="muted" style="font-size:0.9rem">MOQ, freight and timelines confirmed in writing before anything is produced.</p>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <h3 class="card-title">Regional delivery</h3>
+        <p class="muted" style="font-size:0.9rem">Aligarh hub with ~150 km coverage and the Delhi NCR belt, subject to transport feasibility.</p>
+      </div></div>
+    </div>
+
+    <div style="margin-top:2.2rem;display:flex;gap:0.7rem;flex-wrap:wrap">
+      <a class="btn btn-gold" href="/enquiry?type=bulk">Request a quote for <%= cat.name %></a>
+      <a class="btn btn-outline" href="/studio">Design a bottle</a>
+      <a class="btn btn-outline" href="/delivery-check">Check delivery</a>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

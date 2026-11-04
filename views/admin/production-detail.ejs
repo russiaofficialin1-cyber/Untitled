@@ -1,0 +1,115 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Production #<%= po.id %> <span class="pill pill-ice"><%= (po.status || '').replace(/_/g,' ') %></span></h1>
+    <p class="muted">Order <%= po.order_number %> · planned <%= po.planned_qty %> · produced <%= po.produced_qty || 0 %> ·
+      waste <%= po.wastage_qty || 0 %> · rejected <%= po.rejected_qty || 0 %></p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/admin/orders/<%= po.order_id %>">View order</a>
+    <a class="btn btn-outline btn-sm" href="/admin/production">← All production</a>
+  </div>
+</div>
+
+<!-- Stage pipeline -->
+<div class="admin-form-card">
+  <h3>Stage pipeline</h3>
+  <div class="stage-flow">
+    <% stages.forEach(function(s) { var st = stageState[s.id]; %>
+      <div class="stage-card">
+        <strong><%= s.name %></strong>
+        <span class="pill <%= st && st.to_status === 'done' ? 'pill-green' : st && st.to_status === 'in_progress' ? 'pill-gold' : 'pill-grey' %>">
+          <%= st ? st.to_status.replace(/_/g,' ') : 'pending' %>
+        </span>
+        <form method="POST" action="/admin/production/<%= po.id %>/stage" data-fetch data-stay>
+          <input type="hidden" name="stageId" value="<%= s.id %>">
+          <select name="status">
+            <% ['pending','in_progress','done','skipped'].forEach(function(x) { %>
+              <option value="<%= x %>" <%= st && st.to_status === x ? 'selected' : '' %>><%= x.replace(/_/g,' ') %></option>
+            <% }) %>
+          </select>
+          <input name="qty" type="number" placeholder="qty" style="max-width:80px">
+          <input name="note" placeholder="note" maxlength="200">
+          <button class="btn btn-navy btn-sm">Update</button>
+        </form>
+        <% if (st && st.note) { %><small class="muted"><%= st.note %></small><% } %>
+      </div>
+    <% }) %>
+  </div>
+  <div class="form-note">Mirrored stages (filling, capping, quality-check, packing) also update the customer-visible order status.</div>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start">
+  <!-- Wastage / rejections -->
+  <div class="admin-form-card">
+    <h3>Record wastage / rejections</h3>
+    <form method="POST" action="/admin/production/<%= po.id %>/wastage" data-busy>
+      <div class="form-grid">
+        <div><label>Quantity *</label><input type="number" name="qty" min="1" required></div>
+        <div>
+          <label>Kind</label>
+          <select name="kind"><option value="wastage">wastage</option><option value="rejection">rejection</option></select>
+        </div>
+        <div class="full"><button class="btn btn-gold">Record</button></div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Batches -->
+  <div class="admin-form-card">
+    <h3>Batches for this order</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Batch</th><th>Qty</th><th>Rejected</th><th>Mfg</th><th>Best before</th><th>Status</th></tr></thead>
+        <tbody>
+          <% batches.forEach(function(b) { %>
+            <tr>
+              <td><strong><%= b.batch_number %></strong></td>
+              <td><%= b.quantity_produced %></td>
+              <td><%= b.quantity_rejected || 0 %></td>
+              <td><%= fmtDate(b.manufactured_on) %></td>
+              <td><%= fmtDate(b.best_before) %></td>
+              <td><span class="pill pill-ice"><%= b.status || 'released' %></span></td>
+            </tr>
+          <% }) %>
+          <% if (!batches.length) { %><tr><td colspan="6" class="muted">No batches yet — create them under Quality &amp; Batches.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Order items + history -->
+<div class="grid grid-2" style="gap:1.2rem;align-items:start;margin-top:1.2rem">
+  <div class="admin-form-card">
+    <h3>Order items</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Description</th><th>Qty</th></tr></thead>
+        <tbody>
+          <% items.forEach(function(it) { %><tr><td><%= it.description %></td><td><%= it.quantity %></td></tr><% }) %>
+          <% if (!items.length) { %><tr><td colspan="2" class="muted">No items.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Stage history</h3>
+    <ul class="timeline">
+      <% history.forEach(function(h) { %>
+        <li>
+          <span class="pill pill-grey"><%= h.to_status.replace(/_/g,' ') %></span>
+          <%= h.stage_name %>
+          <% if (h.qty_affected) { %><small>(<%= h.qty_affected %> units)</small><% } %>
+          <% if (h.note) { %><div class="muted"><%= h.note %></div><% } %>
+          <small class="muted"><%= fmtDateTime(h.created_at) %></small>
+        </li>
+      <% }) %>
+      <% if (!history.length) { %><li class="muted">No stage updates yet.</li><% } %>
+    </ul>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

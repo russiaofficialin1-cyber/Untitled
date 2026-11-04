@@ -1,0 +1,203 @@
+<%- include('../partials/head', { title: title, meta: { description: 'KRYOFALCON — premium packaged drinking water, custom bottle branding, private label solutions and B2B supply from Aligarh.' } }) %>
+<%- include('../partials/header') %>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="fade-in">
+      <span class="eyebrow" style="color:var(--ice-400)">Premium Packaged Drinking Water</span>
+      <h1>KRYOFALCON</h1>
+      <p class="slogan">Pure by Nature… Safe for You</p>
+      <p class="lead">Bottled purity with a falcon's presence — 250 ml, 500 ml and 1 litre bottles, custom label design in your browser, and B2B supply for businesses, institutions and celebrations across the Aligarh region and Delhi NCR.</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="/studio">🎨 Design Your Bottle</a>
+        <a class="btn btn-outline" href="/products">Explore Products</a>
+        <a class="btn btn-outline" href="/enquiry?type=bulk">Request Bulk Quote</a>
+      </div>
+      <div class="feature-badges">
+        <span class="fbadge">💧 RO + UV Purified</span>
+        <span class="fbadge">🛡 Safe &amp; Healthy</span>
+        <span class="fbadge">🍃 Natural Mineral</span>
+        <span class="fbadge">✦ Premium Look</span>
+      </div>
+    </div>
+    <div class="hero-bottles fade-in">
+      <%- include('../partials/bottles') %>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="section">
+  <div class="container">
+    <div class="center">
+      <span class="eyebrow">Our Products</span>
+      <h2>Three sizes. One standard of purity.</h2>
+      <hr class="rule-gold">
+    </div>
+    <div class="grid grid-3">
+      <% products.forEach(function(p) { %>
+      <article class="card">
+        <div class="card-media">
+          <%- include('../partials/bottles', { heights: [{ h: p.slug.indexOf('250') >= 0 ? 210 : p.slug.indexOf('500') >= 0 ? 290 : 380, w: 84, badge: p.badge_text || '' }] }) %>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+            <span class="pill pill-ice"><%= p.size_name || 'Bottle' %></span>
+            <% if (p.is_featured) { %><span class="pill pill-gold">Featured</span><% } %>
+            <% if (p.offer_label) { %><span class="pill pill-green"><%= p.offer_label %></span><% } %>
+          </div>
+          <h3 class="card-title"><a href="/products/<%= p.slug %>"><%= p.name %></a></h3>
+          <p class="muted" style="font-size:0.9rem;flex:1"><%= p.short_desc || '' %></p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+            <% if (p.price_status === 'published' && p.selling_price) { %>
+              <span class="price-tag"><%= inr(p.selling_price) %></span>
+            <% } else { %>
+              <span class="price-on-request">Price on request</span>
+            <% } %>
+            <a class="btn btn-navy btn-sm" href="/products/<%= p.slug %>">Details</a>
+          </div>
+          <p class="form-note">MOQ <%= p.moq_units %> • Carton of <%= p.carton_qty %></p>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+    <p class="center" style="margin-top:1.6rem"><a class="btn btn-outline" href="/products">View full catalogue →</a></p>
+  </div>
+</section>
+
+<!-- STUDIO -->
+<section class="section section-dark">
+  <div class="container two-col">
+    <div>
+      <span class="eyebrow">Custom Bottle Design Studio</span>
+      <h2>Your brand. Your bottle. Your approval.</h2>
+      <p>Design your label live in the browser — no design skills, no paid tools. Choose size, shape, cap colour and template; add your logo, name, tagline and event details; preview on a realistic bottle; save versions; submit for review.</p>
+      <ul class="steps" style="margin-top:1.4rem">
+        <li>Pick your bottle size and a template from the 168-design library</li>
+        <li>Add branding, logo, photograph, QR code and colours</li>
+        <li>Preview front &amp; back on a realistic mockup — zoom and rotate</li>
+        <li>Submit for our review, request corrections, then give final approval</li>
+        <li>We produce only after your artwork is locked and verified</li>
+      </ul>
+      <a class="btn btn-gold" href="/studio">Open the Studio →</a>
+    </div>
+    <div class="grid grid-3" style="gap:0.9rem">
+      <% featuredTemplates.forEach(function(t) { %>
+        <div class="card tmpl-card" style="background:rgba(255,255,255,.04);border-color:rgba(201,162,39,.3)">
+          <div class="card-media" style="background:#0a1220"><%- t.thumbnail_svg %></div>
+          <div class="card-body" style="padding:0.7rem 0.9rem">
+            <span style="font-size:0.78rem;color:var(--ice-400)"><%= t.category_name || 'Template' %></span>
+            <span style="font-size:0.85rem;color:#e8eef6;font-weight:600"><%= t.name.split(' — ')[1] || t.name %></span>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- INDUSTRIES -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="center">
+      <span class="eyebrow">Who we supply</span>
+      <h2>Built for every industry that pours water with pride</h2>
+      <hr class="rule-gold">
+    </div>
+    <div class="grid grid-4">
+      <% categories.forEach(function(c) { %>
+        <a class="card" href="/category/<%= c.slug %>" style="text-decoration:none">
+          <div class="card-body" style="padding:1rem 1.1rem">
+            <h3 class="card-title" style="font-size:0.98rem"><%= c.name %></h3>
+            <p class="muted" style="font-size:0.83rem;margin:0"><%= (c.landing_content || '').slice(0, 90) %>…</p>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+    <p class="center" style="margin-top:1.5rem"><a class="btn btn-navy" href="/industries">All industries →</a></p>
+  </div>
+</section>
+
+<!-- FOUNDERS -->
+<% if (founders.length) { %>
+<section class="section">
+  <div class="container">
+    <div class="center">
+      <span class="eyebrow">Leadership</span>
+      <h2>Meet the Founders</h2>
+      <hr class="rule-gold">
+    </div>
+    <div class="grid grid-3" style="max-width:960px;margin-inline:auto">
+      <% founders.forEach(function(f) { %>
+      <div class="card">
+        <div class="card-body center" style="padding:1.6rem">
+          <% if (f.photo_path) { %>
+            <img src="/<%= f.photo_path %>" alt="<%= f.name %>" style="width:110px;height:110px;border-radius:50%;object-fit:cover;margin:0 auto 0.9rem;border:3px solid var(--gold-500)">
+          <% } else { %>
+            <div style="width:96px;height:96px;border-radius:50%;margin:0 auto 0.9rem;background:var(--grad-navy);border:3px solid var(--gold-500);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:2rem;color:var(--gold-300)">
+              <%= f.name.trim().charAt(0).toUpperCase() %>
+            </div>
+          <% } %>
+          <h3 style="font-size:1.15rem;margin-bottom:0.2rem"><%= f.name %></h3>
+          <p class="muted" style="font-size:0.88rem;margin-bottom:0.6rem"><%= f.designation || '' %></p>
+          <p style="font-size:0.9rem"><%= f.description || '' %></p>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- OFFERS -->
+<% if (offers && offers.length) { %>
+<section class="section section-alt">
+  <div class="container">
+    <div class="center"><span class="eyebrow">Offers</span><h2>Current offers</h2><hr class="rule-gold"></div>
+    <div class="grid grid-3">
+      <% offers.forEach(function(o) { %>
+        <div class="card"><div class="card-body">
+          <h3 class="card-title"><%= o.title %></h3>
+          <% if (o.code) { %><span class="pill pill-gold">Code: <%= o.code %></span><% } %>
+          <p class="muted" style="font-size:0.9rem"><%= o.description || '' %></p>
+          <% if (o.discount_note) { %><strong><%= o.discount_note %></strong><% } %>
+          <p class="form-note">Valid<%= o.valid_from ? ' from ' + fmtDate(o.valid_from) : '' %><%= o.valid_until ? ' until ' + fmtDate(o.valid_until) : '' %></p>
+        </div></div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- TESTIMONIALS (published only) -->
+<% if (testimonials.length) { %>
+<section class="section">
+  <div class="container">
+    <div class="center"><span class="eyebrow">Clients</span><h2>What our customers say</h2><hr class="rule-gold"></div>
+    <div class="grid grid-3">
+      <% testimonials.forEach(function(t) { %>
+        <div class="card"><div class="card-body">
+          <p style="font-size:0.95rem">“<%= t.content %>”</p>
+          <strong style="font-size:0.9rem"><%= t.author_name %></strong>
+          <span class="muted" style="font-size:0.84rem"><%= [t.author_role, t.company].filter(Boolean).join(', ') %></span>
+        </div></div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- CTA -->
+<section class="section section-dark center">
+  <div class="container">
+    <h2>Ready to brand your water?</h2>
+    <p style="color:var(--ice-200);max-width:60ch;margin-inline:auto">Send an enquiry, request samples, or start designing now. Written quotations with MOQ, freight and timelines — confirmed by our team.</p>
+    <div class="hero-cta" style="justify-content:center">
+      <a class="btn btn-gold" href="/studio">Start Designing</a>
+      <a class="btn btn-outline" href="/enquiry?type=bulk">Bulk / Corporate Quote</a>
+      <a class="btn btn-outline" href="/enquiry?type=distributor">Become a Distributor</a>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

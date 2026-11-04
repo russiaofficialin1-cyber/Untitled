@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- KRYOFALCON 500 ml bottle mockup — visual reference for the interface.
+     Not a print specification: real label dimensions are configured in Admin. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 496" width="120" height="496" role="img" aria-label="KRYOFALCON 500 ml bottle">
+  <defs>
+    <linearGradient id="glass500" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E8F4FB" stop-opacity="0.95"/>
+      <stop offset="38%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="62%" stop-color="#D6ECF7" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#B9D8E8" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="water500" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EAF7FD" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#9FD3EA" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="cap500" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0B1F3A"/>
+      <stop offset="45%" stop-color="#1B3A5F"/>
+      <stop offset="100%" stop-color="#071527"/>
+    </linearGradient>
+    <linearGradient id="gold500" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E4C567"/>
+      <stop offset="55%" stop-color="#C9A227"/>
+      <stop offset="100%" stop-color="#9C7C18"/>
+    </linearGradient>
+  </defs>
+
+  <!-- cap -->
+  <rect x="40" y="6" width="40" height="26" rx="4" fill="url(#cap500)"/>
+  <rect x="40" y="6" width="40" height="4" rx="2" fill="url(#gold500)"/>
+
+  <!-- neck -->
+  <rect x="43" y="32" width="34" height="30" fill="url(#glass500)" stroke="#B9D8E8" stroke-width="0.8"/>
+  <rect x="43" y="38" width="34" height="3" fill="url(#gold500)" opacity="0.85"/>
+
+  <!-- shoulder + body -->
+  <path d="M 43 62
+           C 43 97.136,
+             14 88.352,
+             14 120.56
+           L 14 462
+           Q 14 480 28 480
+           L 92 480
+           Q 106 480 106 462
+           L 106 120.56
+           C 106 88.352,
+             77 97.136,
+             77 62 Z"
+        fill="url(#glass500)" stroke="#ACCBDD" stroke-width="1"/>
+
+  <!-- water -->
+  <path d="M 15 466
+           L 15 230.36
+           L 105 230.36
+           L 105 466 Z"
+        fill="url(#water500)"/>
+
+  <!-- label -->
+  <rect x="15" y="245" width="90" height="153.72" fill="#071527"/>
+  <rect x="15" y="245" width="90" height="3" fill="url(#gold500)"/>
+  <rect x="15" y="395.72" width="90" height="3" fill="url(#gold500)"/>
+  <g transform="translate(60, 321.86)">
+    <path d="M0 -16 C 5 -10, 11 -4, 13 6 C 7 1, 4 0, 0 3 C -4 0, -7 1, -13 6 C -11 -4, -5 -10, 0 -16 Z" fill="url(#gold500)"/>
+    <text x="0" y="16" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="7"
+          font-weight="bold" fill="#FFFFFF" letter-spacing="0.6">KRYOFALCON</text>
+    <text x="0" y="25" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="4.6"
+          fill="#D6ECF7" letter-spacing="0.4">PREMIUM WATER</text>
+    <text x="0" y="33" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="4.2"
+          fill="#B8C0C8">500 ml</text>
+  </g>
+
+  <!-- highlights -->
+  <rect x="22" y="132.56" width="4" height="201.3" rx="2" fill="#FFFFFF" opacity="0.55"/>
+  <ellipse cx="60" cy="482" rx="46" ry="4" fill="#071527" opacity="0.08"/>
+</svg>

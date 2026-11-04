@@ -1,0 +1,53 @@
+<%- include('../partials/head', { title: 'Create Account — KRYOFALCON' }) %>
+<%- include('../partials/header') %>
+
+<div class="auth-wrap">
+  <div class="auth-card fade-in">
+    <h1>Create Account</h1>
+    <p class="muted" style="margin-bottom:1.2rem">Save designs, receive quotations and track orders. Verified with a one-time email code — no SMS, no spam.</p>
+    <form method="POST" action="/register" class="form-grid">
+      <div>
+        <label>Full name *</label>
+        <input name="full_name" required maxlength="160" value="<%= formBody && formBody.full_name ? formBody.full_name : '' %>">
+        <% if (formErrors && formErrors.full_name) { %><span class="field-error"><%= formErrors.full_name %></span><% } %>
+      </div>
+      <div>
+        <label>Phone</label>
+        <input name="phone" maxlength="25" placeholder="+91 98xxxxxxxx" value="<%= formBody && formBody.phone ? formBody.phone : '' %>">
+        <% if (formErrors && formErrors.phone) { %><span class="field-error"><%= formErrors.phone %></span><% } %>
+      </div>
+      <div class="full">
+        <label>Email address *</label>
+        <input type="email" name="email" required autocomplete="email" value="<%= formBody && formBody.email ? formBody.email : '' %>">
+        <% if (formErrors && formErrors.email) { %><span class="field-error"><%= formErrors.email %></span><% } %>
+      </div>
+      <div class="full">
+        <label>Password * <span class="form-note">min 8 characters, letters + numbers</span></label>
+        <input type="password" name="password" required autocomplete="new-password">
+        <% if (formErrors && formErrors.password) { %><span class="field-error"><%= formErrors.password %></span><% } %>
+      </div>
+      <div>
+        <label>Company / organisation</label>
+        <input name="company_name" maxlength="190" value="<%= formBody && formBody.company_name ? formBody.company_name : '' %>">
+      </div>
+      <div>
+        <label>Customer category</label>
+        <select name="category">
+          <option value="">— select (optional) —</option>
+          <%
+            var cats = typeof categories !== 'undefined' && categories ? categories : [];
+          %>
+          <% cats.forEach(function(c) { %>
+            <option value="<%= c.slug %>" <%= formBody && formBody.category === c.slug ? 'selected' : '' %>><%= c.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="full">
+        <button class="btn btn-gold btn-block" type="submit">Register &amp; send verification code</button>
+      </div>
+    </form>
+    <p class="form-note" style="margin-top:1rem">Already registered? <a href="/login">Sign in</a>.</p>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

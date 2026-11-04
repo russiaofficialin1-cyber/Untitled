@@ -1,0 +1,73 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Website Pages &amp; SEO</h1>
+    <p class="muted">Create, schedule and publish every public page — no code changes needed.</p>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" action="/admin/cms" style="display:flex;gap:0.6rem;align-items:flex-end">
+    <div class="field"><label>Search</label><input name="q" value="<%= query.q || '' %>" placeholder="title or slug"></div>
+    <div class="field">
+      <label>Status</label>
+      <select name="status">
+        <option value="">all</option>
+        <% ['published','draft','scheduled'].forEach(function(s) { %>
+          <option value="<%= s %>" <%= query.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+    </div>
+    <button class="btn btn-navy btn-sm">Search</button>
+  </form>
+</div>
+
+<!-- Quick create -->
+<div class="admin-form-card">
+  <h3>Create page</h3>
+  <form method="POST" action="/admin/cms/save" data-busy>
+    <div class="form-grid" style="max-width:760px">
+      <div><label>Title *</label><input name="title" required maxlength="190"></div>
+      <div><label>Slug *</label><input name="slug" required maxlength="220" placeholder="about-us"></div>
+      <div class="full"><button class="btn btn-gold">Create &amp; edit</button></div>
+    </div>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>Title</th><th>Slug</th><th>Status</th><th>Footer</th><th>Sitemap</th><th>Sort</th><th style="width:230px"></th></tr></thead>
+    <tbody>
+      <% pages.forEach(function(p) { %>
+        <tr>
+          <td><%= p.id %></td>
+          <td><strong><%= p.title %></strong><% if (p.summary) { %><br><small class="muted"><%= p.summary.slice(0, 70) %></small><% } %></td>
+          <td><code>/<%= p.slug %></code></td>
+          <td>
+            <span class="pill <%= p.status === 'published' ? 'pill-green' : p.status === 'scheduled' ? 'pill-gold' : 'pill-grey' %>"><%= p.status %></span>
+            <% if (p.publish_at) { %><br><small class="muted">from <%= fmtDateTime(p.publish_at) %></small><% } %>
+          </td>
+          <td><%= p.show_in_footer ? '✓' : '—' %></td>
+          <td><%= p.show_in_sitemap ? '✓' : '—' %></td>
+          <td><%= p.sort_order %></td>
+          <td>
+            <a class="btn btn-navy btn-sm" href="/admin/cms/<%= p.id %>/edit">Edit</a>
+            <button class="btn btn-outline btn-sm" data-action="page-status" data-id="<%= p.id %>"
+              data-status="<%= p.status === 'published' ? 'draft' : 'published' %>">
+              <%= p.status === 'published' ? 'Unpublish' : 'Publish' %>
+            </button>
+            <form method="POST" action="/admin/cms/<%= p.id %>/delete" data-confirm="Archive page <%= p.title %>?" style="display:inline">
+              <button class="btn btn-danger btn-sm">✕</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!pages.length) { %><tr><td colspan="8" class="muted">No pages yet — create the first one above.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pagination', { meta: meta, query: query }) %>
+
+<%- include('partials/foot') %>

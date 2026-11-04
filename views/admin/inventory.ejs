@@ -1,0 +1,207 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Inventory</h1>
+    <p class="muted">Bottles, caps, labels, packaging and raw materials — every movement is logged.</p>
+  </div>
+</div>
+
+<% if (lowStock.length) { %>
+  <div class="alert alert-danger">
+    <strong>Low stock:</strong>
+    <%= lowStock.map(function(i){ return i.name + ' (' + i.current_stock + ' ' + i.unit + ', reorder at ' + i.reorder_level + ')'; }).join(' · ') %>
+  </div>
+<% } %>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start">
+  <!-- Add/edit item (SKU upsert) -->
+  <div class="admin-form-card">
+    <h3>Add / update item <small class="muted">(upsert by SKU)</small></h3>
+    <form method="POST" action="/admin/inventory/items" data-busy>
+      <div class="form-grid">
+        <div><label>Name *</label><input name="name" required maxlength="190"></div>
+        <div><label>SKU *</label><input name="sku" required maxlength="80" placeholder="e.g. CAP-28MM-BLK"></div>
+        <div><label>Unit</label><input name="unit" value="pcs" maxlength="30"></div>
+        <div>
+          <label>Category</label>
+          <select name="category_id">
+            <option value="">—</option>
+            <% categories.forEach(function(c) { %><option value="<%= c.id %>"><%= c.name %></option><% }) %>
+          </select>
+        </div>
+        <div>
+          <label>Supplier</label>
+          <select name="supplier_id">
+            <option value="">—</option>
+            <% suppliers.forEach(function(s) { %><option value="<%= s.id %>"><%= s.name %></option><% }) %>
+          </select>
+        </div>
+        <div>
+          <label>Bottle size link</label>
+          <select name="bottle_size_id">
+            <option value="">—</option>
+            <% sizes.forEach(function(s) { %><option value="<%= s.id %>"><%= s.name %></option><% }) %>
+          </select>
+        </div>
+        <div><label>Opening stock (new items)</label><input type="number" step="0.01" name="opening_stock" value="0"></div>
+        <div><label>Reorder level</label><input type="number" step="0.01" name="reorder_level" value="0"></div>
+        <div><label><input type="checkbox" name="is_active" value="1" checked> Active</label></div>
+        <div class="full"><button class="btn btn-gold">Save item</button></div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Movement -->
+  <div class="admin-form-card">
+    <h3>Record stock movement</h3>
+    <form method="POST" action="/admin/inventory/movements" data-busy>
+      <div class="form-grid">
+        <div class="full">
+          <label>Item *</label>
+          <select name="item_id" required>
+            <% items.forEach(function(i) { %>
+              <option value="<%= i.id %>"><%= i.name %> (<%= i.current_stock %> <%= i.unit %>)</option>
+            <% }) %>
+          </select>
+        </div>
+        <div>
+          <label>Direction *</label>
+          <select name="direction"><option value="in">in (+)</option><option value="out">out (−)</option></select>
+        </div>
+        <div><label>Quantity *</label><input type="number" step="0.01" name="qty" min="0.01" required></div>
+        <div>
+          <label>Reason *</label>
+          <select name="reason">
+            <option value="purchase">purchase</option><option value="production">production</option>
+            <option value="wastage">wastage</option><option value="rejection">rejection</option>
+            <option value="adjustment">adjustment</option><option value="dispatch">dispatch</option>
+          </select>
+        </div>
+        <div><label>Reference</label><input name="reference" maxlength="120" placeholder="PO / order no"></div>
+        <div class="full"><label>Note</label><input name="note" maxlength="400"></div>
+        <div class="full"><button class="btn btn-navy">Record movement</button></div>
+      </div>
+    </form>
+
+    <!-- Supplier -->
+    <h3 style="margin-top:1.4rem">Add supplier</h3>
+    <form method="POST" action="/admin/inventory/suppliers" data-busy>
+      <div class="form-grid">
+        <div><label>Name *</label><input name="name" required maxlength="190"></div>
+        <div><label>Contact person</label><input name="contact_person" maxlength="160"></div>
+        <div><label>Phone</label><input name="phone" maxlength="25"></div>
+        <div><label>Email</label><input type="email" name="email" maxlength="190"></div>
+        <div><label>GSTIN</label><input name="gstin" maxlength="20"></div>
+        <div><label>Supplies</label><input name="supplies" maxlength="255" placeholder="caps, labels…"></div>
+        <div class="full"><label>Address</label><input name="address" maxlength="400"></div>
+        <div class="full"><button class="btn btn-outline">Add supplier</button></div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Items table -->
+<div class="admin-form-card" style="margin-top:1.2rem">
+  <h3>Stock items</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Item</th><th>SKU</th><th>Category</th><th>Supplier</th><th>Stock</th><th>Reorder</th><th>Status</th></tr></thead>
+      <tbody>
+        <% items.forEach(function(i) { %>
+          <tr>
+            <td><strong><%= i.name %></strong></td>
+            <td><code><%= i.sku %></code></td>
+            <td><%= i.category_name || '—' %></td>
+            <td><%= i.supplier_name || '—' %></td>
+            <td><strong><%= i.current_stock %></strong> <%= i.unit %></td>
+            <td><%= i.reorder_level %></td>
+            <td>
+              <% if (Number(i.current_stock) <= Number(i.reorder_level) && Number(i.reorder_level) > 0) { %>
+                <span class="pill pill-red">reorder</span>
+              <% } else { %><span class="pill pill-green">ok</span><% } %>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (!items.length) { %><tr><td colspan="7" class="muted">No inventory items yet.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start;margin-top:1.2rem">
+  <!-- Purchase -->
+  <div class="admin-form-card">
+    <h3>Record purchase <small class="muted">(adds stock)</small></h3>
+    <form method="POST" action="/admin/inventory/purchases" data-busy>
+      <div class="form-grid">
+        <div class="full">
+          <label>Item *</label>
+          <select name="item_id" required>
+            <% items.forEach(function(i) { %><option value="<%= i.id %>"><%= i.name %></option><% }) %>
+          </select>
+        </div>
+        <div>
+          <label>Supplier</label>
+          <select name="supplier_id">
+            <option value="">—</option>
+            <% suppliers.forEach(function(s) { %><option value="<%= s.id %>"><%= s.name %></option><% }) %>
+          </select>
+        </div>
+        <div><label>PO number</label><input name="po_number" maxlength="60"></div>
+        <div><label>Qty *</label><input type="number" step="0.01" name="qty" min="0.01" required></div>
+        <div><label>Unit price ₹</label><input type="number" step="0.01" name="unit_price"></div>
+        <div><label>Invoice no</label><input name="invoice_no" maxlength="80"></div>
+        <div class="full"><label>Notes</label><input name="notes" maxlength="400"></div>
+        <div class="full"><button class="btn btn-gold">Record purchase</button></div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Recent purchases -->
+  <div class="admin-form-card">
+    <h3>Recent purchases</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>PO / Invoice</th><th>Item</th><th>Qty</th><th>Total</th><th>Received</th></tr></thead>
+        <tbody>
+          <% purchases.forEach(function(p) { %>
+            <tr>
+              <td><%= p.po_number || p.invoice_no || '—' %></td>
+              <td><%= p.item_name || '—' %></td>
+              <td><%= p.qty %></td>
+              <td><%= p.total_amount != null ? inr(p.total_amount) : '—' %></td>
+              <td><small><%= fmtDate(p.received_at) %></small></td>
+            </tr>
+          <% }) %>
+          <% if (!purchases.length) { %><tr><td colspan="5" class="muted">No purchases yet.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Movements -->
+<div class="admin-form-card" style="margin-top:1.2rem">
+  <h3>Recent stock movements</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>When</th><th>Item</th><th>Dir</th><th>Qty</th><th>Reason</th><th>Reference</th></tr></thead>
+      <tbody>
+        <% movements.forEach(function(m) { %>
+          <tr>
+            <td><small><%= fmtDateTime(m.created_at) %></small></td>
+            <td><%= m.item_name %></td>
+            <td><span class="pill <%= m.direction === 'in' ? 'pill-green' : 'pill-red' %>"><%= m.direction %></span></td>
+            <td><%= m.qty %> <%= m.unit %></td>
+            <td><%= m.reason %></td>
+            <td><small><%= m.reference || '—' %></small></td>
+          </tr>
+        <% }) %>
+        <% if (!movements.length) { %><tr><td colspan="6" class="muted">No movements yet.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

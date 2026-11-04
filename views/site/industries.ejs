@@ -1,0 +1,33 @@
+<%- include('../partials/head', { title: 'Industries We Serve — KRYOFALCON' }) %>
+<%- include('../partials/header') %>
+
+<div class="page-hero">
+  <div class="container">
+    <span class="eyebrow" style="color:var(--ice-400)">Who we supply</span>
+    <h1>Industries We Serve</h1>
+    <p>From hospital wards to wedding mandaps — bottled water with your name on it.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid-3">
+      <% categories.forEach(function(c) { %>
+        <a class="card" href="/category/<%= c.slug %>" style="text-decoration:none">
+          <div class="card-body">
+            <h2 class="card-title" style="font-size:1.05rem"><%= c.name %></h2>
+            <p class="muted" style="font-size:0.9rem"><%= (c.landing_content || '').slice(0, 150) %>…</p>
+            <span style="color:var(--gold-700);font-weight:700;font-size:0.85rem">View industry page →</span>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+
+    <div class="alert alert-info" style="margin-top:2rem">
+      Don't see your industry? Every customer can still design a custom bottle —
+      <a href="/studio">open the Design Studio</a> or <a href="/enquiry?type=bulk">send an enquiry</a>.
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

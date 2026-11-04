@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 150" width="460" height="150" role="img" aria-label="KRYOFALCON — Packaged Drinking Water">
+  <defs>
+    <linearGradient id="kfyGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0d98a"/>
+      <stop offset="0.45" stop-color="#c9a227"/>
+      <stop offset="1" stop-color="#8a6a1d"/>
+    </linearGradient>
+    <linearGradient id="kfyNavy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12314f"/>
+      <stop offset="1" stop-color="#071426"/>
+    </linearGradient>
+    <linearGradient id="kfyIce" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eaf6fb"/>
+      <stop offset="1" stop-color="#8fd3e8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Emblem medallion -->
+  <circle cx="72" cy="72" r="64" fill="url(#kfyNavy)" stroke="url(#kfyGold)" stroke-width="3"/>
+  <circle cx="72" cy="72" r="55" fill="none" stroke="#c9a227" stroke-width="1" opacity="0.55"/>
+
+  <!-- Snowy mountains -->
+  <path d="M24 104 L46 74 L60 92 L78 58 L96 90 L110 74 L124 104 Z" fill="url(#kfyIce)" opacity="0.9"/>
+  <path d="M70 68 L78 58 L86 69 L80 73 L76 70 Z" fill="#ffffff"/>
+
+  <!-- Falcon in flight (original stylised vector) -->
+  <g transform="translate(72,58) scale(0.92)">
+    <path d="M0 -26 L7 -14 L26 -30 L17 -10 L40 -16 L19 -2 L38 8 L13 4 L9 22 L0 6 L-9 22 L-13 4 L-38 8 L-19 -2 L-40 -16 L-17 -10 L-26 -30 L-7 -14 Z"
+          fill="url(#kfyGold)" stroke="#8a6a1d" stroke-width="0.7"/>
+    <circle cx="0" cy="-32" r="5.2" fill="url(#kfyGold)"/>
+    <path d="M4 -34 L11 -32 L4 -29 Z" fill="#c9a227"/>
+  </g>
+
+  <!-- Water splash under mountains -->
+  <path d="M30 110 q10 -8 20 0 q10 8 20 0 q10 -8 20 0 q10 8 20 0" fill="none" stroke="#8fd3e8" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+
+  <!-- Wordmark -->
+  <text x="152" y="76" font-family="Georgia, 'Times New Roman', serif" font-size="42" font-weight="bold" letter-spacing="4" fill="url(#kfyGold)">KRYOFALCON</text>
+  <text x="154" y="100" font-family="Arial, Helvetica, sans-serif" font-size="12.5" letter-spacing="4.6" fill="#8fd3e8">PACKAGED DRINKING WATER</text>
+  <line x1="152" y1="112" x2="440" y2="112" stroke="#c9a227" stroke-width="1.4"/>
+  <text x="152" y="131" font-family="Georgia, serif" font-style="italic" font-size="15" fill="#e8eef6">Pure by Nature… Safe for You</text>
+</svg>

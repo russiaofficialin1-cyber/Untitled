@@ -1,0 +1,71 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Production</h1>
+    <p class="muted">Production orders are blocked until the 50% advance is verified by admin.</p>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-tile"><span class="stat-tile-num"><%= meta.total %></span><span class="stat-tile-label">Production orders</span></div>
+  <div class="stat-tile"><span class="stat-tile-num"><%= eligible.length %></span><span class="stat-tile-label">Eligible to start</span></div>
+  <div class="stat-tile"><span class="stat-tile-num"><%= stages.length %></span><span class="stat-tile-label">Active stages</span></div>
+</div>
+
+<!-- Create production order -->
+<div class="admin-form-card" style="margin-top:1.2rem">
+  <h3>Create production order</h3>
+  <div class="alert alert-warning">Rule: only orders with a verified 50% advance can be created. The server enforces this.</div>
+  <form method="POST" action="/admin/production" data-busy>
+    <div class="form-grid" style="max-width:880px">
+      <div class="full">
+        <label>Eligible order *</label>
+        <select name="orderId" required>
+          <% if (!eligible.length) { %><option value="">— no orders awaiting production —</option><% } %>
+          <% eligible.forEach(function(o) { %>
+            <option value="<%= o.id %>">#<%= o.order_number %> — <%= o.full_name || o.customer_email || '' %> (<%= inr(o.total) %>)</option>
+          <% }) %>
+        </select>
+      </div>
+      <div><label>Planned quantity *</label><input type="number" name="plannedQty" min="1" required></div>
+      <div>
+        <label>Priority</label>
+        <select name="priority"><option>normal</option><option>high</option><option>urgent</option></select>
+      </div>
+      <div><label>Planned start</label><input type="date" name="plannedStart"></div>
+      <div><label>Planned end</label><input type="date" name="plannedEnd"></div>
+      <div class="full"><label>Notes</label><textarea name="notes" rows="2" maxlength="500"></textarea></div>
+      <div class="full"><button class="btn btn-gold">Create production order</button></div>
+    </div>
+  </form>
+</div>
+
+<!-- List -->
+<div class="admin-form-card">
+  <h3>Production orders</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Order</th><th>Customer</th><th>Planned qty</th><th>Produced</th><th>Waste / Reject</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <% orders.forEach(function(o) { %>
+          <tr>
+            <td><%= o.id %></td>
+            <td><strong><%= o.order_number %></strong><br><small class="muted">order: <%= o.order_status %></small></td>
+            <td><small><%= o.customer_email %></small></td>
+            <td><%= o.planned_qty %></td>
+            <td><%= o.produced_qty || 0 %></td>
+            <td><%= o.wastage_qty || 0 %> / <%= o.rejected_qty || 0 %></td>
+            <td><span class="pill pill-ice"><%= (o.status || '').replace(/_/g,' ') %></span></td>
+            <td><a class="btn btn-navy btn-sm" href="/admin/production/<%= o.id %>">Open</a></td>
+          </tr>
+        <% }) %>
+        <% if (!orders.length) { %><tr><td colspan="8" class="muted">No production orders yet.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/pagination', { meta: meta, query: query }) %>
+
+<%- include('partials/foot') %>

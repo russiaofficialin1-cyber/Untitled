@@ -1,0 +1,48 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div><h1>Quotations</h1><p class="muted">Written quotes with MOQ, freight and validity — customers accept from their dashboard.</p></div>
+  <div class="admin-head-actions"><a class="btn btn-gold btn-sm" href="/admin/quotations/new">+ New quotation</a></div>
+</div>
+
+<div class="admin-tabs">
+  <a href="/admin/quotations" class="<%= !query.status ? 'active' : '' %>">All</a>
+  <% ['draft','sent','viewed','accepted','rejected'].forEach(function(s) { %>
+    <a href="/admin/quotations?status=<%= s %>" class="<%= query.status === s ? 'active' : '' %>"><%= s %></a>
+  <% }) %>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" action="/admin/quotations" style="display:flex;gap:0.6rem;align-items:flex-end">
+    <div class="field"><label>Search</label><input name="q" value="<%= query.q || '' %>" placeholder="quote no, customer"></div>
+    <button class="btn btn-navy btn-sm">Search</button>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Quote</th><th>Customer</th><th>Total</th><th>Rev</th><th>Valid until</th><th>Status</th><th>Sent</th><th></th></tr></thead>
+    <tbody>
+      <% quotations.forEach(function(q) { %>
+        <tr>
+          <td><strong><%= q.quote_number %></strong></td>
+          <td><%= q.customer_name || q.customer_email %></td>
+          <td><%= q.total ? inr(q.total) : '—' %></td>
+          <td><%= q.revision %></td>
+          <td><%= q.valid_until ? fmtDate(q.valid_until) : '—' %></td>
+          <td><span class="pill <%= q.status === 'accepted' ? 'pill-green' : q.status === 'rejected' ? 'pill-red' : q.status === 'draft' ? 'pill-grey' : 'pill-gold' %>"><%= q.status %></span></td>
+          <td><%= q.sent_at ? fmtDate(q.sent_at) : '—' %></td>
+          <td>
+            <a class="btn btn-navy btn-sm" href="/admin/quotations/<%= q.id %>/edit">Open</a>
+            <a class="btn btn-outline btn-sm" href="/admin/quotations/<%= q.id %>/pdf" target="_blank">PDF</a>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!quotations.length) { %><tr><td colspan="8" class="muted">No quotations yet.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pagination', { meta: meta, query: query }) %>
+
+<%- include('partials/foot') %>
