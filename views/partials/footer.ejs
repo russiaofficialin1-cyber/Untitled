@@ -1,58 +1,63 @@
 <footer class="site-footer">
-  <div class="container footer-grid">
-    <div>
-      <img src="/img/logo.svg" alt="KRYOFALCON" width="230" style="margin-bottom:0.8rem">
-      <p style="font-size:0.9rem;max-width:34ch">Premium packaged drinking water with custom bottle branding, private label solutions and B2B supply. Aligarh, India.</p>
-      <p style="font-size:0.86rem"><strong style="color:var(--gold-300)">Pure by Nature. Safe for You.</strong></p>
-      <div class="socials">
-        <% socials.forEach(function(s) { %>
-          <a href="<%= s.url %>" rel="noopener" target="_blank"><%= s.platform %></a>
+  <div class="footer-top">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="<%= brand.logoWhitePath || '/img/brand/logo-white.svg' %>" alt="KRYOFALCON — packaged drinking water" width="300" height="66">
+        <p>Premium packaged drinking water and custom bottle branding for businesses, institutions, hospitality and celebrations. Manufactured and supplied from Aligarh, India.</p>
+        <p style="color:var(--gold-light);font-family:var(--font-display);font-style:italic;font-size:1rem"><%= brand.tagline || 'Pure by Nature. Safe for You.' %></p>
+        <div class="socials">
+          <% socials.forEach(function(s) { %>
+            <a href="<%= s.url %>" rel="noopener" target="_blank"><%= s.platform %></a>
+          <% }) %>
+        </div>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="/products">Our Products</a>
+        <a href="/bottle-sizes">Bottle Sizes</a>
+        <a href="/customised-bottled-water">Customised Bottled Water</a>
+        <a href="/private-label-solutions">Private Label</a>
+        <a href="/studio">Design Studio</a>
+        <a href="/industries">Industries</a>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="/about">About KRYOFALCON</a>
+        <a href="/manufacturing-facility">Manufacturing Facility</a>
+        <a href="/purification-process">Purification Process</a>
+        <a href="/quality-testing">Quality &amp; Testing</a>
+        <a href="/certifications">Certifications</a>
+        <a href="/distributor-enquiry">Distributor Enquiry</a>
+        <a href="/dealer-enquiry">Dealer Enquiry</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <a href="mailto:<%= brand.supportEmail %>"><%= brand.supportEmail %></a>
+        <% contacts.forEach(function(c) { %>
+          <% if (c.number) { %>
+            <a href="tel:<%= c.number.replace(/\s/g,'') %>"><%= c.label %>: <%= c.number %></a>
+          <% } %>
         <% }) %>
+        <a href="/contact">Contact form &amp; callback</a>
+        <a href="/delivery-check">Delivery &amp; freight check</a>
+        <a href="/faq">FAQ</a>
       </div>
     </div>
-    <div>
-      <h4>Explore</h4>
-      <a href="/products">Our Products</a>
-      <a href="/bottle-sizes">Bottle Sizes</a>
-      <a href="/customised-bottled-water">Customised Bottled Water</a>
-      <a href="/private-label-solutions">Private Label</a>
-      <a href="/studio">Design Studio</a>
-      <a href="/industries">Industries</a>
-    </div>
-    <div>
-      <h4>Company</h4>
-      <a href="/about">About KRYOFALCON</a>
-      <a href="/manufacturing-facility">Manufacturing Facility</a>
-      <a href="/purification-process">Purification Process</a>
-      <a href="/quality-testing">Quality & Testing</a>
-      <a href="/certifications">Certifications</a>
-      <a href="/distributor-enquiry">Distributor Enquiry</a>
-      <a href="/dealer-enquiry">Dealer Enquiry</a>
-    </div>
-    <div>
-      <h4>Contact</h4>
-      <a href="mailto:<%= brand.supportEmail %>"><%= brand.supportEmail %></a>
-      <% contacts.forEach(function(c) { %>
-        <% if (c.number) { %>
-          <a href="tel:<%= c.number.replace(/\s/g,'') %>"><%= c.label %>: <%= c.number %></a>
-        <% } %>
-      <% }) %>
-      <a href="/contact">Contact form & callback</a>
-      <a href="/delivery-check">Delivery & freight check</a>
-      <a href="/faq">FAQ</a>
-    </div>
   </div>
-  <div class="container" style="padding-bottom:1rem">
+  <div class="container" style="padding:1.2rem 0">
     <details>
-      <summary style="cursor:pointer;color:var(--gold-300);font-size:0.85rem">Policies & legal</summary>
-      <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:0.7rem;font-size:0.85rem">
-        <% footerPages.forEach(function(p) { %><a href="/<%= p.slug %>"><%= p.title %></a><% }) %>
+      <summary style="cursor:pointer;color:var(--gold-light);font-size:0.78rem;letter-spacing:.14em;text-transform:uppercase">Policies &amp; legal</summary>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:0.8rem;font-size:0.84rem">
+        <% footerPages.forEach(function(p) { %><a href="/<%= p.slug %>" style="display:inline"><%= p.title %></a><% }) %>
       </div>
     </details>
   </div>
   <div class="footer-bottom">
-    <div class="container">
-      © <%= year %> KRYOFALCON. All rights reserved. • <a href="/privacy-policy">Privacy</a> • <a href="/terms-conditions">Terms</a> • <a href="/admin/login">Admin</a>
+    <div class="container" style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;width:min(1240px,90%)">
+      <span>© <%= year %> KRYOFALCON. All rights reserved.</span>
+      <span>
+        <a href="/privacy-policy">Privacy</a> · <a href="/terms-conditions">Terms</a> · <a href="/admin/login">Admin</a>
+      </span>
     </div>
   </div>
 </footer>

@@ -2,6 +2,52 @@
 
 All notable changes to KRYOFALCON. Dates are UTC.
 
+## [1.1.0] — 2026-11-15
+
+### Brand identity
+- Replaced the mountain-and-sun mark with an original falcon identity, generated as SVG masters by
+  `scripts/generate-brand-assets.js`: primary/navy/white horizontal lockups, emblem, solid emblem for
+  small sizes, gold lockup, social card, favicon and mobile icon. The falcon is drawn as a two-tone
+  head in profile — gold skull, dark peregrine hood, hooked beak, ice-blue eye, two swept crest feathers.
+- Fixed the palette to midnight navy `#061426`, dark blue `#0A1F38`, gold `#D6AD55`, ice `#8EDCF2`,
+  crystal `#F7FBFF`, silver `#BFCBD7` and muted `#AAB8C8`.
+- Self-hosted Cormorant Garamond (SIL OFL, `public/fonts/`) as the display face; 37 KB variable file,
+  preloaded, no third-party font request at runtime.
+
+### Product imagery
+- Rebuilt all bottle artwork as clear PET renders with correct per-size proportions, shoulders, ribs,
+  water line, specular highlights, condensation and contact shadows: 250 ml, 500 ml, 1 litre, family
+  group, dark advertising composition and label close-up.
+- Added bottle *shells* and a published `bottle-geometry.json` so the Design Studio mockup uses the same
+  physical geometry as the product photography — the label aspect matches the 600×860 Studio canvas, so
+  customer artwork is never stretched.
+
+### Website
+- New premium design system in `public/css/kfy.css` (typography scale, hero, cards, tiles, process steps,
+  quote band, CTA band, forms, tables, gallery) while keeping every legacy class name.
+- Rebuilt homepage in 13 sections: hero, three sizes, why, custom branding, industries, hotels,
+  corporate/automobile, weddings, manufacturing, quality, delivery, enquiry CTA and footer.
+- Rebuilt products and product detail (gallery thumbnails, quantity slabs, preserved cart/favourite
+  actions) and replaced the old inline vector bottle partial with the new renders.
+- Header now uses the solid emblem with an HTML wordmark; footer uses the white lockup; head partial uses
+  admin-managed favicon, social image and font preload. Rewrote the About page copy (no fabricated
+  certifications, capacity or statistics).
+
+### Design Studio
+- Bottle mockup now renders the real bottle shell with the customer label fitted to the measured label
+  box, a curvature shade, cap tinting for the cap-colour control, and facet/taper variants. The back
+  panel is drawn on the bottle itself instead of a floating card.
+
+### Admin
+- Brand settings now control the header emblem, footer logo, favicon, social image, hero eyebrow,
+  headline, supporting text, hero image and alt text — with live previews and a datalist of shipped
+  assets. Verified round-trip: saving in admin changes the live homepage.
+
+### Tests
+- `tests/12-frontend-assets.test.js` now validates the shipped bottle artwork (fitted `textLength` on
+  every label run), the published geometry (label inside the bottle, aspect equal to the Studio canvas)
+  and the presence of the Studio shells. 64/64 pass.
+
 ## [1.0.0] — 2026-11-04
 
 ### Added (platform)

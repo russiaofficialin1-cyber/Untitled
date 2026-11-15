@@ -181,7 +181,10 @@
 }
 
 .bottle-view { display: flex; justify-content: center; }
-.bottle-svg-wrap svg { height: min(66vh, 640px); width: auto; filter: drop-shadow(0 24px 30px rgba(10, 27, 51, 0.28)); }
+#bottle-svg-wrap svg, .bottle-svg-wrap svg {
+  height: min(68vh, 660px); width: auto; display: block;
+  filter: drop-shadow(0 26px 34px rgba(10, 27, 51, 0.3));
+}
 
 .bottle-face { display: flex; justify-content: center; }
 .back-panel {

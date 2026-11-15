@@ -74,24 +74,41 @@ test('development allows preview embedding without weakening production', async 
   assert.ok(!/unsafe-inline/.test(csp.split('script-src')[1] || ''), 'inline scripts stay blocked');
 });
 
-test('bottle mockups render fitted label text instead of overflowing', async () => {
+test('product artwork ships fitted bottle labels instead of overflowing', async () => {
   const c = h.newClient();
   const res = await c.get('/');
   assert.equal(res.status, 200);
 
-  const svgs = (res.text.match(/<svg class="bottle"[\s\S]*?<\/svg>/g) || []);
-  assert.ok(svgs.length >= 3, `home page must render the three bottle mockups (got ${svgs.length})`);
+  // The homepage shows the real bottle renders (product photography), not the
+  // old inline vector drawings, so the artwork must be served and fitted.
+  const refs = new Set((res.text.match(/\/img\/products\/bottle-(?:250ml|500ml|1litre)\.svg/g) || []));
+  assert.ok(refs.size >= 3, `home page must show all three bottle sizes (got ${refs.size})`);
 
-  for (const svg of svgs) {
-    assert.ok(!/NaN|undefined/.test(svg), 'mockup must not contain NaN/undefined values');
-    // Every text run inside the label is width-constrained so it cannot spill out.
-    const texts = svg.match(/<text[^>]*>/g) || [];
-    const labelTexts = texts.filter((t) => /lab|textLength/.test(t) || /textLength/.test(t));
-    assert.ok(labelTexts.length > 0, 'label text must be fitted with textLength');
-    for (const t of texts) {
-      if (/KRYOFALCON|PACKAGED|Pure by Nature|Safe for You/.test(svg.slice(svg.indexOf(t), svg.indexOf(t) + 400))) {
-        assert.match(t, /textLength/, 'brand text on the label must be width-fitted');
-      }
-    }
+  const GEOM = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, 'img/products/bottle-geometry.json'), 'utf8'));
+  for (const key of ['250', '500', '1000']) {
+    const file = path.join(PUBLIC_DIR, 'img/products', `bottle-${key === '1000' ? '1litre' : key + 'ml'}.svg`);
+    assert.ok(fs.existsSync(file), `${path.basename(file)} must exist on disk`);
+    const svg = fs.readFileSync(file, 'utf8');
+    assert.ok(!/NaN|undefined/.test(svg), 'artwork must not contain NaN/undefined values');
+
+    const texts = svg.match(/<text[^>]*>[^<]*<\/text>/g) || [];
+    assert.ok(texts.length >= 4, 'label must carry the brand, descriptor and size');
+    for (const t of texts) assert.match(t, /textLength=/, 'every label text run must be width-fitted');
+
+    // The label box must sit inside the bottle body, never over the cap or foot.
+    const g = GEOM[key];
+    assert.ok(g, `geometry for ${key} ml must be published for the Studio`);
+    assert.ok(g.labelY > g.shoulderY, 'label starts below the shoulder');
+    assert.ok(g.labelY + g.labelHeight < g.base, 'label ends above the base');
+    assert.ok(g.labelX > 0 && g.labelX + g.labelWidth < g.width, 'label stays inside the bottle width');
+    const ratio = g.labelWidth / g.labelHeight;
+    const canvasRatio = 600 / 860;
+    assert.ok(Math.abs(ratio - canvasRatio) < 0.02,
+      'label aspect must match the Studio canvas so artwork is not stretched');
+  }
+
+  // Every bottle shell used by the Studio mockup is served too.
+  for (const f of ['bottle-250ml-shell.svg', 'bottle-500ml-shell.svg', 'bottle-1litre-shell.svg']) {
+    assert.ok(fs.existsSync(path.join(PUBLIC_DIR, 'img/products', f)), `${f} must exist for the Studio mockup`);
   }
 });

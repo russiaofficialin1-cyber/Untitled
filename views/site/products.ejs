@@ -1,34 +1,48 @@
 <%- include('../partials/head', { title: title, meta: page ? { description: page.meta_description, keywords: page.meta_keywords } : null }) %>
 <%- include('../partials/header') %>
 
+<%
+  function artFor(p) {
+    var s = String((p && p.slug) || '') + ' ' + String((p && p.size_name) || '');
+    if (/250/.test(s)) return '/img/products/bottle-250ml.svg';
+    if (/1\s*(l|litre|liter|000)/i.test(s)) return '/img/products/bottle-1litre.svg';
+    return '/img/products/bottle-500ml.svg';
+  }
+%>
+
 <div class="page-hero">
   <div class="container">
-    <h1><%= page ? (page.hero_title || page.title) : 'Our Products' %></h1>
-    <p><%= page ? page.hero_subtitle : 'Packaged drinking water engineered for every occasion.' %></p>
+    <span class="eyebrow">Our Products</span>
+    <h1><%= page ? (page.hero_title || page.title) : 'Bottles made for the table, the desk and the occasion.' %></h1>
+    <p><%= page ? page.hero_subtitle : 'Three clear PET sizes with a fitted premium label — supplied plain, or printed with your own brand, from Aligarh.' %></p>
+    <div class="btn-row" style="margin-top:1.6rem">
+      <a class="btn btn-gold" href="/studio">Design your label</a>
+      <a class="btn btn-ghost" href="/enquiry?type=bulk">Request a quotation</a>
+    </div>
   </div>
 </div>
 
 <section class="section">
   <div class="container">
-    <div class="tmpl-filters">
-      <a href="/products" class="<%= !activeCategory ? 'active' : '' %>">All</a>
+    <div class="tmpl-filters" style="margin-bottom:2rem">
+      <a href="/products" class="<%= !activeCategory ? 'active' : '' %>">All products</a>
       <% categories.forEach(function(c) { %>
         <a href="/products?category=<%= c.slug %>" class="<%= activeCategory === c.slug ? 'active' : '' %>"><%= c.name %></a>
       <% }) %>
     </div>
 
     <% if (!products.length) { %>
-      <div class="alert alert-info">No products in this category yet.</div>
+      <div class="alert alert-info">No products in this category yet. <a href="/products">View all products</a>.</div>
     <% } %>
 
     <div class="grid grid-3">
       <% products.forEach(function(p) { %>
-      <article class="card">
+      <article class="card product-card">
         <div class="card-media">
           <% if (p.primary_image) { %>
-            <img src="/<%= p.primary_image %>" alt="<%= p.name %>" loading="lazy">
+            <img src="/<%= p.primary_image %>" alt="<%= p.name %>" loading="lazy" width="240" height="520">
           <% } else { %>
-            <%- include('../partials/bottles', { heights: [{ h: (p.size_name || '').indexOf('250') >= 0 ? 210 : (p.size_name || '').indexOf('500') >= 0 ? 290 : 380, w: 84, badge: p.badge_text || '' }] }) %>
+            <img src="<%= artFor(p) %>" alt="<%= p.name %> — clear PET bottle" loading="lazy" width="240" height="520">
           <% } %>
         </div>
         <div class="card-body">
@@ -39,22 +53,39 @@
             <% if (p.offer_label) { %><span class="pill pill-green"><%= p.offer_label %></span><% } %>
           </div>
           <h3 class="card-title"><a href="/products/<%= p.slug %>"><%= p.name %></a></h3>
-          <p class="muted" style="font-size:0.9rem;flex:1"><%= p.short_desc || '' %></p>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+          <p class="muted" style="font-size:0.92rem;flex:1"><%= p.short_desc || '' %></p>
+          <div class="product-meta">
             <% if (p.price_status === 'published' && p.selling_price) { %>
-              <span class="price-tag"><%= inr(p.selling_price) %><span style="font-size:0.75rem;font-weight:500">/btl</span></span>
+              <span class="price-tag"><%= inr(p.selling_price) %><span> / bottle</span></span>
             <% } else { %>
               <span class="price-on-request">Price on request</span>
             <% } %>
-            <a class="btn btn-navy btn-sm" href="/products/<%= p.slug %>">Details</a>
+            <a class="btn btn-outline btn-sm" href="/products/<%= p.slug %>">View bottle</a>
           </div>
-          <p class="form-note">MOQ <%= p.moq_units %> • Carton <%= p.carton_qty %> • SKU <%= p.sku || '—' %></p>
+          <p class="form-note">MOQ <%= p.moq_units %> bottles · Carton of <%= p.carton_qty %><%= p.sku ? ' · SKU ' + p.sku : '' %></p>
         </div>
       </article>
       <% }) %>
     </div>
 
     <%- include('../partials/pagination', { meta: meta, query: query }) %>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">Not sure which size?</span>
+      <h2>We will plan the mix with you.</h2>
+      <p class="lede">Most customers order two sizes: 250 ml for banquet rounds and short meetings, 500 ml for desks and guest rooms, 1 litre for tables and long events. Tell us the rooms and the headcount and we will propose quantities in your quotation.</p>
+      <div class="btn-row" style="margin-top:1.4rem">
+        <a class="btn btn-navy" href="/bottle-sizes">Compare bottle sizes</a>
+        <a class="btn btn-outline" href="/contact">Talk to our team</a>
+      </div>
+    </div>
+    <div class="split-media frame">
+      <img src="/img/products/bottle-family.svg" alt="KRYOFALCON 250 ml, 500 ml and 1 litre bottles side by side" loading="lazy" width="760" height="640">
+    </div>
   </div>
 </section>
 

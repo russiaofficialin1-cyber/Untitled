@@ -40,6 +40,63 @@
       <div><label>Support email</label><input type="email" name="supportEmail" value="<%= gv('site_brand','supportEmail') %>"></div>
       <div><label>Website</label><input name="website" value="<%= gv('site_brand','website') %>"></div>
       <div><label>Currency</label><input name="currency" value="<%= gv('site_brand','currency','INR') %>"></div>
+
+      <div class="full"><h4 style="margin:0.6rem 0 0.2rem">Logo &amp; emblem files</h4>
+        <p class="form-note">These paths are used across the site header, footer, favicon and social preview. Upload replacements in
+          <a href="/admin/media">Media</a> and paste the stored path here.</p></div>
+      <div>
+        <label>Header emblem</label>
+        <input name="emblemPath" value="<%= gv('site_brand','emblemPath','/img/brand/emblem-solid.svg') %>" list="brand-assets">
+        <p class="form-note"><img src="<%= gv('site_brand','emblemPath','/img/brand/emblem-solid.svg') %>" alt="" style="height:42px;margin-top:6px;background:#0a1f38;padding:4px 8px;border-radius:4px"></p>
+      </div>
+      <div>
+        <label>Footer logo (white)</label>
+        <input name="logoWhitePath" value="<%= gv('site_brand','logoWhitePath','/img/brand/logo-white.svg') %>" list="brand-assets">
+        <p class="form-note"><img src="<%= gv('site_brand','logoWhitePath','/img/brand/logo-white.svg') %>" alt="" style="height:42px;margin-top:6px;background:#0a1f38;padding:4px 8px;border-radius:4px"></p>
+      </div>
+      <div>
+        <label>Favicon / mobile icon</label>
+        <input name="faviconPath" value="<%= gv('site_brand','faviconPath','/img/favicon.svg') %>" list="brand-assets">
+        <p class="form-note"><img src="<%= gv('site_brand','faviconPath','/img/favicon.svg') %>" alt="" style="height:32px;margin-top:6px"></p>
+      </div>
+      <div>
+        <label>Social preview image</label>
+        <input name="socialImagePath" value="<%= gv('site_brand','socialImagePath','/img/brand/social-card.svg') %>" list="brand-assets">
+      </div>
+
+      <div class="full"><h4 style="margin:0.9rem 0 0.2rem">Homepage hero</h4>
+        <p class="form-note">Empty fields fall back to the built-in headline and bottle artwork.</p></div>
+      <div><label>Hero eyebrow</label><input name="heroEyebrow" value="<%= gv('site_brand','heroEyebrow','Premium Packaged Drinking Water') %>"></div>
+      <div><label>Hero headline</label><input name="heroHeadline" value="<%= gv('site_brand','heroHeadline','Pure water. Distinctive identity.') %>"></div>
+      <div class="full"><label>Hero supporting text</label>
+        <textarea name="heroText" rows="3"><%= gv('site_brand','heroText','Premium packaged drinking water and customised bottle branding for businesses, institutions, hospitality and special occasions — in 250 ml, 500 ml and 1 litre PET bottles, designed and supplied from Aligarh.') %></textarea></div>
+      <div><label>Hero image</label>
+        <input name="heroImagePath" value="<%= gv('site_brand','heroImagePath','/img/products/bottle-family.svg') %>" list="brand-assets">
+        <p class="form-note"><img src="<%= gv('site_brand','heroImagePath','/img/products/bottle-family.svg') %>" alt="" style="height:90px;margin-top:6px"></p>
+      </div>
+      <div><label>Hero image alt text</label>
+        <input name="heroImageAlt" value="<%= gv('site_brand','heroImageAlt','KRYOFALCON 250 ml, 500 ml and 1 litre clear PET bottles') %>"></div>
+
+      <datalist id="brand-assets">
+        <option value="/img/brand/emblem.svg"></option>
+        <option value="/img/brand/emblem-solid.svg"></option>
+        <option value="/img/brand/emblem-white.svg"></option>
+        <option value="/img/brand/emblem-solid-white.svg"></option>
+        <option value="/img/brand/emblem-dark.svg"></option>
+        <option value="/img/brand/logo-primary.svg"></option>
+        <option value="/img/brand/logo-white.svg"></option>
+        <option value="/img/brand/logo-dark.svg"></option>
+        <option value="/img/brand/logo-gold-lockup.svg"></option>
+        <option value="/img/brand/social-card.svg"></option>
+        <option value="/img/favicon.svg"></option>
+        <option value="/img/products/bottle-family.svg"></option>
+        <option value="/img/products/bottle-hero-dark.svg"></option>
+        <option value="/img/products/label-detail.svg"></option>
+        <option value="/img/products/bottle-250ml.svg"></option>
+        <option value="/img/products/bottle-500ml.svg"></option>
+        <option value="/img/products/bottle-1litre.svg"></option>
+      </datalist>
+
       <div class="full"><button class="btn btn-gold">Save brand settings</button></div>
     </div>
   </form>
