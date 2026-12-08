@@ -220,7 +220,16 @@ router.post('/settings/:group', requirePermission('settings.edit'), async (req, 
     }
     // Checkboxes are only posted when ticked; store an explicit boolean so the
     // homepage can tell "turned off" apart from "never configured".
-    if (group === 'site_brand') merged.introEnabled = b.introEnabled === 'on';
+    if (group === 'site_brand') {
+      merged.introEnabled = b.introEnabled === 'on';
+      merged.introWater = b.introWater === 'on';
+      const introDuration = Number(b.introDuration);
+      merged.introDuration = Number.isFinite(introDuration) && introDuration > 0
+        ? Math.min(14, Math.max(4, introDuration)) : 6.6;
+      const introSpeed = Number(b.introSpeed);
+      merged.introSpeed = [0.75, 1, 1.25, 1.5].includes(introSpeed) ? introSpeed : 1;
+      merged.introTheme = ['navy', 'ink', 'gold'].includes(b.introTheme) ? b.introTheme : 'navy';
+    }
 
     await db.query(
       `INSERT INTO system_settings (setting_key, setting_value, value_type, updated_by) VALUES (?, ?, 'json', ?)

@@ -4,7 +4,12 @@
  * Runs synchronously right after the overlay markup so a returning visitor
  * never sees a flash: if the intro was already watched this session, the
  * overlay is removed before first paint. Everything else is CSS animation;
- * this script only decides whether to play, how to skip and when to remove.
+ * this script only applies the admin speed setting, decides whether to play,
+ * how to skip and when to remove the overlay.
+ *
+ * Query parameters:
+ *   ?intro_preview=1  — play the intro even if it was already seen this session
+ *                       (used by Admin → Settings → Brand), without recording it.
  */
 (function () {
   'use strict';
@@ -13,6 +18,17 @@
   if (!el) return;
 
   var KEY = 'kfy_intro_seen';
+  var forced = false;
+  try {
+    forced = new URLSearchParams(window.location.search).get('intro_preview') === '1';
+  } catch (e) { forced = false; }
+
+  var duration = parseFloat(el.getAttribute('data-duration'));
+  if (!(duration > 0)) duration = 6.6;
+  var speed = parseFloat(el.getAttribute('data-speed'));
+  if (!(speed > 0)) speed = 1;
+  // Speed <-> CSS time scale are inverse: 1.5x speed plays in two thirds of the time.
+  if (speed !== 1) el.style.setProperty('--kfy-t', String(1 / speed));
 
   function seen() {
     try { return window.sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; }
@@ -26,7 +42,7 @@
 
   function finish() {
     if (!el || !el.parentNode) return;
-    markSeen();
+    if (!forced) markSeen();
     document.documentElement.classList.remove('kfy-intro-lock');
     el.classList.add('kfy-intro-out');
     window.setTimeout(function () {
@@ -35,9 +51,9 @@
   }
 
   // Already watched (or the visitor prefers less motion): skip instantly.
-  if (seen() || reducedMotion()) {
+  if ((!forced && seen()) || reducedMotion()) {
     el.parentNode.removeChild(el);
-    markSeen();
+    if (!forced) markSeen();
     return;
   }
 
@@ -50,7 +66,8 @@
     if (e.key === 'Escape' || e.key === 'Esc') finish();
   });
 
-  // Total timeline: falcon 0-3.2s, splash 2.6-4.6s, bottle 3.6-5.6s,
-  // reveal 4.8-6.4s, then a short hold before the hand-off to the page.
-  window.setTimeout(finish, 6600);
+  // The admin controls how long the overlay stays on screen. The CSS timeline
+  // (falcon 0-3.2s, splash 2.6-4.6s, bottle 3.6-5.6s, reveal 4.8-6.4s at 1x)
+  // scales with the same setting through --kfy-t.
+  window.setTimeout(finish, Math.round(duration * 1000));
 })();

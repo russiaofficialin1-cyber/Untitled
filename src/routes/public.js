@@ -28,7 +28,7 @@ router.get('/', async (req, res, next) => {
       db.all('SELECT id, name, slug, landing_title, landing_content FROM customer_categories WHERE is_active = 1 ORDER BY sort_order LIMIT 12'),
     ]);
     const page = await db.one("SELECT * FROM website_pages WHERE slug = 'home'");
-    res.render('site/home', { title: 'KRYOFALCON — Premium Packaged Drinking Water & Custom Bottle Branding', page, banners, products, featuredTemplates, founders, testimonials, offers, categories });
+    res.render('site/home', { title: 'KRYOFALCON — Premium Packaged Drinking Water & Custom Bottle Branding', page, banners, products, featuredTemplates, founders, testimonials, offers, categories, introPreview: req.query.intro_preview === '1' });
   } catch (err) { next(err); }
 });
 

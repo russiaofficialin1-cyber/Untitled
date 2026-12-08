@@ -1,5 +1,17 @@
 <!-- Homepage brand intro (CSS/SVG only, session-remembered, skippable) -->
-<div id="kfy-intro" class="kfy-intro" role="dialog" aria-modal="true" aria-label="KRYOFALCON brand introduction">
+<%
+  var ib = (typeof brand !== 'undefined' && brand) ? brand : {};
+  var introFalconPath = ib.introFalconPath || '/img/brand/falcon-flight.svg';
+  var introBottlePath = ib.introBottlePath || '/img/products/bottle-500ml.svg';
+  var introTheme = ['navy', 'ink', 'gold'].indexOf(ib.introTheme) >= 0 ? ib.introTheme : 'navy';
+  var introWater = ib.introWater !== false;
+  var introDuration = Math.min(14, Math.max(4, Number(ib.introDuration) || 6.6));
+  var introSpeedOptions = [0.75, 1, 1.25, 1.5];
+  var introSpeed = introSpeedOptions.indexOf(Number(ib.introSpeed)) >= 0 ? Number(ib.introSpeed) : 1;
+%>
+<div id="kfy-intro" class="kfy-intro kfy-intro--<%= introTheme %><%= introWater ? '' : ' kfy-intro--no-water' %>"
+     data-duration="<%= introDuration %>" data-speed="<%= introSpeed %>"
+     role="dialog" aria-modal="true" aria-label="KRYOFALCON brand introduction">
   <div class="kfy-intro-sky" aria-hidden="true">
     <span class="kfy-intro-glow"></span>
     <span class="kfy-intro-ripple kfy-intro-ripple-1"></span>
@@ -7,7 +19,7 @@
   </div>
 
   <div class="kfy-intro-stage" aria-hidden="true">
-    <img class="kfy-intro-falcon" src="/img/brand/falcon-flight.svg" alt="" width="400" height="260">
+    <img class="kfy-intro-falcon" src="<%= introFalconPath %>" alt="" width="400" height="260">
     <div class="kfy-intro-splash">
       <svg viewBox="0 0 600 320" width="100%" height="100%" focusable="false">
         <defs>
@@ -34,7 +46,7 @@
     </div>
     <div class="kfy-intro-bottle-rise">
       <div class="kfy-intro-bottle-float">
-        <img src="/img/products/bottle-500ml.svg" alt="" width="150" height="330">
+        <img src="<%= introBottlePath %>" alt="" width="150" height="330">
       </div>
     </div>
   </div>

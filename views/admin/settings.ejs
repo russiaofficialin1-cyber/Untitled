@@ -83,6 +83,39 @@
       <div><label><input type="checkbox" name="introEnabled" style="width:auto;margin-right:6px"
         <%= gv('site_brand','introEnabled', true) === false ? '' : 'checked' %>> Play the homepage intro</label>
         <p class="form-note">Turn this off to open the homepage directly. Hinglish: Intro band karo to homepage seedha khulega.</p></div>
+      <div><label>Total time on screen (seconds)</label>
+        <input type="number" name="introDuration" min="4" max="14" step="0.5"
+          value="<%= gv('site_brand','introDuration', 6.6) %>">
+        <p class="form-note">How long the intro stays before the page appears (4–14 s). The default 6.6 s matches the full sequence.
+          Hinglish: Intro kitni der screen par rahega.</p></div>
+      <div><label>Animation speed</label>
+        <select name="introSpeed">
+          <option value="0.75" <%= Number(gv('site_brand','introSpeed', 1)) === 0.75 ? 'selected' : '' %>>0.75× — slower, more cinematic</option>
+          <option value="1" <%= Number(gv('site_brand','introSpeed', 1)) === 1 ? 'selected' : '' %>>1× — standard</option>
+          <option value="1.25" <%= Number(gv('site_brand','introSpeed', 1)) === 1.25 ? 'selected' : '' %>>1.25× — brisk</option>
+          <option value="1.5" <%= Number(gv('site_brand','introSpeed', 1)) === 1.5 ? 'selected' : '' %>>1.5× — fastest</option>
+        </select>
+        <p class="form-note">Scales the falcon flight, splash and reveal inside the time above. Hinglish: Animation ki speed.</p></div>
+      <div><label>Falcon artwork</label>
+        <input name="introFalconPath" value="<%= gv('site_brand','introFalconPath','/img/brand/falcon-flight.svg') %>" list="brand-assets">
+        <p class="form-note">Stored path to the falcon used in the intro. Upload replacements in <a href="/admin/media">Media</a>.
+          Hinglish: Intro mein dikhne wala falcon image.</p></div>
+      <div><label>Bottle artwork</label>
+        <input name="introBottlePath" value="<%= gv('site_brand','introBottlePath','/img/products/bottle-500ml.svg') %>" list="brand-assets">
+        <p class="form-note">Bottle that rises from the water. Hinglish: Paani se nikalne wali bottle ki image.</p></div>
+      <div><label>Backdrop</label>
+        <select name="introTheme">
+          <option value="navy" <%= gv('site_brand','introTheme','navy') === 'navy' ? 'selected' : '' %>>Signature navy</option>
+          <option value="ink" <%= gv('site_brand','introTheme','navy') === 'ink' ? 'selected' : '' %>>Deep ink</option>
+          <option value="gold" <%= gv('site_brand','introTheme','navy') === 'gold' ? 'selected' : '' %>>Warm gold</option>
+        </select>
+        <p class="form-note">Background glow behind the falcon. Hinglish: Intro ka background.</p></div>
+      <div><label><input type="checkbox" name="introWater" style="width:auto;margin-right:6px"
+        <%= gv('site_brand','introWater', true) === false ? '' : 'checked' %>> Water ripple and splash</label>
+        <p class="form-note">Uncheck for a falcon-only intro with no water effects. Hinglish: Paani ki lehrein band karne ke liye.</p></div>
+      <div><label>Preview</label>
+        <p class="form-note" style="margin:0 0 .4rem">Save first, then <a href="/?intro_preview=1" target="_blank" rel="noopener">preview the intro in a new tab</a> (plays even when switched off, and never records the visit).</p>
+        <p class="form-note">Hinglish: Save karke preview link kholo.</p></div>
 
       <datalist id="brand-assets">
         <option value="/img/brand/emblem.svg"></option>
