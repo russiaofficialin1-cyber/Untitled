@@ -31,14 +31,16 @@ function createApp() {
 
   // Preview embedding. The site is designed to sit inside the Freebuff cloud
   // preview panel. The panel's origin has moved between hostnames over time
-  // (*.style.dev, later *.freebuff.site), so development allows both families
-  // (override with PREVIEW_FRAME_ANCESTORS). Production keeps the strict
-  // "no embedding at all" policy.
+  // (*.style.dev, then *.freebuff.site, now *.agent37.app), so development
+  // allows every family the panel has used (override with
+  // PREVIEW_FRAME_ANCESTORS). Production keeps the strict "no embedding at all"
+  // policy.
   const previewAncestors = (process.env.PREVIEW_FRAME_ANCESTORS || '')
     .split(',').map((v) => v.trim()).filter(Boolean);
   const DEV_FRAME_ANCESTORS = [
     'https://*.style.dev', 'http://*.style.dev',
     'https://*.freebuff.site', 'http://*.freebuff.site',
+    'https://*.agent37.app', 'http://*.agent37.app',
     'https://freebuff.com', 'https://*.freebuff.com',
     'http://localhost:*', 'http://127.0.0.1:*',
   ];

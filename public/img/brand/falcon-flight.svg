@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" role="img" aria-label="KRYOFALCON falcon in flight">
+  <defs>
+    <linearGradient id="ffGold" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#F7E6B8"/>
+      <stop offset=".45" stop-color="#D6AD55"/>
+      <stop offset="1" stop-color="#9C7430"/>
+    </linearGradient>
+    <linearGradient id="ffTrail" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#D6AD55" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#D6AD55" stop-opacity="0"/>
+    </linearGradient>
+    <path id="ffWing" d="M200 122 C 172 90 122 62 26 54 C 50 82 68 106 90 126 C 66 130 44 138 26 150 C 74 152 122 160 160 174 C 180 182 196 174 200 158 Z"/>
+  </defs>
+  <g fill="url(#ffGold)">
+    <use href="#ffWing"/>
+    <use href="#ffWing" transform="translate(400 0) scale(-1 1)"/>
+    <path d="M184 166 L 172 208 L 200 192 L 228 208 L 216 166 Z"/>
+    <ellipse cx="200" cy="138" rx="10" ry="36"/>
+    <ellipse cx="206" cy="112" rx="12" ry="14"/>
+    <path d="M216 106 L 250 114 L 216 122 Z"/>
+  </g>
+  <circle cx="209" cy="107" r="2.2" fill="#061426" opacity=".6"/>
+  <g stroke="url(#ffTrail)" stroke-width="2" stroke-linecap="round" fill="none" opacity=".85">
+    <path d="M150 190 C 116 200 88 202 60 196"/>
+    <path d="M158 202 C 130 214 104 220 78 218"/>
+  </g>
+</svg>

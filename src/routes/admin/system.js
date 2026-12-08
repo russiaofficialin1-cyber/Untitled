@@ -218,6 +218,10 @@ router.post('/settings/:group', requirePermission('settings.edit'), async (req, 
         merged[k] = Array.isArray(v) ? v : String(v).slice(0, 5000);
       }
     }
+    // Checkboxes are only posted when ticked; store an explicit boolean so the
+    // homepage can tell "turned off" apart from "never configured".
+    if (group === 'site_brand') merged.introEnabled = b.introEnabled === 'on';
+
     await db.query(
       `INSERT INTO system_settings (setting_key, setting_value, value_type, updated_by) VALUES (?, ?, 'json', ?)
        ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_by = VALUES(updated_by), updated_at = UTC_TIMESTAMP()`,

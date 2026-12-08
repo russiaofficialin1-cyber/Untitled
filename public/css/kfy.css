@@ -564,3 +564,145 @@ tbody tr:hover { background: #f8fbfd; }
 @media (max-width: 640px) {
   .gallery-thumb { width: 62px; height: 78px; }
 }
+
+/* Homepage brand intro -------------------------------------------------- */
+.kfy-intro {
+  position: fixed; inset: 0; z-index: 4000; overflow: hidden;
+  display: grid; place-items: center; color: #f7fbff;
+  background: radial-gradient(ellipse at 50% 34%, #103255 0%, #0a2137 48%, #061426 100%);
+  transition: opacity .7s ease;
+}
+.kfy-intro-out { opacity: 0; pointer-events: none; }
+html.kfy-intro-lock, html.kfy-intro-lock body { overflow: hidden; }
+
+.kfy-intro-sky { position: absolute; inset: 0; pointer-events: none; }
+.kfy-intro-glow {
+  position: absolute; left: 50%; top: 42%; width: 120vmin; height: 120vmin;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(214,173,85,.20) 0%, rgba(142,220,242,.10) 38%, transparent 66%);
+  animation: kfy-glow 5.5s ease-in-out both;
+}
+@keyframes kfy-glow { 0% { opacity: 0; } 35% { opacity: .5; } 70% { opacity: 1; } 100% { opacity: .75; } }
+
+.kfy-intro-ripple {
+  position: absolute; left: 50%; bottom: 6%; width: 8vmin; height: 8vmin;
+  border: 1px solid rgba(142,220,242,.55); border-radius: 50%;
+  transform: translateX(-50%) scale(.4); opacity: 0;
+  animation: kfy-ripple 2.8s ease-out 2.4s both;
+}
+.kfy-intro-ripple-2 { animation-delay: 3.1s; }
+@keyframes kfy-ripple {
+  0% { transform: translateX(-50%) scale(.35); opacity: 0; }
+  20% { opacity: .9; }
+  100% { transform: translateX(-50%) scale(9); opacity: 0; }
+}
+
+.kfy-intro-stage { position: absolute; inset: 0; pointer-events: none; }
+
+.kfy-intro-falcon {
+  position: absolute; left: 50%; top: 34%; width: clamp(190px, 26vw, 330px); height: auto;
+  margin: -12vmin 0 0 -12vmin; opacity: 0;
+  filter: drop-shadow(0 16px 32px rgba(214,173,85,.4));
+  animation: kfy-falcon 3.2s cubic-bezier(.4, 0, .2, 1) both;
+}
+@keyframes kfy-falcon {
+  0% { opacity: 0; transform: translate3d(-64vw, -14vh, 0) scale(.45) rotate(-12deg); }
+  14% { opacity: 1; }
+  48% { transform: translate3d(-18vw, -3vh, 0) scale(.8) rotate(-4deg); }
+  72% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  88% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(36vw, -16vh, 0) scale(.8) rotate(9deg); }
+}
+
+.kfy-intro-splash {
+  position: absolute; left: 50%; bottom: 2%; width: min(760px, 94vw); height: 48vh;
+  transform: translateX(-50%); opacity: 0;
+  animation: kfy-splash 2.1s ease-out 2.5s both;
+}
+.kfy-intro-splash svg { display: block; height: 100%; }
+@keyframes kfy-splash {
+  0% { opacity: 0; transform: translateX(-50%) scale(.55, .18); }
+  30% { opacity: 1; }
+  100% { opacity: .9; transform: translateX(-50%) scale(1, 1); }
+}
+.kfy-intro-drops { animation: kfy-drops 2.4s ease-out 2.6s both; transform-origin: 50% 100%; }
+@keyframes kfy-drops {
+  0% { opacity: 0; transform: translateY(18px) scale(.9); }
+  40% { opacity: 1; }
+  100% { opacity: .75; transform: translateY(-26px) scale(1); }
+}
+
+.kfy-intro-bottle-rise {
+  position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%);
+  opacity: 0; animation: kfy-rise 2.2s cubic-bezier(.16, .84, .28, 1) 3.4s both;
+}
+.kfy-intro-bottle-float { animation: kfy-float 4.5s ease-in-out 5.6s infinite; }
+.kfy-intro-bottle-rise img {
+  display: block; height: clamp(200px, 38vh, 360px); width: auto;
+  filter: drop-shadow(0 24px 40px rgba(0,0,0,.45));
+}
+@keyframes kfy-rise {
+  0% { opacity: 0; transform: translateX(-50%) translateY(42vh) rotate(-8deg) scale(.92); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) rotate(0deg) scale(1); }
+}
+@keyframes kfy-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+.kfy-intro-reveal {
+  position: absolute; left: 50%; top: 7%; transform: translateX(-50%);
+  width: min(760px, 88vw); text-align: center; pointer-events: none;
+}
+.kfy-intro-reveal > * { opacity: 0; animation: kfy-reveal .85s ease both; }
+.kfy-intro-eyebrow {
+  display: inline-block; font-size: .68rem; letter-spacing: .42em; text-transform: uppercase;
+  color: var(--gold-light); animation-delay: 4.8s !important;
+}
+.kfy-intro-word {
+  margin: .5rem 0 .2rem; font-family: var(--font-display); font-weight: 500;
+  font-size: clamp(1.9rem, 5.4vw, 3.9rem); letter-spacing: .16em; color: #f7fbff;
+  animation-delay: 4.9s !important;
+}
+.kfy-intro-rule {
+  display: block; width: 84px; height: 1px; margin: .7rem auto 1rem;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation-delay: 5.05s !important;
+}
+.kfy-intro-line {
+  margin: 0; font-family: var(--font-display); font-style: italic;
+  font-size: clamp(1rem, 2.2vw, 1.35rem); color: var(--gold-light); animation-delay: 5.15s !important;
+}
+.kfy-intro-sub {
+  margin: .9rem auto 0; max-width: 40ch; font-size: clamp(.82rem, 1.5vw, .95rem);
+  line-height: 1.65; color: rgba(247,251,255,.76); animation-delay: 5.3s !important;
+}
+.kfy-intro-cta {
+  display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; margin-top: 1.6rem;
+  pointer-events: auto; animation-delay: 5.45s !important;
+}
+@keyframes kfy-reveal {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.kfy-intro-skip {
+  position: absolute; right: 1.4rem; bottom: 1.3rem; z-index: 3;
+  padding: .5rem 1rem; border-radius: 999px; cursor: pointer;
+  background: rgba(247,251,255,.06); border: 1px solid rgba(214,173,85,.5);
+  color: var(--gold-light); font: inherit; font-size: .72rem;
+  letter-spacing: .2em; text-transform: uppercase; transition: background .2s, color .2s;
+}
+.kfy-intro-skip:hover, .kfy-intro-skip:focus-visible { background: var(--gold); color: var(--navy); }
+
+@media (max-width: 700px) {
+  .kfy-intro-reveal { top: 11%; width: 90vw; }
+  .kfy-intro-sub { display: none; }
+  .kfy-intro-bottle-rise img { height: clamp(190px, 34vh, 300px); }
+  .kfy-intro-cta { margin-top: 1rem; gap: .6rem; }
+  .kfy-intro-cta .btn { padding: .65rem 1rem; font-size: .72rem; }
+  .kfy-intro-skip { right: .9rem; bottom: .9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kfy-intro { display: none !important; }
+  html.kfy-intro-lock, html.kfy-intro-lock body { overflow: auto; }
+}

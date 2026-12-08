@@ -77,6 +77,13 @@
       <div><label>Hero image alt text</label>
         <input name="heroImageAlt" value="<%= gv('site_brand','heroImageAlt','KRYOFALCON 250 ml, 500 ml and 1 litre clear PET bottles') %>"></div>
 
+      <div class="full"><h4 style="margin:0.9rem 0 0.2rem">Homepage intro animation</h4>
+        <p class="form-note">The cinematic falcon flight, water ripple and bottle reveal that plays the first time a visitor opens the homepage.
+          Hinglish: Homepage par pehli baar khulne wala falcon animation, paani ki lehrein aur bottle reveal.</p></div>
+      <div><label><input type="checkbox" name="introEnabled" style="width:auto;margin-right:6px"
+        <%= gv('site_brand','introEnabled', true) === false ? '' : 'checked' %>> Play the homepage intro</label>
+        <p class="form-note">Turn this off to open the homepage directly. Hinglish: Intro band karo to homepage seedha khulega.</p></div>
+
       <datalist id="brand-assets">
         <option value="/img/brand/emblem.svg"></option>
         <option value="/img/brand/emblem-solid.svg"></option>

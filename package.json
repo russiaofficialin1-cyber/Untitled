@@ -10,7 +10,7 @@
     "migrate": "node database/migrate.js",
     "seed": "node database/seed.js",
     "db:setup": "node database/setup.js",
-    "test": "node --test --test-concurrency=1 tests/",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
     "backup": "node scripts/backup.js",
     "docs:pdf": "node scripts/generate-doc-pdfs.js",
     "assets": "node scripts/generate-assets.js"

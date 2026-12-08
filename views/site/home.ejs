@@ -1,4 +1,5 @@
 <%- include('../partials/head', { title: title, meta: { description: 'KRYOFALCON — premium packaged drinking water in 250 ml, 500 ml and 1 litre PET bottles, with custom label design and B2B supply for hotels, offices, institutions and events from Aligarh.' } }) %>
+<% if (!brand || brand.introEnabled !== false) { %><%- include('../partials/intro') %><% } %>
 <%- include('../partials/header') %>
 <%
   // Product artwork is chosen by size so each bottle keeps its real proportions.
