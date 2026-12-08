@@ -47,14 +47,14 @@ const PAGES = [
 <li><strong>500 ml</strong> — the everyday size for meetings, dining and daily hydration.</li>
 <li><strong>1 litre</strong> — larger serve for tables, desks and longer journeys.</li>
 </ul>
-<p>Indicative pricing, MOQ and carton configurations are managed from the Admin Panel and shown on each product page. Bulk and institutional pricing is always confirmed through a written quotation.</p>`, { keywords: 'packaged drinking water, bottled water Aligarh' }),
+<p>Indicative pricing, MOQ and carton configurations are shown on each product page. Bulk and institutional pricing is always confirmed through a written quotation.</p>`, { keywords: 'packaged drinking water, bottled water Aligarh' }),
 
   P('Bottle Sizes', 'bottle-sizes', 'Bottle Sizes', '250 ml • 500 ml • 1 litre — each with its own label proportions.',
     'KRYOFALCON bottle sizes: 250 ml, 500 ml and 1 litre packaged drinking water with proportionate label designs.',
     `<h2>Launch sizes</h2>
 <p>We launch with three sizes. Additional sizes can be added by the admin at any time — no code changes required.</p>
 <h2>Label proportions</h2>
-<p>Each size carries its own proportionately designed vertical label so the branding reads correctly at every scale. Exact print dimensions (in mm) are set from the Admin Panel once confirmed with the printer — they are never guessed.</p>`),
+<p>Each size carries its own proportionately designed vertical label so the branding reads correctly at every scale. Exact print dimensions (in mm) are confirmed with the printer before production — they are never guessed.</p>`),
 
   P('Customised Bottled Water', 'customised-bottled-water', 'Customised Bottled Water', 'Your name. Your logo. Your message. Our water.',
     'Customised bottled water for businesses, weddings, events and personal celebrations — designed by you in the KRYOFALCON Design Studio.',
@@ -113,7 +113,7 @@ const PAGES = [
   P('Purification Process', 'purification-process', 'Purification Process', 'Multi-stage treatment, documented at every step.',
     'The KRYOFALCON purification process — source water testing, RO treatment, UV treatment and quality checks.',
     `<h2>Our treatment approach</h2>
-<p>Packaged drinking water quality depends on the complete treatment train, not any single stage. Our process is designed around the stages below; the exact installed train is documented and kept current in the Admin Panel.</p>
+<p>Packaged drinking water quality depends on the complete treatment train, not any single stage. Our process is designed around the stages below; the exact installed train is documented and kept current for every batch.</p>
 <ol>
 <li><strong>Source assessment &amp; raw water testing</strong> — parameters checked before processing.</li>
 <li><strong>Pre-treatment &amp; filtration</strong> — suspended solids and visible impurities removed.</li>
@@ -151,7 +151,7 @@ const PAGES = [
 <li><strong>GST registration</strong> as applicable to the business.</li>
 </ul>
 <h2>Editable compliance records</h2>
-<p>All licence numbers, certificate scans and lab reports are managed as editable fields in the Admin Panel. Until the owner supplies verified details, this page shows placeholders — never invented numbers.</p>`, { footer: true, keywords: 'FSSAI packaged drinking water, IS 14543, water bottle compliance India' }),
+<p>All licence numbers, certificate scans and lab reports are published here once verified. Until verified details are supplied, this page shows placeholders — never invented numbers.</p>`, { footer: true, keywords: 'FSSAI packaged drinking water, IS 14543, water bottle compliance India' }),
 
   P('Corporate Supply', 'corporate-supply', 'Corporate Supply', 'Branded hydration for offices, meetings and conferences.',
     'Corporate water bottles with your branding — supply for offices, conferences and corporate gifting across Aligarh and NCR.',
@@ -253,7 +253,7 @@ const PAGES = [
 
   P('Contact', 'contact', 'Contact Us', 'We respond on business days, usually within 24 hours.',
     'Contact KRYOFALCON — phone, WhatsApp, email and enquiry forms for sales, support and bulk orders.',
-    '<p>Reach us by phone, WhatsApp or email — or send an enquiry and we will call you back. All contact details on this site are managed from our admin panel and reflect our current working numbers.</p>'),
+    '<p>Reach us by phone, WhatsApp or email — or send an enquiry and we will call you back. All contact details shown here are our current working numbers.</p>'),
 
   P('FAQ', 'faq', 'Frequently Asked Questions', 'Straight answers about designing, ordering and delivery.',
     'Frequently asked questions about KRYOFALCON custom bottles, orders, delivery, design approvals and payments.',

@@ -29,3 +29,7 @@ coverage/
 
 # Build output
 dist/
+
+# Local deploy key for pushing to the owner repo (never committed)
+.deploy-key
+.deploy-key.pub

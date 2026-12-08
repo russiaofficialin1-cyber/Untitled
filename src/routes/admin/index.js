@@ -13,6 +13,28 @@ const router = express.Router();
 router.use(requireAdmin);
 router.use(csrfProtect);
 
+// English / Hinglish interface switch. The preference is a cookie so it
+// survives navigation, refresh and a server restart; the views read it from
+// res.locals.adminLang and /js/admin-i18n.js does the translating.
+router.use((req, res, next) => {
+  const lang = req.cookies && req.cookies.kfy_admin_lang === 'hi' ? 'hi' : 'en';
+  res.locals.adminLang = lang;
+  next();
+});
+
+router.get('/language', (req, res) => {
+  const lang = req.query.lang === 'hi' ? 'hi' : 'en';
+  res.cookie('kfy_admin_lang', lang, {
+    maxAge: 365 * 24 * 60 * 60 * 1000,
+    httpOnly: true,
+    sameSite: 'lax',
+  });
+  const back = typeof req.query.back === 'string' && req.query.back.startsWith('/admin')
+    ? req.query.back
+    : '/admin';
+  res.redirect(back);
+});
+
 // Shared admin locals: navigation with permission-aware visibility.
 router.use(async (req, res, next) => {
   const admin = req.session.admin;

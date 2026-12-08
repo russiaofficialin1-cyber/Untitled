@@ -1,0 +1,202 @@
+<!--
+  KRYOFALCON intro falcon — inline SVG so the wings can actually flap.
+  Drawn procedurally (no photography, no external assets): broad inner wing,
+  tapered primaries with separated "fingers", long deck tail, hooded head with
+  a malar stripe, gold gradients and a rim light along the leading edge.
+  Every animation is driven by CSS in kfy.css and scaled by --kfy-t.
+-->
+<%
+  var primaryCount = 6;
+  var secondaryCount = 7;
+
+  function feather(len, wide, taper) {
+    var l = Number(len), w = Number(wide), tp = Number(taper || 0.34);
+    return 'M0 ' + (-w) +
+      ' C ' + (l * tp).toFixed(1) + ' ' + (-w * 0.9).toFixed(1) +
+      ' ' + (l * 0.74).toFixed(1) + ' ' + (-w * 0.36).toFixed(1) +
+      ' ' + l + ' 0' +
+      ' C ' + (l * 0.74).toFixed(1) + ' ' + (w * 0.36).toFixed(1) +
+      ' ' + (l * tp).toFixed(1) + ' ' + (w * 0.9).toFixed(1) +
+      ' 0 ' + w + ' Z';
+  }
+
+  var wingPath = 'M282 132 C 316 108 366 92 418 84 C 460 78 496 72 520 66'
+    + ' C 514 94 496 116 470 130 C 434 150 382 162 330 166 C 306 168 290 158 282 150 Z';
+%>
+<svg class="kfy-intro-falcon-svg" viewBox="0 0 560 360" width="560" height="360" focusable="false" aria-hidden="true">
+  <defs>
+    <linearGradient id="kfyFGold" x1="0.06" y1="0" x2="0.94" y2="1">
+      <stop offset="0" stop-color="#FFF8E2"/>
+      <stop offset=".26" stop-color="#F2D89C"/>
+      <stop offset=".55" stop-color="#D9B262"/>
+      <stop offset=".79" stop-color="#B78B3E"/>
+      <stop offset="1" stop-color="#7F5B20"/>
+    </linearGradient>
+    <linearGradient id="kfyFGoldDeep" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#E7C77B"/>
+      <stop offset=".55" stop-color="#B58C3C"/>
+      <stop offset="1" stop-color="#6B4A15"/>
+    </linearGradient>
+    <linearGradient id="kfyFRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFEF6" stop-opacity=".98"/>
+      <stop offset=".55" stop-color="#FFEAB4" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#FFEAB4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="kfyFBody" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#FFF4D2"/>
+      <stop offset=".34" stop-color="#E7C885"/>
+      <stop offset=".72" stop-color="#C39847"/>
+      <stop offset="1" stop-color="#8C6524"/>
+    </linearGradient>
+    <linearGradient id="kfyFBeak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE9A8"/>
+      <stop offset=".65" stop-color="#E0B75C"/>
+      <stop offset="1" stop-color="#9C7430"/>
+    </linearGradient>
+    <radialGradient id="kfyFHood" cx="0.45" cy="0.25" r="0.8">
+      <stop offset="0" stop-color="#16374F"/>
+      <stop offset=".6" stop-color="#0A1D30"/>
+      <stop offset="1" stop-color="#050F1B"/>
+    </radialGradient>
+    <radialGradient id="kfyFBlush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFF0C2" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#FFF0C2" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="kfyFSoft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <filter id="kfyFGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <ellipse cx="280" cy="180" rx="200" ry="128" fill="url(#kfyFBlush)" opacity=".45" filter="url(#kfyFSoft)"/>
+
+  <!-- one wing, mirrored for the other side -->
+  <g class="kfy-intro-wing kfy-intro-wing--r">
+    <g class="kfy-intro-wing-inner">
+      <!-- flight membrane: broad arm, tapering to the wrist -->
+      <path d="<%= wingPath %>" fill="url(#kfyFGold)"/>
+      <!-- coverts over the arm -->
+      <g fill="url(#kfyFGoldDeep)" opacity=".5">
+        <% for (var c = 0; c < 6; c++) { %>
+          <path d="M<%= (300 + c * 24) %> <%= (132 + c * 3) %> q 20 -14 44 -18 q -14 18 -38 25 z"/>
+        <% } %>
+      </g>
+      <!-- secondaries: the broad inner wing feathers -->
+      <g fill="url(#kfyFGoldDeep)" opacity=".95">
+        <% for (var s = 0; s < secondaryCount; s++) {
+             var sLen = 104 + s * 5;
+             var sRot = 34 + s * 5.5;
+             var sWide = 15 - s * 0.9;
+        %>
+          <g transform="translate(<%= (292 + s * 19) %> <%= (152 + s * 2) %>) rotate(<%= sRot %>)">
+            <path d="<%= feather(sLen, sWide, 0.5) %>" stroke="#6B4A15" stroke-opacity=".3" stroke-width=".7"/>
+          </g>
+        <% } %>
+      </g>
+      <!-- primaries: long separated fingers at the wingtip -->
+      <g fill="url(#kfyFGold)">
+        <% for (var p = 0; p < primaryCount; p++) {
+             var pLen = 172 - p * 8;
+             var pRot = 4 + p * 5;
+             var pWide = 13 - p * 0.6;
+        %>
+          <g transform="translate(<%= (408 + p * 8) %> <%= (84 + p * 5) %>) rotate(<%= pRot %>)">
+            <path d="<%= feather(pLen, pWide, 0.32) %>" stroke="#7F5B20" stroke-opacity=".42" stroke-width=".8"/>
+            <path d="M0 0 L<%= (pLen * 0.8).toFixed(0) %> 0" stroke="#FFF8E2" stroke-opacity=".26" stroke-width=".9"/>
+          </g>
+        <% } %>
+      </g>
+      <!-- rim light along the leading edge -->
+      <path d="M284 132 C 318 108 368 92 418 84 C 460 78 496 72 518 67" fill="none"
+            stroke="url(#kfyFRim)" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <g class="kfy-intro-wing kfy-intro-wing--l" transform="translate(560 0) scale(-1 1)">
+    <g class="kfy-intro-wing-inner">
+      <path d="<%= wingPath %>" fill="url(#kfyFGold)"/>
+      <g fill="url(#kfyFGoldDeep)" opacity=".5">
+        <% for (var c2 = 0; c2 < 6; c2++) { %>
+          <path d="M<%= (300 + c2 * 24) %> <%= (132 + c2 * 3) %> q 20 -14 44 -18 q -14 18 -38 25 z"/>
+        <% } %>
+      </g>
+      <g fill="url(#kfyFGoldDeep)" opacity=".95">
+        <% for (var s2 = 0; s2 < secondaryCount; s2++) {
+             var s2Len = 104 + s2 * 5;
+             var s2Rot = 34 + s2 * 5.5;
+             var s2Wide = 15 - s2 * 0.9;
+        %>
+          <g transform="translate(<%= (292 + s2 * 19) %> <%= (152 + s2 * 2) %>) rotate(<%= s2Rot %>)">
+            <path d="<%= feather(s2Len, s2Wide, 0.5) %>" stroke="#6B4A15" stroke-opacity=".3" stroke-width=".7"/>
+          </g>
+        <% } %>
+      </g>
+      <g fill="url(#kfyFGold)">
+        <% for (var p2 = 0; p2 < primaryCount; p2++) {
+             var p2Len = 172 - p2 * 8;
+             var p2Rot = 4 + p2 * 5;
+             var p2Wide = 13 - p2 * 0.6;
+        %>
+          <g transform="translate(<%= (408 + p2 * 8) %> <%= (84 + p2 * 5) %>) rotate(<%= p2Rot %>)">
+            <path d="<%= feather(p2Len, p2Wide, 0.32) %>" stroke="#7F5B20" stroke-opacity=".42" stroke-width=".8"/>
+            <path d="M0 0 L<%= (p2Len * 0.8).toFixed(0) %> 0" stroke="#FFF8E2" stroke-opacity=".26" stroke-width=".9"/>
+          </g>
+        <% } %>
+      </g>
+      <path d="M284 132 C 318 108 368 92 418 84 C 460 78 496 72 518 67" fill="none"
+            stroke="url(#kfyFRim)" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- deck tail -->
+  <g class="kfy-intro-tail" fill="url(#kfyFGoldDeep)">
+    <% var tails = [-14, 0, 14];
+       for (var t = 0; t < tails.length; t++) { %>
+      <g transform="rotate(<%= tails[t] %> 280 210)">
+        <path d="M280 196 C 293 212 300 250 297 288 C 294 306 288 314 280 316
+                 C 272 314 266 306 263 288 C 260 250 267 212 280 196 Z"
+              stroke="#6B4A15" stroke-opacity=".38" stroke-width=".8"/>
+      </g>
+    <% } %>
+  </g>
+
+  <!-- body -->
+  <g class="kfy-intro-falcon-body">
+    <!-- breast -->
+    <path d="M280 104 C 304 126 312 172 302 222 C 297 250 287 264 280 270
+             C 273 264 263 250 258 222 C 248 172 256 126 280 104 Z"
+          fill="url(#kfyFBody)" stroke="#6B4A15" stroke-opacity=".32" stroke-width="1"/>
+    <!-- barring on the breast -->
+    <g stroke="#7F5B20" stroke-opacity=".3" stroke-width="1.1" fill="none">
+      <% for (var b = 0; b < 7; b++) { %>
+        <path d="M<%= (271 - b * 0.4) %> <%= (158 + b * 13) %> q 9 <%= (5 + b * 0.6) %> 18 0"/>
+      <% } %>
+    </g>
+
+    <!-- shoulder shading where the wings meet the body -->
+    <path d="M254 150 C 264 136 296 136 306 150 C 296 144 264 144 254 150 Z" fill="#8C6524" opacity=".45"/>
+
+    <!-- head -->
+    <ellipse cx="280" cy="106" rx="24" ry="25" fill="url(#kfyFBody)"/>
+    <!-- brow ridge -->
+    <path d="M272 96 C 284 93 296 96 302 101 C 294 98 282 98 272 99 Z" fill="#7F5B20" opacity=".55"/>
+    <!-- dark crown / nape: a single clean cap, peregrine style -->
+    <path d="M253 108 C 249 78 311 78 307 108 C 302 92 296 86 280 86 C 264 86 258 92 253 108 Z" fill="url(#kfyFHood)"/>
+    <!-- malar stripe under the eye -->
+    <path d="M262 110 C 270 122 292 122 300 110 C 296 126 266 126 262 110 Z" fill="#0A1D30" opacity=".5"/>
+    <!-- beak -->
+    <path d="M299 101 L 330 110 L 303 117 C 313 113 313 104 299 101 Z" fill="url(#kfyFBeak)" stroke="#8C6524" stroke-width=".8"/>
+    <path d="M302 112 C 310 117 317 114 319 110 C 316 118 307 120 302 115 Z" fill="#8C6524" opacity=".75"/>
+    <!-- eye -->
+    <circle cx="295" cy="102" r="4.6" fill="#08182A"/>
+    <circle cx="293.6" cy="100.6" r="1.6" fill="#FFFBEC"/>
+    <circle cx="296.6" cy="103.4" r=".9" fill="#FFFBEC" opacity=".65"/>
+    <!-- tucked talons -->
+    <path d="M270 244 q 10 12 20 0" stroke="#F2D89C" stroke-width="4.4" fill="none" stroke-linecap="round" opacity=".9"/>
+  </g>
+
+  <ellipse class="kfy-intro-falcon-shadow" cx="280" cy="334" rx="92" ry="12" fill="#02090F" opacity=".3" filter="url(#kfyFSoft)"/>
+</svg>

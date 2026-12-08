@@ -342,7 +342,7 @@ async function seedCms() {
       ['Payments', 'How does the 50% advance work?', 'After you accept a quotation, you pay 50% advance. Our team verifies the payment against our records before production begins. Uploading a payment screenshot alone does not mark the payment as received.'],
       ['Delivery', 'Do you deliver to my city?', 'Our hub is Aligarh with initial coverage of about 150 km plus the Delhi NCR belt. Enter your PIN code in the delivery calculator to check availability and an estimated charge.'],
       ['Designs', 'Can I correct my design after submitting?', 'Yes. Our team reviews every design and can request corrections. You edit and resubmit until the artwork is approved, then the approved version is locked for production.'],
-      ['Pricing', 'Why does the website show "Price on request"?', 'All prices are set by our team and published through the admin panel. Until a valid price is published you will see Price on request — never a misleading ₹0.'],
+      ['Pricing', 'Why does the website show "Price on request"?', 'All prices are set by our team and published on this site. Until a valid price is published you will see Price on request — never a misleading ₹0.'],
       ['Bulk', 'Do you offer distributor and dealer programmes?', 'Yes. Submit a distributor or dealer enquiry; applications are reviewed manually with territory planning and wholesale terms.'],
       ['Support', 'How do I raise a complaint?', 'Use the complaint form in your dashboard or contact support. Every complaint is investigated against the production batch and answered in writing.'],
     ];
