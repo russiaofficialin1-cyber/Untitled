@@ -140,14 +140,14 @@
     'Remove': 'Hatayein',
     'Close': 'Band karein',
     'Notes': 'Notes',
-    'Status': 'Status',
-    'Actions': 'Actions',
+    'Status': 'Sthiti',
+    'Actions': 'Kaam',
     'Name': 'Naam',
     'Email address': 'Email address',
     'Phone': 'Phone',
     'Date': 'Date',
     'Total': 'Total',
-    'Amount': 'Amount',
+    'Amount': 'Raqam',
     'Quantity': 'Quantity',
     'Description': 'Description',
     'Title': 'Title',
@@ -168,7 +168,47 @@
     'Search…': 'Search karein…',
     'Sign in': 'Sign in',
     'Password': 'Password',
-    'Dashboard overview': 'Dashboard overview'
+    'Dashboard overview': 'Dashboard overview',
+
+    /* ------------------------ table headers / columns --------------- */
+    'Product': 'Product',
+    'Products': 'Products',
+    'Category': 'Category',
+    'Size': 'Size',
+    'Price': 'Daam',
+    'Stock': 'Stock',
+    'Customer': 'Customer',
+    'Company': 'Company',
+    'Created': 'Banaya',
+    'Updated': 'Update kiya',
+    'Payment': 'Payment',
+    'Design': 'Design',
+    'Template': 'Template',
+    'Role': 'Role',
+    'Permission': 'Permission',
+    'Question': 'Sawaal',
+    'Answer': 'Jawaab',
+    'Photo': 'Photo',
+    'Banner': 'Banner',
+    'Location': 'Location',
+    'Expiry': 'Expiry',
+    'Type': 'Type',
+    'File': 'File',
+    'Action': 'Action',
+    'Value': 'Value',
+    'Key': 'Key',
+    'Group': 'Group',
+    'Order': 'Order',
+    'Order #': 'Order #',
+    'Reference': 'Reference',
+    'Design reference': 'Design reference',
+    'New product': 'Naya product',
+    'Bottle sizes': 'Bottle sizes',
+    'Shapes & caps': 'Shapes aur caps',
+    'Coupons': 'Coupons',
+    'Filter': 'Filter',
+    'Export CSV': 'CSV export karein',
+    'Showing': 'Dikh raha hai'
   };
 
   var root = document.documentElement;
@@ -182,6 +222,12 @@
     var key = value.trim();
     if (!key) return null;
     if (Object.prototype.hasOwnProperty.call(DICT, key)) return DICT[key];
+    /* table headers are often written in lower case and upper-cased by CSS,
+       so fall back to a case-insensitive lookup before giving up */
+    var lower = key.toLowerCase();
+    for (var k in DICT) {
+      if (k.toLowerCase() === lower) return DICT[k];
+    }
     /* tolerate a trailing arrow / ellipsis difference */
     var stripped = key.replace(/\s*→$/, '');
     if (stripped !== key && Object.prototype.hasOwnProperty.call(DICT, stripped)) {
