@@ -8,6 +8,7 @@ const path = require('path');
 const db = require('../../db');
 const config = require('../../config');
 const { requirePermission } = require('../../middleware/auth');
+const { upload, sniff: sniffUpload } = require('../../middleware/uploads');
 const { validate, str, email: vEmail, oneOf, sanitizeText } = require('../../middleware/validate');
 const { adminLog, pagination, pageMeta } = require('../../lib/utils');
 const cryptoLib = require('../../lib/crypto');
@@ -158,6 +159,78 @@ router.get('/settings', requirePermission('settings.view'), async (req, res, nex
   } catch (err) { next(err); }
 });
 
+router.post('/settings/intro-video', requirePermission('settings.edit'), (req, res, next) => {
+  upload.single('video')(req, res, async (err) => {
+    if (err) {
+      flash(req, `Video upload failed: ${err.message}`, 'error');
+      return res.redirect('/admin/settings?group=site_brand');
+    }
+    if (!req.file) {
+      flash(req, 'Choose an MP4 or WebM file first.', 'error');
+      return res.redirect('/admin/settings?group=site_brand');
+    }
+    // Declared MIME type is ignored: the real bytes must be an MP4 or WebM.
+    const fs = require('fs');
+    const head = Buffer.alloc(16);
+    const fd = fs.openSync(req.file.path, 'r');
+    fs.readSync(fd, head, 0, 16, 0);
+    fs.closeSync(fd);
+    const isMp4 = head.toString('ascii', 4, 8) === 'ftyp';
+    const isWebm = head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3;
+    if (!isMp4 && !isWebm) {
+      try { fs.unlinkSync(req.file.path); } catch (_) { /* ignore */ }
+      flash(req, 'That file is not a valid MP4 or WebM video.', 'error');
+      return res.redirect('/admin/settings?group=site_brand');
+    }
+    const rel = path.relative(config.root, req.file.path).split(path.sep).join('/');
+    const current = await getGroup('site_brand');
+    current.introVideoPath = `/${rel}`;
+    await db.query(
+      `INSERT INTO system_settings (setting_key, setting_value, value_type, updated_by) VALUES ('site_brand', ?, 'json', ?)
+       ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_by = VALUES(updated_by), updated_at = UTC_TIMESTAMP()`,
+      [JSON.stringify(current), req.session.admin.id]
+    );
+    await adminLog(req.session.admin, 'intro_video_upload', 'system_setting', 'site_brand', rel, req);
+    flash(req, 'Intro video replaced. Open the homepage preview to check it.');
+    res.redirect('/admin/settings?group=site_brand');
+  });
+});
+
+router.post('/settings/intro-poster', requirePermission('settings.edit'), (req, res, next) => {
+  upload.single('poster')(req, res, async (err) => {
+    if (err) {
+      flash(req, `Poster upload failed: ${err.message}`, 'error');
+      return res.redirect('/admin/settings?group=site_brand');
+    }
+    if (!req.file) {
+      flash(req, 'Choose a poster image first.', 'error');
+      return res.redirect('/admin/settings?group=site_brand');
+    }
+    const fs = require('fs');
+    const head = Buffer.alloc(16);
+    const fd = fs.openSync(req.file.path, 'r');
+    fs.readSync(fd, head, 0, 16, 0);
+    fs.closeSync(fd);
+    const sig = sniffUpload(head);
+    if (!sig || !sig.mime.startsWith('image/')) {
+      try { fs.unlinkSync(req.file.path); } catch (_) { /* ignore */ }
+      flash(req, 'Poster must be a PNG, JPEG, WEBP or GIF image.', 'error');
+      return res.redirect('/admin/settings?group=site_brand');
+    }
+    const rel = path.relative(config.root, req.file.path).split(path.sep).join('/');
+    const current = await getGroup('site_brand');
+    current.introPosterPath = `/${rel}`;
+    await db.query(
+      `INSERT INTO system_settings (setting_key, setting_value, value_type, updated_by) VALUES ('site_brand', ?, 'json', ?)
+       ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_by = VALUES(updated_by), updated_at = UTC_TIMESTAMP()`,
+      [JSON.stringify(current), req.session.admin.id]
+    );
+    await adminLog(req.session.admin, 'intro_poster_upload', 'system_setting', 'site_brand', rel, req);
+    flash(req, 'Intro poster replaced.');
+    res.redirect('/admin/settings?group=site_brand');
+  });
+});
+
 router.post('/settings/:group', requirePermission('settings.edit'), async (req, res, next) => {
   try {
     const group = req.params.group;
@@ -223,6 +296,13 @@ router.post('/settings/:group', requirePermission('settings.edit'), async (req, 
     if (group === 'site_brand') {
       merged.introEnabled = b.introEnabled === 'on';
       merged.introWater = b.introWater === 'on';
+      merged.introVideoEnabled = b.introVideoEnabled === 'on';
+      merged.introSkip = b.introSkip === 'on';
+      merged.introPlayback = ['session', 'always', 'browser'].includes(b.introPlayback) ? b.introPlayback : 'session';
+      // Uploaded paths arrive from the file upload routes; keep the stored one
+      // when the text field is submitted empty.
+      merged.introVideoPath = String(b.introVideoPath || current.introVideoPath || '').slice(0, 255);
+      merged.introPosterPath = String(b.introPosterPath || current.introPosterPath || '').slice(0, 255);
       const introDuration = Number(b.introDuration);
       merged.introDuration = Number.isFinite(introDuration) && introDuration > 0
         ? Math.min(14, Math.max(4, introDuration)) : 6.6;

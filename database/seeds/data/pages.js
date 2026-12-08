@@ -9,7 +9,10 @@ const P = (title, slug, hero, sub, metaDesc, content, extra = {}) => ({
   title, slug, template: extra.template || 'cms',
   hero_title: hero, hero_subtitle: sub,
   summary: extra.summary || sub,
-  meta_title: extra.metaTitle || `${title} | KRYOFALCON Packaged Drinking Water`,
+  // Page-specific titles. The brand descriptor is not repeated in every SEO
+  // title; pages override it with extra.metaTitle where a different wording
+  // ranks better.
+  meta_title: extra.metaTitle || (title.indexOf('KRYOFALCON') >= 0 ? title : `${title} | KRYOFALCON`),
   meta_description: metaDesc,
   meta_keywords: extra.keywords || null,
   content,

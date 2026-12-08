@@ -71,18 +71,44 @@
       <div class="full"><label>Hero supporting text</label>
         <textarea name="heroText" rows="3"><%= gv('site_brand','heroText','Premium packaged drinking water and customised bottle branding for businesses, institutions, hospitality and special occasions — in 250 ml, 500 ml and 1 litre PET bottles, designed and supplied from Aligarh.') %></textarea></div>
       <div><label>Hero image</label>
-        <input name="heroImagePath" value="<%= gv('site_brand','heroImagePath','/img/products/bottle-family.svg') %>" list="brand-assets">
-        <p class="form-note"><img src="<%= gv('site_brand','heroImagePath','/img/products/bottle-family.svg') %>" alt="" style="height:90px;margin-top:6px"></p>
+        <input name="heroImagePath" value="<%= gv('site_brand','heroImagePath','/img/brand/hero-bottle-lineup.jpg') %>" list="brand-assets">
+        <p class="form-note"><img src="<%= gv('site_brand','heroImagePath','/img/brand/hero-bottle-lineup.jpg') %>" alt="" style="height:90px;margin-top:6px"></p>
       </div>
       <div><label>Hero image alt text</label>
-        <input name="heroImageAlt" value="<%= gv('site_brand','heroImageAlt','KRYOFALCON 250 ml, 500 ml and 1 litre clear PET bottles') %>"></div>
+        <input name="heroImageAlt" value="<%= gv('site_brand','heroImageAlt','KRYOFALCON 1 litre, 500 ml, 250 ml and 200 ml clear PET bottles') %>"></div>
 
-      <div class="full"><h4 style="margin:0.9rem 0 0.2rem">Homepage intro animation</h4>
-        <p class="form-note">The cinematic falcon flight, water ripple and bottle reveal that plays the first time a visitor opens the homepage.
-          Hinglish: Homepage par pehli baar khulne wala falcon animation, paani ki lehrein aur bottle reveal.</p></div>
+      <div class="full"><h4 style="margin:0.9rem 0 0.2rem">Homepage intro</h4>
+        <p class="form-note">The KRYOFALCON cinematic film plays full-screen when a visitor opens the homepage, then hands over to the site.
+          Hinglish: Homepage khulte hi cinematic video chalti hai, phir website khul jaati hai.</p></div>
       <div><label><input type="checkbox" name="introEnabled" style="width:auto;margin-right:6px"
         <%= gv('site_brand','introEnabled', true) === false ? '' : 'checked' %>> Play the homepage intro</label>
-        <p class="form-note">Turn this off to open the homepage directly. Hinglish: Intro band karo to homepage seedha khulega.</p></div>
+        <p class="form-note">Master switch. Off = the homepage opens directly. Hinglish: Intro band karo to homepage seedha khulega.</p></div>
+      <div><label><input type="checkbox" name="introVideoEnabled" style="width:auto;margin-right:6px"
+        <%= gv('site_brand','introVideoEnabled', true) === false ? '' : 'checked' %>> Play the cinematic video</label>
+        <p class="form-note">On = the approved film. Off = the fallback animation below. Hinglish: Video band karo to neeche wala animation chalega.</p></div>
+      <div><label><input type="checkbox" name="introSkip" style="width:auto;margin-right:6px"
+        <%= gv('site_brand','introSkip', true) === false ? '' : 'checked' %>> Show “Skip intro”</label>
+        <p class="form-note">Hinglish: Skip button dikhayein ya na dikhayein.</p></div>
+      <div><label>When to play</label>
+        <select name="introPlayback">
+          <option value="session" <%= gv('site_brand','introPlayback','session') === 'session' ? 'selected' : '' %>>Once per browser session (recommended)</option>
+          <option value="browser" <%= gv('site_brand','introPlayback','session') === 'browser' ? 'selected' : '' %>>Once per visitor, then never again</option>
+          <option value="always" <%= gv('site_brand','introPlayback','session') === 'always' ? 'selected' : '' %>>Every homepage visit</option>
+        </select>
+        <p class="form-note">Hinglish: Intro kab-kab chale.</p></div>
+      <div><label>Video file</label>
+        <input name="introVideoPath" value="<%= gv('site_brand','introVideoPath','/media/video/kryofalcon-cinematic-intro-10s.mp4') %>" list="brand-videos">
+        <p class="form-note">MP4 (H.264) or WebM. Hinglish: Intro video ka path.</p></div>
+      <div><label>Poster image</label>
+        <input name="introPosterPath" value="<%= gv('site_brand','introPosterPath','/media/video/kryofalcon-intro-poster.jpg') %>" list="brand-assets">
+        <p class="form-note">Shown while the video loads. Hinglish: Video load hone tak dikhne wali image.</p></div>
+      <div><label>Preview</label>
+        <p class="form-note" style="margin:0 0 .4rem">Save first, then <a href="/?intro_preview=1" target="_blank" rel="noopener">play the intro in a new tab</a> (plays even when switched off, and never records the visit).</p>
+        <p class="form-note">Hinglish: Save karke preview link kholo.</p></div>
+
+      <div class="full"><h4 style="margin:0.9rem 0 0.2rem">Fallback animation</h4>
+        <p class="form-note">Used when the video is switched off, blocked by the browser or cannot load: falcon flight, water ripple and bottle reveal.
+          Hinglish: Video na chale to yeh animation chalti hai.</p></div>
       <div><label>Total time on screen (seconds)</label>
         <input type="number" name="introDuration" min="4" max="14" step="0.5"
           value="<%= gv('site_brand','introDuration', 6.6) %>">
@@ -113,9 +139,6 @@
       <div><label><input type="checkbox" name="introWater" style="width:auto;margin-right:6px"
         <%= gv('site_brand','introWater', true) === false ? '' : 'checked' %>> Water ripple and splash</label>
         <p class="form-note">Uncheck for a falcon-only intro with no water effects. Hinglish: Paani ki lehrein band karne ke liye.</p></div>
-      <div><label>Preview</label>
-        <p class="form-note" style="margin:0 0 .4rem">Save first, then <a href="/?intro_preview=1" target="_blank" rel="noopener">preview the intro in a new tab</a> (plays even when switched off, and never records the visit).</p>
-        <p class="form-note">Hinglish: Save karke preview link kholo.</p></div>
 
       <datalist id="brand-assets">
         <option value="/img/brand/emblem.svg"></option>
@@ -129,6 +152,10 @@
         <option value="/img/brand/logo-gold-lockup.svg"></option>
         <option value="/img/brand/social-card.svg"></option>
         <option value="/img/favicon.svg"></option>
+        <option value="/img/brand/hero-bottle-lineup.jpg"></option>
+        <option value="/img/brand/bottle-reference-front.jpeg"></option>
+        <option value="/img/brand/bottle-reference-side.jpeg"></option>
+        <option value="/media/video/kryofalcon-intro-poster.jpg"></option>
         <option value="/img/products/bottle-family.svg"></option>
         <option value="/img/products/bottle-hero-dark.svg"></option>
         <option value="/img/products/label-detail.svg"></option>
@@ -136,10 +163,33 @@
         <option value="/img/products/bottle-500ml.svg"></option>
         <option value="/img/products/bottle-1litre.svg"></option>
       </datalist>
+      <datalist id="brand-videos">
+        <option value="/media/video/kryofalcon-cinematic-intro-10s.mp4"></option>
+      </datalist>
 
       <div class="full"><button class="btn btn-gold">Save brand settings</button></div>
     </div>
   </form>
+
+  <div class="form-grid" style="max-width:860px;margin-top:1.2rem">
+    <div class="full"><h4 style="margin:0.2rem 0">Replace the intro video</h4>
+      <p class="form-note">Upload MP4 (H.264) or WebM, up to <%= Math.round(5) %> MB. The file is stored privately and its path is written to the video setting automatically.
+        Hinglish: Nayi intro video upload karo — path apne aap set ho jayega.</p></div>
+    <div>
+      <form method="POST" action="/admin/settings/intro-video" enctype="multipart/form-data" data-busy>
+        <label>Video file (MP4 / WebM)</label>
+        <input type="file" name="video" accept="video/mp4,video/webm" required>
+        <p style="margin-top:.5rem"><button class="btn btn-outline btn-sm">Upload video</button></p>
+      </form>
+    </div>
+    <div>
+      <form method="POST" action="/admin/settings/intro-poster" enctype="multipart/form-data" data-busy>
+        <label>Poster image (PNG / JPEG / WEBP)</label>
+        <input type="file" name="poster" accept="image/png,image/jpeg,image/webp" required>
+        <p style="margin-top:.5rem"><button class="btn btn-outline btn-sm">Upload poster</button></p>
+      </form>
+    </div>
+  </div>
 </div>
 
 <% } else if (active === 'email_config') { %>

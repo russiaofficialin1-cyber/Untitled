@@ -592,6 +592,42 @@ tbody tr:hover { background: #f8fbfd; }
 .kfy-intro-out { opacity: 0; pointer-events: none; }
 html.kfy-intro-lock, html.kfy-intro-lock body { overflow: hidden; }
 
+/* ------------------------------------------------------ cinematic video */
+/* Portrait film on a wide screen: a blurred, darkened fill of the same
+   footage behind the sharp copy, so there are never black bars. */
+.kfy-intro-video-layer {
+  position: absolute; inset: 0; overflow: hidden;
+  background: #04101f;
+  animation: kfyVideoIn 1s ease both;
+}
+.kfy-intro-video-fill,
+.kfy-intro-video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  border: 0; display: block; background: transparent;
+}
+.kfy-intro-video-fill {
+  inset: -8%; width: 116%; height: 116%;
+  object-fit: cover;
+  filter: blur(44px) saturate(1.2) brightness(.5);
+  transform: scale(1.04);
+  opacity: .92;
+}
+.kfy-intro-video { object-fit: cover; }
+@media (min-aspect-ratio: 1/1) {
+  .kfy-intro-video { object-fit: contain; }
+}
+@keyframes kfyVideoIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Only one layer is ever visible. */
+.kfy-intro--video .kfy-intro-sky,
+.kfy-intro--video .kfy-intro-stage,
+.kfy-intro--video .kfy-intro-reveal { display: none; }
+.kfy-intro--animation .kfy-intro-video-layer,
+.kfy-intro--fallback .kfy-intro-video-layer { display: none; }
+.kfy-intro--fallback .kfy-intro-sky,
+.kfy-intro--fallback .kfy-intro-stage { display: block; }
+.kfy-intro--fallback .kfy-intro-reveal { display: grid; }
+
 /* ---------------------------------------------------------------- sky */
 .kfy-intro-sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 

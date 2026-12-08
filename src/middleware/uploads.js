@@ -34,6 +34,13 @@ function sniff(buffer) {
       buffer.toString('ascii', 8, 12) === 'WEBP') {
     return { mime: 'image/webp', ext: '.webp', bytes: [] };
   }
+  // MP4 / WebM: allowed only where a route explicitly asks for video.
+  if (buffer.length >= 12 && buffer.toString('ascii', 4, 8) === 'ftyp') {
+    return { mime: 'video/mp4', ext: '.mp4', bytes: [] };
+  }
+  if (buffer.length >= 4 && buffer[0] === 0x1a && buffer[1] === 0x45 && buffer[2] === 0xdf && buffer[3] === 0xa3) {
+    return { mime: 'video/webm', ext: '.webm', bytes: [] };
+  }
   return null;
 }
 
@@ -89,7 +96,8 @@ function verifyUpload({ allowed = ['image'], requireRecord = true, purpose = 'ge
       const sig = sniff(head);
       const okMime = sig && (
         (allowed.includes('image') && sig.mime.startsWith('image/')) ||
-        (allowed.includes('document') && sig.mime === 'application/pdf')
+        (allowed.includes('document') && sig.mime === 'application/pdf') ||
+        (allowed.includes('video') && sig.mime.startsWith('video/'))
       );
       if (!okMime) {
         fs.unlinkSync(full);
