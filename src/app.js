@@ -30,14 +30,21 @@ function createApp() {
   app.disable('x-powered-by');
 
   // Preview embedding. The site is designed to sit inside the Freebuff cloud
-  // preview panel, which frames it from a *.style.dev origin. Production keeps
-  // the strict "no embedding at all" policy; development allows only the
-  // preview origins (override with PREVIEW_FRAME_ANCESTORS) plus same-origin.
+  // preview panel. The panel's origin has moved between hostnames over time
+  // (*.style.dev, later *.freebuff.site), so development allows both families
+  // (override with PREVIEW_FRAME_ANCESTORS). Production keeps the strict
+  // "no embedding at all" policy.
   const previewAncestors = (process.env.PREVIEW_FRAME_ANCESTORS || '')
     .split(',').map((v) => v.trim()).filter(Boolean);
+  const DEV_FRAME_ANCESTORS = [
+    'https://*.style.dev', 'http://*.style.dev',
+    'https://*.freebuff.site', 'http://*.freebuff.site',
+    'https://freebuff.com', 'https://*.freebuff.com',
+    'http://localhost:*', 'http://127.0.0.1:*',
+  ];
   const frameAncestors = config.isProd
     ? ["'none'"]
-    : ["'self'", ...(previewAncestors.length ? previewAncestors : ['https://*.style.dev', 'http://*.style.dev'])];
+    : ["'self'", ...(previewAncestors.length ? previewAncestors : DEV_FRAME_ANCESTORS)];
 
   app.use(helmet({
     contentSecurityPolicy: {
