@@ -86,9 +86,6 @@
       <div><label><input type="checkbox" name="introVideoEnabled" style="width:auto;margin-right:6px"
         <%= gv('site_brand','introVideoEnabled', true) === false ? '' : 'checked' %>> Play the cinematic video</label>
         <p class="form-note">On = the approved film. Off = the fallback animation below. Hinglish: Video band karo to neeche wala animation chalega.</p></div>
-      <div><label><input type="checkbox" name="introSkip" style="width:auto;margin-right:6px"
-        <%= gv('site_brand','introSkip', true) === false ? '' : 'checked' %>> Show “Skip intro”</label>
-        <p class="form-note">Hinglish: Skip button dikhayein ya na dikhayein.</p></div>
       <div><label>When to play</label>
         <select name="introPlayback">
           <option value="session" <%= gv('site_brand','introPlayback','session') === 'session' ? 'selected' : '' %>>Once per browser session (recommended)</option>

@@ -1,0 +1,28 @@
+<%#
+  Website film block. Rendered once per active site_videos row.
+  - No autoplay: the visitor presses play (native controls provide play/pause).
+  - preload="none" keeps the page light until the film is requested.
+  - The poster is only used when the owner has supplied a real frame.
+  - Object-fit contain keeps the film's original aspect ratio.
+%>
+<% if (typeof video !== 'undefined' && video) { %>
+<% var anchor = filmAnchor || ('film-' + video.id); %>
+<section class="section film-section" id="<%= anchor %>" data-film-section>
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow"><%= filmEyebrow || 'Film' %></span>
+      <h2><%= video.title %></h2>
+      <% if (video.subtitle) { %><p class="lede"><%= video.subtitle %></p><% } %>
+    </div>
+    <figure class="film-frame">
+      <video class="kfy-film" controls playsinline preload="none"
+             <%= video.poster_path ? 'poster="' + video.poster_path + '"' : '' %>
+             data-site-film aria-label="<%= video.title %>">
+        <source src="<%= video.file_path %>" type="<%= /\.webm$/i.test(video.file_path) ? 'video/webm' : 'video/mp4' %>">
+        <p class="form-note">Your browser cannot play this film. <a href="<%= video.file_path %>">Download the video</a>.</p>
+      </video>
+    </figure>
+    <% if (video.caption) { %><figcaption class="film-caption"><%= video.caption %></figcaption><% } %>
+  </div>
+</section>
+<% } %>

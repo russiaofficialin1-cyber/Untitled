@@ -297,7 +297,6 @@ router.post('/settings/:group', requirePermission('settings.edit'), async (req, 
       merged.introEnabled = b.introEnabled === 'on';
       merged.introWater = b.introWater === 'on';
       merged.introVideoEnabled = b.introVideoEnabled === 'on';
-      merged.introSkip = b.introSkip === 'on';
       merged.introPlayback = ['session', 'always', 'browser'].includes(b.introPlayback) ? b.introPlayback : 'session';
       // Uploaded paths arrive from the file upload routes; keep the stored one
       // when the text field is submitted empty.

@@ -18,7 +18,7 @@ const router = express.Router();
 
 router.get('/', async (req, res, next) => {
   try {
-    const [banners, products, featuredTemplates, founders, testimonials, offers, categories] = await Promise.all([
+    const [banners, products, featuredTemplates, founders, testimonials, offers, categories, films] = await Promise.all([
       db.all("SELECT * FROM banners WHERE location = 'home_hero' AND status = 'published' AND (publish_at IS NULL OR publish_at <= UTC_TIMESTAMP()) AND (expire_at IS NULL OR expire_at >= UTC_TIMESTAMP()) ORDER BY sort_order LIMIT 5"),
       db.all('SELECT p.*, bs.name AS size_name, bs.badge_text FROM products p LEFT JOIN bottle_sizes bs ON bs.id = p.bottle_size_id WHERE p.is_available = 1 AND p.deleted_at IS NULL ORDER BY p.is_featured DESC, p.sort_order LIMIT 6'),
       db.all("SELECT id, name, slug, category_id, thumbnail_svg, is_featured FROM design_templates WHERE status = 'published' ORDER BY is_featured DESC, usage_count DESC, id LIMIT 8"),
@@ -28,9 +28,14 @@ router.get('/', async (req, res, next) => {
       db.all("SELECT author_name, author_role, company, content, rating FROM testimonials WHERE status = 'published' ORDER BY id DESC LIMIT 6"),
       db.all("SELECT * FROM offers WHERE status = 'published' AND (valid_from IS NULL OR valid_from <= UTC_DATE()) AND (valid_until IS NULL OR valid_until >= UTC_DATE()) ORDER BY id DESC LIMIT 4"),
       db.all('SELECT id, name, slug, landing_title, landing_content FROM customer_categories WHERE is_active = 1 ORDER BY sort_order LIMIT 12'),
+      db.all('SELECT * FROM site_videos WHERE is_active = 1 ORDER BY sort_order, id'),
     ]);
+    const filmsBySection = films.reduce((acc, v) => {
+      (acc[v.section_key] = acc[v.section_key] || []).push(v);
+      return acc;
+    }, {});
     const page = await db.one("SELECT * FROM website_pages WHERE slug = 'home'");
-    res.render('site/home', { title: 'KRYOFALCON — Premium Packaged Drinking Water & Custom Bottle Branding', page, banners, products, featuredTemplates, founders, testimonials, offers, categories, introPreview: req.query.intro_preview === '1' });
+    res.render('site/home', { title: 'KRYOFALCON — Premium Packaged Drinking Water & Custom Bottle Branding', page, banners, products, featuredTemplates, founders, testimonials, offers, categories, filmsBySection, introPreview: req.query.intro_preview === '1' });
   } catch (err) { next(err); }
 });
 

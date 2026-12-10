@@ -2,7 +2,8 @@
   Homepage brand intro. Primary layer: the real KRYOFALCON cinematic film
   (Admin → Settings → Brand → Intro video). If the video is switched off, not
   supplied, blocked by the browser or fails to load, the CSS/SVG flight below
-  plays instead. Session-remembered, skippable, reduced-motion aware.
+  plays instead. Session-remembered, reduced-motion aware, and never
+  skippable: the approved film finishes before the site opens.
 -->
 <%
   var ib = (typeof brand !== 'undefined' && brand) ? brand : {};
@@ -11,7 +12,6 @@
   var introVideoPath = ib.introVideoPath || defaultVideo;
   var introPosterPath = ib.introPosterPath || defaultPoster;
   var introVideo = ib.introVideoEnabled !== false && !!introVideoPath;
-  var introSkip = ib.introSkip !== false;
   var introPlayback = ['session', 'always', 'browser'].indexOf(ib.introPlayback) >= 0 ? ib.introPlayback : 'session';
   var introMode = introVideo ? 'video' : 'animation';
   var defaultFalcon = '/img/brand/falcon-flight.svg';
@@ -29,7 +29,7 @@
 %>
 <div id="kfy-intro" class="kfy-intro kfy-intro--<%= introTheme %> kfy-intro--<%= introMode %><%= introWater ? '' : ' kfy-intro--no-water' %>"
      data-duration="<%= introDuration %>" data-speed="<%= introSpeed %>"
-     data-mode="<%= introMode %>" data-playback="<%= introPlayback %>" data-skip="<%= introSkip ? '1' : '0' %>"
+     data-mode="<%= introMode %>" data-playback="<%= introPlayback %>"
      role="dialog" aria-modal="true" aria-label="KRYOFALCON brand introduction">
 
   <% if (introVideo) { %>
@@ -166,9 +166,6 @@
     </div>
   </div>
 
-  <% if (introSkip) { %>
-  <button type="button" class="kfy-intro-skip" data-intro-skip>Skip intro</button>
-  <% } %>
   <noscript><style>#kfy-intro{display:none!important}html.kfy-intro-lock,html.kfy-intro-lock body{overflow:auto!important}</style></noscript>
 </div>
 <script src="/js/intro.js?v=3"></script>

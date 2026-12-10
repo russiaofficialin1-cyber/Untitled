@@ -140,6 +140,14 @@
   </div>
 </section>
 
+<!-- 4b · BRAND FILM (admin-managed, plays only on request) -->
+<% (filmsBySection.brand_showcase || []).forEach(function(film, i) { %>
+  <%- include('../partials/film', { video: film, filmEyebrow: 'The Brand Film', filmAnchor: 'brand-film' + (i ? '-' + (i + 1) : '') }) %>
+<% }) %>
+<% (filmsBySection.general || []).forEach(function(film, i) { %>
+  <%- include('../partials/film', { video: film, filmEyebrow: 'Film', filmAnchor: 'film-' + (i + 1) }) %>
+<% }) %>
+
 <!-- 5 · BUSINESS & INSTITUTIONAL SOLUTIONS -->
 <section class="section" id="industries">
   <div class="container">
@@ -180,6 +188,11 @@
     </div>
   </div>
 </section>
+
+<!-- 6b · HOSPITALITY FILM (admin-managed, plays only on request) -->
+<% (filmsBySection.hotel_hospitality || []).forEach(function(film, i) { %>
+  <%- include('../partials/film', { video: film, filmEyebrow: 'Hospitality Film', filmAnchor: 'hotel-film' + (i ? '-' + (i + 1) : '') }) %>
+<% }) %>
 
 <!-- 7 · CORPORATE & AUTOMOBILE -->
 <section class="section">

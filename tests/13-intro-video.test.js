@@ -47,8 +47,8 @@ test('the homepage intro renders the video layer, not only the CSS animation', a
   assert.match(html, /poster="\/media\/video\/kryofalcon-intro-poster\.jpg"/);
   assert.match(html, /muted[^>]*playsinline|playsinline[^>]*muted/);
   assert.match(html, /autoplay/);
-  // Session guard so the film is not replayed on every internal navigation.
-  assert.match(html, /Skip intro/);
+  // The owner requires the film to finish: no skip button and no skip hook.
+  assert.doesNotMatch(html, /Skip intro|data-intro-skip/);
 });
 
 test('the intro cannot trap a visitor without JavaScript', async () => {
@@ -64,7 +64,7 @@ test('admin brand settings expose every intro control', async () => {
 
   const res = await c.get('/admin/settings?group=site_brand');
   assert.equal(res.status, 200);
-  for (const field of ['introEnabled', 'introVideoEnabled', 'introSkip', 'introPlayback',
+  for (const field of ['introEnabled', 'introVideoEnabled', 'introPlayback',
     'introVideoPath', 'introPosterPath', 'introDuration', 'introSpeed', 'introWater']) {
     assert.match(res.text, new RegExp(`name="${field}"`), `missing control: ${field}`);
   }

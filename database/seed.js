@@ -618,6 +618,37 @@ async function seedKnowledge() {
   }
 }
 
+/*
+ * Website advertisement films. These are the owner's real uploaded MP4 files.
+ * Rows are inserted only when the path is missing, so an admin who renames or
+ * reorders a film keeps that change on the next seed.
+ */
+async function seedSiteVideos() {
+  const videos = [
+    {
+      title: 'KRYOFALCON — Luxury Water',
+      subtitle: 'A short brand film on the presentation of KRYOFALCON bottled water.',
+      section_key: 'brand_showcase',
+      file_path: '/media/video/KRYOFALCON-LUXURY-WATER-AD-01.mp4',
+      sort_order: 10,
+    },
+    {
+      title: 'KRYOFALCON — Five-Star Hospitality',
+      subtitle: 'The KRYOFALCON film for hotel, restaurant and hospitality service.',
+      section_key: 'hotel_hospitality',
+      file_path: '/media/video/KRYOFALCON-FIVE-STAR-HOTEL-AD-02.mp4',
+      sort_order: 20,
+    },
+  ];
+  for (const v of videos) {
+    await db.query(
+      `INSERT IGNORE INTO site_videos (title, subtitle, section_key, file_path, sort_order, is_active)
+       VALUES (?, ?, ?, ?, ?, 1)`,
+      [v.title, v.subtitle, v.section_key, v.file_path, v.sort_order]
+    );
+  }
+}
+
 async function main() {
   console.log(`Seeding database: ${process.env.DB_NAME || 'kryofalcon_db'} ...`);
   await seedRbac();
@@ -630,6 +661,7 @@ async function main() {
   await seedManufacturing();
   await seedCompliance();
   await seedKnowledge();
+  await seedSiteVideos();
 
   const tables = await db.one("SELECT COUNT(*) AS c FROM information_schema.tables WHERE table_schema = ?", [process.env.DB_NAME || 'kryofalcon_db']);
   console.log(`Seed complete. Database now has ${tables.c} tables.`);

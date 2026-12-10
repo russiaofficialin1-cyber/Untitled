@@ -1002,16 +1002,6 @@ html.kfy-intro-lock, html.kfy-intro-lock body { overflow: hidden; }
   to { opacity: 1; transform: none; filter: none; }
 }
 
-/* --------------------------------------------------------------- skip */
-.kfy-intro-skip {
-  position: absolute; right: 1.4rem; bottom: 1.3rem; z-index: 3;
-  padding: .5rem 1rem; border-radius: 999px; cursor: pointer;
-  background: rgba(247,251,255,.06); border: 1px solid rgba(214,173,85,.5);
-  color: var(--gold-light); font: inherit; font-size: .72rem;
-  letter-spacing: .2em; text-transform: uppercase; transition: background .2s, color .2s;
-}
-.kfy-intro-skip:hover, .kfy-intro-skip:focus-visible { background: var(--gold); color: var(--navy); }
-
 /* --------------------------------------- admin-selectable backdrop/water */
 .kfy-intro--ink {
   background: radial-gradient(ellipse at 50% 32%, #17293d 0%, #0a1724 48%, #030a11 100%);
@@ -1041,7 +1031,6 @@ html.kfy-intro-lock, html.kfy-intro-lock body { overflow: hidden; }
   .kfy-intro-cta { margin-top: 1rem; gap: .55rem; }
   .kfy-intro-cta .btn { padding: .62rem .95rem; font-size: .7rem; letter-spacing: .1em; }
   .kfy-intro-eyebrow { font-size: .58rem; letter-spacing: .3em; }
-  .kfy-intro-skip { right: .8rem; bottom: .8rem; font-size: .66rem; }
 }
 @media (max-width: 420px) {
   .kfy-intro-word { font-size: 1.85rem; }
@@ -1080,3 +1069,40 @@ input, select, textarea { background: var(--kfy-theme-surface, #ffffff); }
 }
 .btn-gold:hover { background: var(--kfy-theme-btn-hover-bg, var(--grad-gold)); color: var(--kfy-theme-btn-text, var(--navy-950)); }
 .page-hero, .section-dark, .cta-band, .quote-band { border-color: var(--kfy-theme-border, rgba(214,173,85,.3)); }
+
+/* Website films: fixed 16:9 frame, original video aspect preserved. */
+.film-section .film-frame {
+  position: relative;
+  margin: 0 auto;
+  max-width: 1080px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--kfy-theme-border, rgba(214,173,85,.35));
+  background: #040d19;
+  box-shadow: var(--shadow-lg, 0 24px 60px rgba(3, 12, 26, .35));
+}
+.film-section .kfy-film {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  object-fit: contain;
+  background: #040d19;
+}
+.film-section .film-caption {
+  max-width: 1080px;
+  margin: 0.9rem auto 0;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--muted-ink, #6b7a8d);
+}
+.film-section .film-frame--error::after {
+  content: "This film could not load. Please reload the page.";
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 0.6rem 1rem;
+  background: rgba(4, 13, 25, .85);
+  color: #f2e2b8;
+  font-size: 0.85rem;
+  text-align: center;
+}

@@ -1,0 +1,93 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Films</h1>
+    <p class="muted">The advertisement videos shown on the website. Each film belongs to a page section, plays only when the visitor presses play, and never autoplays with the intro.</p>
+  </div>
+  <div class="admin-page-actions">
+    <a class="btn btn-outline btn-sm" href="/#brand-film" target="_blank" rel="noopener">View brand film section</a>
+    <a class="btn btn-outline btn-sm" href="/#hotel-film" target="_blank" rel="noopener">View hospitality section</a>
+  </div>
+</div>
+
+<div class="admin-form-card">
+  <h3><%= editing ? 'Edit film' : 'Add a film' %></h3>
+  <form method="POST" action="/admin/videos/save" enctype="multipart/form-data" data-busy>
+    <% if (editing) { %><input type="hidden" name="id" value="<%= editing.id %>"><% } %>
+    <div class="form-grid" style="max-width:920px">
+      <div><label>Title *</label><input name="title" required maxlength="160" value="<%= editing ? editing.title : '' %>"></div>
+      <div>
+        <label>Website section</label>
+        <select name="section_key">
+          <% sections.forEach(function(s) { %>
+            <option value="<%= s %>" <%= editing && editing.section_key === s ? 'selected' : '' %>><%= s %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="full"><label>Subtitle</label><input name="subtitle" maxlength="400" value="<%= editing && editing.subtitle ? editing.subtitle : '' %>"></div>
+      <div class="full"><label>Caption under the film (optional)</label><input name="caption" maxlength="400" value="<%= editing && editing.caption ? editing.caption : '' %>"></div>
+      <div class="full">
+        <label>Video file (MP4 or WebM)</label>
+        <input type="file" name="video" accept="video/mp4,video/webm">
+        <p class="form-note">Leave empty to keep the current file. Uploading a new file replaces the reference; the old file stays on disk.</p>
+      </div>
+      <div class="full">
+        <label>Current path</label>
+        <input name="file_path" maxlength="255" value="<%= editing ? editing.file_path : '' %>" placeholder="/media/video/example.mp4">
+        <p class="form-note">The path must point at a file that exists in the project.</p>
+      </div>
+      <div>
+        <label>Poster image (optional)</label>
+        <input type="file" name="poster" accept="image/png,image/jpeg,image/webp,image/gif">
+        <p class="form-note">Only add a real frame from the film. Without a poster the browser shows the first frame after load.</p>
+      </div>
+      <div>
+        <label>Poster path</label>
+        <input name="poster_path" maxlength="255" value="<%= editing && editing.poster_path ? editing.poster_path : '' %>">
+      </div>
+      <div><label>Display order</label><input type="number" name="sort_order" value="<%= editing ? editing.sort_order : 0 %>"></div>
+      <div>
+        <label>Visible on the website</label>
+        <label class="switch-row"><input type="checkbox" name="is_active" <%= !editing || editing.is_active ? 'checked' : '' %>> Show this film</label>
+      </div>
+      <div class="full" style="display:flex;gap:0.6rem">
+        <button class="btn btn-gold"><%= editing ? 'Save changes' : 'Add film' %></button>
+        <% if (editing) { %><a class="btn btn-outline" href="/admin/videos">Cancel</a><% } %>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="admin-form-card">
+  <h3>All films</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Film</th><th>Section</th><th>File</th><th>Order</th><th>Status</th><th style="width:280px"></th></tr></thead>
+      <tbody>
+        <% videos.forEach(function(v) { %>
+          <tr>
+            <td><strong><%= v.title %></strong><% if (v.subtitle) { %><br><small class="muted"><%= v.subtitle %></small><% } %></td>
+            <td><span class="pill pill-ice"><%= v.section_key %></span></td>
+            <td><small class="muted"><%= v.file_path %></small></td>
+            <td><%= v.sort_order %></td>
+            <td><span class="pill <%= v.is_active ? 'pill-green' : 'pill-grey' %>"><%= v.is_active ? 'visible' : 'hidden' %></span></td>
+            <td>
+              <a class="btn btn-navy btn-sm" href="/admin/videos?edit=<%= v.id %>">Edit</a>
+              <form method="POST" action="/admin/videos/<%= v.id %>/toggle" style="display:inline">
+                <button class="btn btn-outline btn-sm"><%= v.is_active ? 'Hide' : 'Show' %></button>
+              </form>
+              <form method="POST" action="/admin/videos/<%= v.id %>/delete" data-confirm="Delete this film record? The video file stays on disk." style="display:inline">
+                <button class="btn btn-danger btn-sm" <%= v.is_active ? 'disabled title="Hide the film before deleting it"' : '' %>>✕</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (!videos.length) { %><tr><td colspan="6" class="muted">No films yet.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+  <p class="form-note">The 10-second website intro is managed separately in Settings → Brand and is not listed here.</p>
+</div>
+
+<%- include('partials/foot') %>

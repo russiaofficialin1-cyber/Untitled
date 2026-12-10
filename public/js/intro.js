@@ -27,7 +27,6 @@
 
   var mode = el.getAttribute('data-mode') === 'video' ? 'video' : 'animation';
   var playback = el.getAttribute('data-playback') || 'session';
-  var skipEnabled = el.getAttribute('data-skip') === '1';
   var forced = false;
   try {
     forced = new URLSearchParams(window.location.search).get('intro_preview') === '1';
@@ -108,15 +107,6 @@
   }
 
   document.documentElement.classList.add('kfy-intro-lock');
-
-  if (skipEnabled) {
-    var skip = el.querySelector('[data-intro-skip]');
-    if (skip) skip.addEventListener('click', finish);
-  }
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' || e.key === 'Esc') finish();
-  });
 
   if (mode === 'video' && video) {
     video.addEventListener('ended', finish);
