@@ -19,6 +19,78 @@
   </div>
 </div>
 
+<div class="admin-form-card" id="final-label" style="border:2px solid var(--gold)">
+  <div class="admin-page-head" style="margin-bottom:0.6rem">
+    <div>
+      <h2 style="margin:0;font-size:1.3rem">FINAL BOTTLE LABEL</h2>
+      <p class="muted" style="margin:0.2rem 0 0">Print-ready artwork for this order. The KRYOFALCON identity band is added automatically and cannot be removed by the customer.</p>
+    </div>
+    <div class="admin-head-actions">
+      <% if (labelVersions.length) { %>
+        <a class="btn btn-outline btn-sm" href="/admin/designs/<%= design.id %>/label.pdf?version=<%= labelVersions[0].version_no %>" target="_blank" rel="noopener">Download PDF</a>
+        <a class="btn btn-navy btn-sm" href="/admin/designs/<%= design.id %>/label/print">Print label ↗</a>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="gap:1rem;align-items:start">
+    <div>
+      <dl class="kv">
+        <dt>Bottle size</dt><dd><%= design.size_name || '—' %></dd>
+        <dt>Label size</dt><dd><%= design.label_width_mm && design.label_height_mm ? design.label_width_mm + ' × ' + design.label_height_mm + ' mm' : 'not configured' %></dd>
+        <dt>Saved versions</dt><dd><%= labelVersions.length %></dd>
+        <dt>Latest</dt><dd><%= labelVersions.length ? 'v' + labelVersions[0].version_no + ' · ' + fmtDate(labelVersions[0].created_at) : 'none yet' %></dd>
+      </dl>
+
+      <% if (labelBlockers.length) { %>
+        <div class="alert alert-warning" style="margin-top:0.8rem">
+          <strong>Save Label is blocked:</strong>
+          <ul style="margin:0.4rem 0 0 1rem">
+            <% labelBlockers.forEach(function (b) { %><li><%= b %></li><% }) %>
+          </ul>
+        </div>
+      <% } else { %>
+        <div class="alert alert-success" style="margin-top:0.8rem">Company profile complete and no customer contact details found in the label text.</div>
+      <% } %>
+
+      <form method="POST" action="/admin/designs/<%= design.id %>/label/save">
+        <label>Version note (optional)</label>
+        <input name="note" maxlength="400" placeholder="e.g. corrected spelling before printing">
+        <button class="btn btn-gold" style="margin-top:0.6rem" <%= labelReady ? '' : 'disabled' %>>Save label</button>
+        <p class="form-note">Saves a new print-ready PDF version with the company profile revision. Nothing is overwritten.</p>
+      </form>
+
+      <% if (labelVersions.length) { %>
+        <form method="POST" action="/admin/designs/<%= design.id %>/label/printed" style="margin-top:0.8rem">
+          <input type="hidden" name="version" value="<%= labelVersions[0].version_no %>">
+          <button class="btn btn-outline btn-sm">Record printing of v<%= labelVersions[0].version_no %></button>
+        </form>
+      <% } %>
+    </div>
+
+    <div>
+      <h4 style="margin-top:0">Saved print files</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Version</th><th>Profile rev.</th><th>Saved</th><th></th></tr></thead>
+          <tbody>
+            <% labelVersions.forEach(function (v) { %>
+              <tr>
+                <td><strong>v<%= v.version_no %></strong></td>
+                <td><%= v.profile_version_id ? '#' + v.profile_version_id : '—' %></td>
+                <td><small><%= fmtDate(v.created_at) %></small></td>
+                <td><a href="/admin/designs/<%= design.id %>/label.pdf?version=<%= v.version_no %>" target="_blank" rel="noopener">PDF</a></td>
+              </tr>
+            <% }) %>
+            <% if (!labelVersions.length) { %><tr><td colspan="4" class="muted">No print-ready label saved yet.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+      <p class="form-note">Print settings: exact label size, no scaling. The PDF is vector text at the configured millimetre size.</p>
+    </div>
+  </div>
+</div>
+
 <div class="grid grid-2" style="gap:1.2rem;align-items:start">
   <div class="admin-form-card">
     <h3>Current artwork preview</h3>

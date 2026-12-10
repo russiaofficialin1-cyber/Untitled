@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %> · KRYOFALCON</title>
+  <style>
+    /* The print sheet is the label only: exact size, no site chrome. */
+    @page { size: <%= dims.widthMm %>mm <%= dims.heightMm %>mm; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #e9eef4; font-family: Arial, Helvetica, sans-serif; }
+    .toolbar {
+      position: sticky; top: 0; z-index: 10; display: flex; gap: 12px; align-items: center;
+      padding: 12px 18px; background: #061426; color: #f7fbff; flex-wrap: wrap;
+    }
+    .toolbar strong { letter-spacing: .12em; font-size: 13px; }
+    .toolbar .spacer { flex: 1; }
+    .toolbar a, .toolbar button {
+      font: inherit; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+      padding: 8px 14px; border-radius: 3px; border: 1px solid #d6ad55; cursor: pointer;
+      background: transparent; color: #f2dca0; text-decoration: none;
+    }
+    .toolbar button.primary { background: #d6ad55; color: #061426; font-weight: 700; }
+    .hint { font-size: 12px; color: #aab8c8; padding: 10px 18px; }
+    .sheet-wrap { padding: 24px; display: flex; justify-content: center; }
+    .label {
+      position: relative; overflow: hidden;
+      width: <%= dims.widthMm %>mm; height: <%= dims.heightMm %>mm;
+      background: <%= label.background.colors[0] %>;
+      <% if (label.background.colors.length > 1) { %>
+      background-image: linear-gradient(
+        <%= label.background.direction === 'horizontal' ? '90deg' : label.background.direction === 'diagonal' ? '135deg' : '180deg' %>,
+        <%= label.background.colors[0] %>, <%= label.background.colors[label.background.colors.length - 1] %>);
+      <% } %>
+      box-shadow: 0 10px 30px rgba(6,20,38,.25);
+    }
+    .label-border {
+      position: absolute; left: <%= label.border.inset %>mm; top: <%= label.border.inset %>mm;
+      right: <%= label.border.inset %>mm; bottom: <%= label.border.inset %>mm;
+      border: <%= Math.max(0.3, label.border.width) %>mm solid <%= label.border.colour %>;
+    }
+    .t {
+      position: absolute; transform: translate(-50%, -50%);
+      white-space: pre-wrap; line-height: 1.2;
+    }
+    .t.left { transform: translate(0, -50%); text-align: left; }
+    .t.right { transform: translate(-100%, -50%); text-align: right; }
+    .brand-band {
+      position: absolute; left: 0; right: 0; top: <%= label.brand.topMm %>mm;
+      height: <%= label.brand.heightMm %>mm; background: #08172b;
+      border-top: .2mm solid #d6ad55; color: #f2dca0;
+      padding: 1.4mm 3mm 2mm; display: flex; flex-direction: column; justify-content: center; gap: .6mm;
+    }
+    .brand-row { display: flex; align-items: center; gap: 1.6mm; }
+    .brand-row img { width: 6mm; height: 6mm; object-fit: contain; }
+    .brand-presented { font-size: 1.9mm; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .brand-contact { font-size: 1.5mm; color: #cfdae6; }
+    .brand-legal { font-size: 1.35mm; color: #aab8c8; line-height: 1.25; }
+    @media print {
+      .toolbar, .hint { display: none !important; }
+      html, body { background: #fff; }
+      .sheet-wrap { padding: 0; display: block; }
+      .label { box-shadow: none; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <strong>PRINT LABEL</strong>
+    <span style="font-size:12px;color:#aab8c8">Design #<%= design.id %> · <%= dims.widthMm %> × <%= dims.heightMm %> mm · v<%= version.version_no %></span>
+    <span class="spacer"></span>
+    <a href="/admin/designs/<%= design.id %>">Back to design</a>
+    <a href="/admin/designs/<%= design.id %>/label.pdf?version=<%= version.version_no %>" target="_blank" rel="noopener">Download PDF</a>
+    <button class="primary" onclick="window.print()">Print</button>
+    <form method="POST" action="/admin/designs/<%= design.id %>/label/printed" style="display:inline">
+      <input type="hidden" name="version" value="<%= version.version_no %>">
+      <button type="submit">Record printing</button>
+    </form>
+  </div>
+  <p class="hint">Set your printer to the label size above with no scaling ("Actual size" / 100%). Screen colours are a preview; the printed result depends on material and press.</p>
+
+  <div class="sheet-wrap">
+    <div class="label">
+      <div class="label-border"></div>
+      <% label.texts.forEach(function (t) { %>
+        <div class="t <%= t.align %>"
+             style="left:<%= t.xMm.toFixed(3) %>mm; top:<%= t.yMm.toFixed(3) %>mm; width:<%= t.maxWidthMm.toFixed(3) %>mm;
+                    font-size:<%= t.sizePt.toFixed(2) %>pt; color:<%= t.colour %>;
+                    font-family:<%= t.family === 'times' ? 'Georgia, &quot;Times New Roman&quot;, serif' : 'Arial, Helvetica, sans-serif' %>;
+                    font-weight:<%= t.bold ? 700 : 400 %>; font-style:<%= t.italic ? 'italic' : 'normal' %>;
+                    letter-spacing:<%= (t.letterSpacing * 0.02).toFixed(3) %>mm;"><%= t.text %></div>
+      <% }) %>
+      <% label.images.forEach(function (im) { %>
+        <img src="<%= im.src %>" alt=""
+             style="position:absolute; left:<%= (im.xMm - im.wMm / 2).toFixed(3) %>mm; top:<%= (im.yMm - im.hMm / 2).toFixed(3) %>mm;
+                    width:<%= im.wMm.toFixed(3) %>mm; height:<%= im.hMm.toFixed(3) %>mm; object-fit:<%= im.fit %>;">
+      <% }) %>
+
+      <div class="brand-band">
+        <div class="brand-row">
+          <img src="/img/brand/emblem-solid-white.svg" alt="">
+          <span class="brand-presented"><%= label.brand.presentedBy %></span>
+        </div>
+        <div class="brand-contact"><%= [label.brand.website, label.brand.email, label.brand.phone].filter(Boolean).join('  ·  ') %></div>
+        <% var legal = [label.brand.legalLine, label.brand.licenceLine, label.brand.netQuantity].filter(Boolean).join('  ·  '); %>
+        <% if (legal) { %><div class="brand-legal"><%= legal %></div><% } %>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

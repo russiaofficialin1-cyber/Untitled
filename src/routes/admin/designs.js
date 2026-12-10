@@ -197,11 +197,29 @@ router.get('/designs/:id', requirePermission('designs.view'), async (req, res, n
     );
     if (!design) return res.status(404).render('admin/error', { title: 'Not found', message: 'Design not found.', admin: req.session.admin });
     design.design_spec = typeof design.design_spec === 'string' ? JSON.parse(design.design_spec) : design.design_spec;
-    const [versions, approvals] = await Promise.all([
+    const [versions, approvals, labelVersions] = await Promise.all([
       db.all('SELECT * FROM design_versions WHERE design_id = ? ORDER BY version_no DESC', [design.id]),
       db.all('SELECT a.*, u.email AS actor_email FROM design_approvals a LEFT JOIN users u ON u.id = a.actor_id WHERE a.design_id = ? ORDER BY a.id DESC', [design.id]),
+      db.all('SELECT id, version_no, artwork_file, profile_version_id, created_at FROM design_versions WHERE design_id = ? AND artwork_file IS NOT NULL ORDER BY version_no DESC', [design.id]),
     ]);
-    res.render('admin/design-detail', { title: `Design #${design.id} — ${design.title}`, design, versions, approvals });
+
+    // What would block Save Label right now: label size, company profile,
+    // and customer contact details inside the label text.
+    const labelLib = require('../../lib/label');
+    const { readProfile } = require('./companyProfile');
+    const profile = await readProfile();
+    const contacts = labelLib.findCustomerContact(design.design_spec);
+    const missingProfile = labelLib.profileIssues(profile);
+    const hasSize = !!(design.label_width_mm && design.label_height_mm);
+    const labelBlockers = [];
+    if (!hasSize) labelBlockers.push('Label print size is not configured (Settings → Design & labels).');
+    missingProfile.forEach((m) => labelBlockers.push(`Company profile missing: ${m}.`));
+    contacts.forEach((c) => labelBlockers.push(`Customer ${c.label} in label text: ${c.value}`));
+
+    res.render('admin/design-detail', {
+      title: `Design #${design.id} — ${design.title}`, design, versions, approvals,
+      labelVersions, labelBlockers, labelReady: labelBlockers.length === 0,
+    });
   } catch (err) { next(err); }
 });
 

@@ -70,6 +70,7 @@ router.use(async (req, res, next) => {
     { href: '/admin/compliance', label: 'Licenses & Compliance', perm: 'cms.view' },
     { href: '/admin/templates', label: 'Templates', perm: 'templates.view' },
     { href: '/admin/users', label: 'Admin & Roles', perm: 'users.view' },
+    { href: '/admin/company-profile', label: 'Company & Label', perm: 'settings.view' },
     { href: '/admin/settings', label: 'Settings', perm: 'settings.view' },
     { href: '/admin/logs', label: 'Logs & Health', perm: 'logs.view' },
     { href: '/admin/backups', label: 'Backups', perm: 'backups.view' },
@@ -110,6 +111,7 @@ router.get('/', async (req, res, next) => {
 });
 
 router.use(require('./catalogue'));
+router.use(require('./label'));
 router.use(require('./designs'));
 router.use(require('./sales'));
 router.use('/delivery', require('./delivery'));
@@ -117,6 +119,7 @@ router.use(require('./operations'));
 router.use(require('./dealers'));
 router.use(require('./cms'));
 router.use('/theme', require('./theme'));
+router.use('/company-profile', require('./companyProfile'));
 router.use('/document-centre', require('./documentCentre'));
 router.use('/compliance', require('./compliance'));
 router.use(require('./system'));
