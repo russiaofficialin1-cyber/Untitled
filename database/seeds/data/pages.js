@@ -23,11 +23,12 @@ const P = (title, slug, hero, sub, metaDesc, content, extra = {}) => ({
 const PAGES = [
   P('Home', 'home', 'KRYOFALCON', 'Premium Packaged Drinking Water • Custom Bottle Branding • B2B Supply',
     'KRYOFALCON — premium packaged drinking water from Aligarh. Custom bottle branding, private label solutions, corporate supply and event bottles with a complete design studio.',
-    '<p>Welcome to KRYOFALCON.</p>', { template: 'home', metaTitle: 'KRYOFALCON — Premium Packaged Drinking Water & Custom Bottle Branding', order: 0 }),
+    `<p>KRYOFALCON supplies premium packaged drinking water to hotels, restaurants, offices, institutions and celebrations. Choose a bottle size, add your own label in the Design Studio, approve the artwork, and we produce it to that approved version.</p>
+<p>Every order follows a written quotation and a documented workflow: enquiry, design, approval, advance verification, production, quality checks and dispatch.</p>`, { template: 'home', metaTitle: 'KRYOFALCON — Premium Packaged Drinking Water & Custom Bottle Branding', order: 0 }),
 
   P('About KRYOFALCON', 'about', 'About KRYOFALCON', 'A premium water brand built on purity, precision and presentation.',
     'Learn about KRYOFALCON — our brand philosophy, founder-led vision and commitment to premium packaged drinking water.',
-    `<<h2>Who we are</h2>
+    `<h2>Who we are</h2>
 <p>KRYOFALCON is a premium packaged drinking water brand built around a simple promise: <em>Pure by Nature. Safe for You.</em> Our identity — the falcon, the mountains, the ice-blue clarity — reflects that promise on every bottle we produce.</p>
 <h2>What we do</h2>
 <ul>
@@ -50,19 +51,39 @@ const PAGES = [
 <li><strong>500 ml</strong> — the everyday size for meetings, dining and daily hydration.</li>
 <li><strong>1 litre</strong> — larger serve for tables, desks and longer journeys.</li>
 </ul>
-<p>Indicative pricing, MOQ and carton configurations are shown on each product page. Bulk and institutional pricing is always confirmed through a written quotation.</p>`, { keywords: 'packaged drinking water, bottled water Aligarh' }),
+<h2>Plain or personalised</h2>
+<p>The same water goes into both. Choose plain KRYOFALCON bottles for regular supply, or add your own label for events, hospitality and corporate use. The Studio shows the bottle image uploaded for the size you select, with the label in its real proportions.</p>
+<h2>Ordering</h2>
+<p>Orders are placed in cartons. The carton calculator shows how many bottles a carton holds for each size and the minimum order quantity. Pricing, carton configuration and freight are always confirmed in a written quotation before production.</p>
+<p><a href="/bottle-sizes">See bottle sizes</a> · <a href="/studio">Open the Design Studio</a></p>`, { keywords: 'packaged drinking water, bottled water Aligarh' }),
 
   P('Bottle Sizes', 'bottle-sizes', 'Bottle Sizes', '250 ml • 500 ml • 1 litre — each with its own label proportions.',
     'KRYOFALCON bottle sizes: 250 ml, 500 ml and 1 litre packaged drinking water with proportionate label designs.',
     `<h2>Launch sizes</h2>
 <p>We launch with three sizes. Additional sizes can be added by the admin at any time — no code changes required.</p>
+<h2>Which size to choose</h2>
+<ul>
+<li><strong>250 ml</strong> — welcome trays, conference tables, school events and gift packs.</li>
+<li><strong>500 ml</strong> — restaurant tables, office desks, meetings and travel.</li>
+<li><strong>1 litre</strong> — hotel rooms, reception areas, long meetings and shared spaces.</li>
+</ul>
 <h2>Label proportions</h2>
-<p>Each size carries its own proportionately designed vertical label so the branding reads correctly at every scale. Exact print dimensions (in mm) are confirmed with the printer before production — they are never guessed.</p>`),
+<p>Each size carries its own proportionately designed vertical label so the branding reads correctly at every scale. Exact print dimensions (in mm) are confirmed with the printer before production — they are never guessed.</p>
+<h2>Cartons and quantity</h2>
+<p>Every size has its own carton quantity, set by our team in Admin. The carton calculator uses that value to convert bottles into cartons and to check the minimum order. Never assume that two sizes pack the same way.</p>
+<p><a href="/products">View products</a> · <a href="/enquiry?type=bulk">Ask about a size</a></p>`),
 
   P('Customised Bottled Water', 'customised-bottled-water', 'Customised Bottled Water', 'Your name. Your logo. Your message. Our water.',
     'Customised bottled water for businesses, weddings, events and personal celebrations — designed by you in the KRYOFALCON Design Studio.',
     `<h2>Make it yours</h2>
-<p>Customised bottled water puts your brand or your event at the centre of the label. Choose the bottle size, shape, cap colour and label format, then add your business name, personal name, logo, photograph, tagline and event details.</p>
+<p>Customised bottled water puts your brand or your event at the centre of the label. Choose the bottle size, then add your business name, personal name, logo, photograph, tagline and event details.</p>
+<h2>Who customises bottles</h2>
+<ul>
+<li>Hotels and restaurants that want their name on the table.</li>
+<li>Companies ordering for meetings, launches and gifting.</li>
+<li>Families ordering for weddings, birthdays and memorials.</li>
+<li>Schools, colleges and clubs ordering for events.</li>
+</ul>
 <h2>How it works</h2>
 <ol>
 <li>Open the <a href="/studio">Custom Bottle Design Studio</a>.</li>
@@ -70,7 +91,9 @@ const PAGES = [
 <li>Add your branding, upload your logo and preview on a realistic bottle.</li>
 <li>Submit for review, approve the final artwork.</li>
 <li>We produce after quotation and advance verification.</li>
-</ol>`, { keywords: 'customised bottled water, personalised water bottles' }),
+</ol>
+<h2>What we will not print</h2>
+<p>We do not print customer phone numbers, email addresses, websites or home addresses on the bottle. We also refuse artwork that infringes another brand or makes a claim we cannot verify. The KRYOFALCON brand band and the legal declarations stay on every label.</p>`, { keywords: 'customised bottled water, personalised water bottles' }),
 
   P('Private Label Solutions', 'private-label-solutions', 'Private Label Solutions', 'Your brand on every bottle — end to end.',
     'Private label bottled water solutions for distributors, retail brands and institutions wanting their own branded water line.',
@@ -167,6 +190,10 @@ const PAGES = [
 <li>250 ml for events, 500 ml for desks, 1 litre for meetings.</li>
 <li>Consolidated quotations and invoices for purchase teams.</li>
 </ul>
+<h2>For a single office or a group</h2>
+<p>Share the number of sites, the people at each site and the delivery addresses. We plan the carton quantity per location and confirm the delivery schedule in the quotation. For a conference, send the delegate count and the event date.</p>
+<h2>Gifting and launches</h2>
+<p>Personalised bottles with a company name, product name or launch date work as a light, useful giveaway. Keep the artwork simple, and approve the final version before the event date.</p>
 <p><a href="/enquiry?type=corporate">Request a corporate quotation</a></p>`, { keywords: 'corporate water bottles, office water supply India' }),
 
   P('Hotels & Restaurants', 'hotels-restaurants', 'Hotels & Restaurants', 'Hospitality-grade presentation on every table.',
@@ -175,9 +202,13 @@ const PAGES = [
 <p>On a dressed table, a generic bottle breaks the spell. KRYOFALCON gives hotels and restaurants a labelled bottle that matches their identity — name, logo, and the quiet premium feel guests expect.</p>
 <ul>
 <li>Table sizes: 250 ml and 500 ml.</li>
-<li>Custom labels with hotel branding and contact details.</li>
+<li>Custom labels with the property name and logo.</li>
 <li>Supply for banquets, conferences and room service.</li>
 </ul>
+<h2>What stays on the label</h2>
+<p>Your property name and logo sit alongside the KRYOFALCON brand band and the legal declarations required on a packaged drinking water bottle. Guest-facing contact details for the venue are not printed on the bottle; the front desk and menu already carry them.</p>
+<h2>Supply for a full calendar</h2>
+<p>Banquet dates, wedding seasons and conference schedules need stock in advance. Share your event calendar with the enquiry and we plan production and delivery around it. Carton quantities, delivery windows and freight are stated on the written quotation.</p>
 <p><a href="/enquiry?type=hotel">Request a hospitality quotation</a></p>`, { keywords: 'hotel water bottles, restaurant bottled water branding' }),
 
   P('Hospitals & Institutions', 'hospitals-institutions', 'Hospitals & Institutions', 'Reliable supply for campuses that never close.',
@@ -189,12 +220,24 @@ const PAGES = [
 <li>Batch and quality documentation on request.</li>
 <li>Institution-branded labels for campuses.</li>
 </ul>
+<h2>Working with purchase teams</h2>
+<p>We issue a written quotation with the carton configuration, rate, delivery plan and payment terms. Every delivery carries a reference that matches the quotation, so your stores and accounts records line up.</p>
+<h2>Branding for a campus</h2>
+<p>Institution name and logo can be added to the label for wards, canteens and events. Contact details of staff or patients are never printed on the bottle. The required legal declarations remain on every label.</p>
 <p><a href="/enquiry?type=hospital">Request an institutional quotation</a></p>`, { keywords: 'hospital water supply, institutional bottled water' }),
 
   P('Schools & Colleges', 'schools-colleges', 'Schools & Colleges', 'Clean hydration for campuses and events.',
     'Bottled water supply for schools and colleges — events, annual functions, sports days and daily campus use.',
     `<h2>For campuses and campus events</h2>
 <p>From daily canteen supply to annual functions and sports days, schools and colleges use KRYOFALCON for reliable hydration. Institution name and logo can be added to labels for events.</p>
+<h2>Campus supply</h2>
+<ul>
+<li>Scheduled carton deliveries for canteens and staff rooms.</li>
+<li>Bulk packs for examinations, admissions and parent meetings.</li>
+<li>Institution-labelled bottles for annual functions and sports days.</li>
+</ul>
+<h2>Planning a school event</h2>
+<p>Count the students, staff and guests, then add a margin for the organising team. Choose the bottle size, convert the total into cartons with the calculator, and submit the design early. Custom printing needs an approved artwork before production.</p>
 <p><a href="/enquiry?type=school">Request a school or college quotation</a></p>`, { keywords: 'school water bottles, college event bottled water' }),
 
   P('Automobile Dealerships', 'automobile-dealerships', 'Automobile Dealerships', 'Showroom-ready water for your customers.',
@@ -203,9 +246,13 @@ const PAGES = [
 <p>Dealerships use branded water as a small but remembered part of the customer experience — welcome trays, test drives, service waiting areas and delivery-day handovers.</p>
 <ul>
 <li>250 ml welcome bottles and 500 ml showroom bottles.</li>
-<li>Labels with dealership name, logo and contact details.</li>
+<li>Labels with the dealership name and logo.</li>
 <li>Supply for showrooms, workshops and delivery events.</li>
 </ul>
+<h2>Moments that matter in a showroom</h2>
+<p>A branded bottle on the welcome desk and in the delivery-day handover carries the dealership name into the customer's day. The same bottle can be used at service receptions and launch events, so one order covers the whole site.</p>
+<h2>Ordering for a dealership group</h2>
+<p>If several outlets need stock, list each delivery address in the enquiry. We quote the carton quantity, freight and delivery plan for each location. Artwork is approved before printing, and each outlet can use the same approved label.</p>
 <p><a href="/enquiry?type=automobile">Request a dealership quotation</a></p>`, { keywords: 'car dealership bottled water, showroom water bottles' }),
 
   P('Events & Weddings', 'events-weddings', 'Events & Weddings', 'Every detail of your celebration, personalised.',
@@ -217,12 +264,25 @@ const PAGES = [
 <li>Wedding &amp; celebration template library in the Studio.</li>
 <li>Small and large batches with delivery planning.</li>
 </ul>
+<h2>Plan the bottles with the guest list</h2>
+<p>Count guests for each function, add bottles for family, vendors and the welcome desk, then convert the total into cartons. Keep a small extra for last-minute guests. The calculator rounds up to whole cartons so you know the number that will be packed.</p>
+<h2>Timing</h2>
+<p>Custom printing needs an approved artwork, so finalise the design before the wedding week. Send the function dates and delivery address with the enquiry, and we confirm the production and delivery plan in writing.</p>
 <p><a href="/studio">Design your wedding bottle</a></p>`, { keywords: 'wedding water bottles, event bottled water custom labels' }),
 
-  P('Birthday & Celebration Bottles', 'birthday-celebration', 'Birthday & Celebration Bottles', ' birthdays, anniversaries and every milestone.',
+  P('Birthday & Celebration Bottles', 'birthday-celebration', 'Birthday & Celebration Bottles', 'Birthdays, anniversaries and every milestone.',
     'Personalised birthday and celebration water bottles — custom labels with photos, names and dates.',
     `<h2>Milestones worth personalised</h2>
 <p>A birthday, an anniversary, a promotion, a new home — celebrate with bottles that carry your moment. Upload a photograph, add the name and date, choose a celebration template and preview it live.</p>
+<h2>Ideas that work on a label</h2>
+<ul>
+<li>The name and the date, set in a large, readable font.</li>
+<li>One photograph, cropped to the label area.</li>
+<li>A short line — a thank you, a wish or a favourite phrase.</li>
+<li>Colours taken from the cake, the decor or the invitation.</li>
+</ul>
+<h2>Ordering for a party</h2>
+<p>Estimate one bottle per guest plus a few extra, choose the bottle size and check the carton count in the calculator. For a small home party, ask us about the minimum order. For a large function, submit the enquiry early so the labels are printed in time.</p>
 <p><a href="/studio?category=birthday">Design a celebration bottle</a></p>`),
 
   P('Memorial & Tribute Bottles', 'memorial-tribute', 'Memorial & Tribute Bottles', 'Respect, remembered with dignity.',
@@ -234,33 +294,85 @@ const PAGES = [
 <li>Quiet, respectful layouts in the memorial and tribute template categories.</li>
 <li>Every design remains fully editable and privately reviewed.</li>
 </ul>
+<h2>Handled with care</h2>
+<p>Memorial orders are treated quietly. Designs are reviewed privately, and any correction is discussed with the family or the organiser before printing. We avoid loud colours, heavy effects and wording that was not approved.</p>
+<h2>Planning the quantity</h2>
+<p>Estimate the number of attendees, add bottles for the family and the organising group, and convert the total into cartons. If the gathering is small, contact us before ordering so we can confirm the minimum quantity.</p>
 <p><a href="/studio?category=memorial">Open memorial templates</a></p>`),
 
   P('Distributor Enquiry', 'distributor-enquiry', 'Distributor Enquiry', 'Grow with us, territory by territory.',
     'Apply to become a KRYOFALCON distributor — territory assignment, wholesale pricing and supply support.',
     `<h2>Distributor programme</h2>
 <p>We are building a distribution network across the Aligarh region and beyond. Distributors receive territory mapping, wholesale pricing and supply planning.</p>
+<h2>What we expect</h2>
+<ul>
+<li>Storage space that keeps cartons dry and away from sunlight.</li>
+<li>A delivery arrangement for the assigned area.</li>
+<li>Regular order planning so stock does not run out.</li>
+<li>Correct handling of price and label terms.</li>
+</ul>
+<h2>What we provide</h2>
+<ul>
+<li>A written supply plan with carton quantities and rates.</li>
+<li>Brand assets for local promotion.</li>
+<li>Support on design and private label orders from your area.</li>
+</ul>
 <p><a class="btn btn-gold" href="/enquiry?type=distributor">Submit distributor enquiry</a></p>`),
 
   P('Dealer Enquiry', 'dealer-enquiry', 'Dealer Enquiry', 'Retail partnership, simple onboarding.',
     'Apply to become a KRYOFALCON dealer — retail supply with straightforward onboarding and documentation.',
     `<h2>Dealer programme</h2>
 <p>Dealers supply retail demand in their local area. Applications are reviewed manually — approval never grants any system or admin privileges.</p>
+<h2>Who we look for</h2>
+<ul>
+<li>Shops, cafés and small outlets with steady footfall.</li>
+<li>Sellers who can store cartons in a clean, dry space.</li>
+<li>Partners who will keep our pricing and labelling terms.</li>
+</ul>
+<h2>What happens after you apply</h2>
+<ol>
+<li>We review the application and the proposed area.</li>
+<li>We discuss carton quantities, pricing and delivery.</li>
+<li>Terms are confirmed in writing before the first dispatch.</li>
+</ol>
+<p>An application is not an appointment. Territory is confirmed only in writing.</p>
 <p><a class="btn btn-gold" href="/enquiry?type=dealer">Submit dealer application</a></p>`),
 
   P('Bulk Orders', 'bulk-orders', 'Bulk Orders', 'Volume pricing, written quotations, scheduled delivery.',
     'Bulk orders for packaged drinking water — carton-level pricing, written quotations and planned delivery.',
     `<h2>Ordering in volume</h2>
 <p>Bulk orders start with an enquiry: bottle size, quantity, cartons, delivery location and timeline. You receive a written quotation; production begins only after artwork approval and advance verification.</p>
+<h2>What the quotation states</h2>
+<ul>
+<li>Bottle size and price per unit or per carton.</li>
+<li>Bottles per carton and the total carton count.</li>
+<li>Freight for your PIN code and the estimated delivery days.</li>
+<li>Advance amount and the balance due before dispatch.</li>
+</ul>
+<h2>Before you write to us</h2>
+<p>Decide the bottle size, the number of guests or customers you are serving, and the delivery address. If you need custom labels, have your name and logo ready. The carton calculator can convert bottles to cartons for you.</p>
 <p><a class="btn btn-gold" href="/enquiry?type=bulk">Request bulk quotation</a></p>`),
 
   P('Contact', 'contact', 'Contact Us', 'We respond on business days, usually within 24 hours.',
     'Contact KRYOFALCON — phone, WhatsApp, email and enquiry forms for sales, support and bulk orders.',
-    '<p>Reach us by phone, WhatsApp or email — or send an enquiry and we will call you back. All contact details shown here are our current working numbers.</p>'),
+    `<h2>Talk to us</h2>
+<p>Reach us by phone, WhatsApp or email, or send an enquiry and we will call you back. The contact details shown on this page are the current working numbers set by our team.</p>
+<h2>What to include in your message</h2>
+<ul>
+<li>The purpose: hotel, office, event, institution or resale.</li>
+<li>The bottle size and approximate quantity in cartons.</li>
+<li>The delivery PIN code and required date.</li>
+<li>Your artwork, if you already have it.</li>
+</ul>
+<h2>Support and complaints</h2>
+<p>For an order already in progress, keep your reference number ready. Complaints about delivered goods are recorded, checked against the production batch and answered in writing.</p>`),
 
   P('FAQ', 'faq', 'Frequently Asked Questions', 'Straight answers about designing, ordering and delivery.',
     'Frequently asked questions about KRYOFALCON custom bottles, orders, delivery, design approvals and payments.',
-    '<p>Browse frequently asked questions below. If your question is not covered, send us a message from the contact page.</p>', { footer: true }),
+    `<h2>Answers before you order</h2>
+<p>The questions below cover design, quantity, delivery, payment and support. Each answer describes what the website and our team actually do, so you can plan before you submit an enquiry.</p>
+<h2>Still unsure?</h2>
+<p>If your question is not listed, send us a message from the <a href="/contact">contact page</a> or submit an enquiry with your bottle size, quantity and PIN code. We reply on business days, usually within 24 hours.</p>`, { footer: true }),
 
   P('Privacy Policy', 'privacy-policy', 'Privacy Policy', 'How we collect, use and protect your data.',
     'KRYOFALCON privacy policy — what data we collect, why, and how you can request deletion.',
@@ -294,7 +406,7 @@ const PAGES = [
 <li>An order is confirmed only after quotation acceptance and verification of the 50% advance payment.</li>
 <li>Customised production begins only after final artwork approval.</li>
 </ul>
-<h2>Pricing</li>
+<h2>Pricing</h2>
 <p>Prices, freight and taxes are as stated in your written quotation. Indicative prices on the website are not offers to sell.</p>`, { footer: true }),
 
   P('Delivery Policy', 'delivery-policy', 'Delivery Policy', 'Zones, timelines and how freight is charged.',
@@ -335,48 +447,142 @@ const PAGES = [
     'KRYOFALCON packaged drinking water — RO and UV treated drinking water in 250 ml, 500 ml and 1 litre bottles from Aligarh.',
     `<h2>Packaged drinking water, done properly</h2>
 <p>KRYOFALCON packaged drinking water is produced with a multi-stage treatment approach and documented batch records. Available in 250 ml, 500 ml and 1 litre bottles for retail, institutional and event supply.</p>
-<p>Looking for custom branding? See <a href="/customised-bottled-water">customised bottled water</a> and <a href="/private-label-solutions">private label solutions</a>.</p>`, { keywords: 'packaged drinking water Aligarh, bottled water manufacturer UP' }),
+<h2>How the water is treated</h2>
+<p>Source water is assessed before processing. The treatment train then removes suspended solids, reduces dissolved impurities through membrane treatment, and applies ultraviolet treatment as a microbiological safety step before filling. Each stage is recorded against the production batch.</p>
+<h2>Where the bottles go</h2>
+<ul>
+<li><strong>Hospitality</strong> — tables, rooms, banquets and conferences.</li>
+<li><strong>Business</strong> — offices, meeting rooms, reception areas and events.</li>
+<li><strong>Institutions</strong> — schools, colleges, hospitals and campuses.</li>
+<li><strong>Celebrations</strong> — weddings, receptions and private functions.</li>
+</ul>
+<h2>Buying packaged drinking water from us</h2>
+<p>Send an enquiry with the bottle size, approximate quantity and delivery PIN code. We reply with a written quotation that states the carton configuration, price, freight and delivery estimate. Production starts only after you approve the artwork and the advance payment is verified.</p>
+<p>Looking for custom branding? See <a href="/customised-bottled-water">customised bottled water</a> and <a href="/private-label-solutions">private label solutions</a>. For label rules and storage guidance, read the <a href="/knowledge">Knowledge Centre</a>.</p>`, { keywords: 'packaged drinking water Aligarh, bottled water manufacturer UP' }),
 
   P('Custom Branded Water Bottles', 'custom-branded-water-bottles', 'Custom Branded Water Bottles', 'Your brand, our water, your approval.',
     'Custom branded water bottles for businesses — upload your logo, approve the artwork, receive your branded water.',
     `<h2>Branded water bottles for businesses</h2>
 <p>Put your logo, name and identity on a premium water bottle. Our Design Studio previews your design on the actual bottle sizes before anything is printed, and nothing is produced until you approve the final artwork.</p>
+<h2>What you can put on the label</h2>
+<ul>
+<li>Your company, hotel, restaurant, school or event name.</li>
+<li>Your logo or supplied artwork, uploaded in the Studio.</li>
+<li>A tagline, event date or short message.</li>
+<li>A colour scheme that matches your brand.</li>
+</ul>
+<p>The KRYOFALCON brand band and the legal declarations required on the pack stay on the label. Customer phone numbers, email addresses, websites and home addresses are never printed on the bottle.</p>
+<h2>From artwork to delivery</h2>
+<ol>
+<li>Design the label in the Studio or send us your artwork.</li>
+<li>We review the file for print quality and legal space.</li>
+<li>You approve the final version in writing.</li>
+<li>We print, fill, pack and dispatch against a written quotation.</li>
+</ol>
 <p><a href="/studio">Start designing</a> • <a href="/enquiry?type=bulk">Request a quotation</a></p>`, { keywords: 'custom branded water bottles, logo water bottles for business' }),
 
   P('Custom Printed Water Labels', 'custom-printed-water-labels', 'Custom Printed Water Labels', 'Design once, print perfectly.',
     'Custom printed water labels — design your label in the studio, get print-ready artwork and approved production.',
     `<h2>From screen to label</h2>
-<p>Design your label in the Studio, generate print-ready artwork scaled to the actual label dimensions confirmed with our printer, and approve the final version. Approved artwork is locked so production matches exactly what you signed off.</p>`, { keywords: 'custom printed water labels, water bottle label design' }),
+<p>Design your label in the Studio, generate print-ready artwork scaled to the actual label dimensions confirmed with our printer, and approve the final version. Approved artwork is locked so production matches exactly what you signed off.</p>
+<h2>Why label dimensions matter</h2>
+<p>A label file made at the wrong size either prints blurred or does not wrap correctly around the bottle. We print from the label size configured for the bottle you order, in millimetres, and keep a safe margin so text is not cut by the trim.</p>
+<h2>What makes a good print file</h2>
+<ul>
+<li>Text kept inside the safe area, away from the trim edge.</li>
+<li>Logos supplied at high resolution, not copied from a screenshot.</li>
+<li>Colours checked against the approved preview.</li>
+<li>No customer contact details, prices or claims that we cannot verify.</li>
+</ul>
+<p>Need help preparing a file? <a href="/contact">Contact our team</a> before you submit the design.</p>`, { keywords: 'custom printed water labels, water bottle label design' }),
 
   P('Corporate Water Bottles', 'corporate-water-bottles', 'Corporate Water Bottles', 'Meetings, conferences and daily offices.',
     'Corporate water bottles with company branding for offices, meetings, conferences and corporate gifting.',
     `<h2>Corporate-ready supply</h2>
-<p>Branded water for boardrooms, conferences, receptions and gifting. Standard supply or fully custom labels — see our <a href="/corporate-supply">corporate supply</a> page for details.</p>`, { keywords: 'corporate water bottles India, office branded bottled water' }),
+<p>Branded water for boardrooms, conferences, receptions and gifting. Standard supply or fully custom labels — see our <a href="/corporate-supply">corporate supply</a> page for details.</p>
+<h2>Choosing the right size for an office</h2>
+<ul>
+<li><strong>250 ml</strong> — conference tables, welcome desks and short meetings.</li>
+<li><strong>500 ml</strong> — desks, training rooms and long meetings.</li>
+<li><strong>1 litre</strong> — reception areas and shared meeting spaces.</li>
+</ul>
+<h2>For purchase and admin teams</h2>
+<p>We issue a written quotation with the carton configuration, unit price, freight and delivery estimate. Invoices and delivery documents carry the same reference number, so your records match ours. Recurring supply can be planned on a fixed schedule.</p>
+<p><a href="/enquiry?type=corporate">Request a corporate quotation</a></p>`, { keywords: 'corporate water bottles India, office branded bottled water' }),
 
   P('Hotel Water Bottles', 'hotel-water-bottles', 'Hotel Water Bottles', 'Branded hospitality hydration.',
     'Hotel water bottles with custom labels for hotels, resorts, banquets and restaurants.',
     `<h2>For hospitality</h2>
-<p>Custom-labelled bottled water that matches your hospitality standards — for tables, rooms, banquets and conferences. Details on our <a href="/hotels-restaurants">hotels &amp; restaurants</a> page.</p>`, { keywords: 'hotel water bottles custom label' }),
+<p>Custom-labelled bottled water that matches your hospitality standards — for tables, rooms, banquets and conferences. Details on our <a href="/hotels-restaurants">hotels &amp; restaurants</a> page.</p>
+<h2>On the table and in the room</h2>
+<p>A labelled bottle is part of the table setting. We print your property name and logo on a label that keeps the KRYOFALCON brand band and the legal declarations intact, so the bottle looks considered rather than generic.</p>
+<h2>Supply that fits a hotel calendar</h2>
+<p>Banquet dates, wedding seasons and conference schedules need stock in advance. Share your event calendar with the enquiry and we plan production and delivery around it. Carton quantities, delivery windows and freight are stated on the written quotation.</p>
+<p><a href="/enquiry?type=hotel">Request a hospitality quotation</a></p>`, { keywords: 'hotel water bottles custom label' }),
 
   P('Hospital Water Supply', 'hospital-water-supply', 'Hospital Water Supply', 'Scheduled supply with documentation.',
     'Packaged drinking water supply for hospitals and healthcare campuses with batch documentation.',
     `<h2>Healthcare supply</h2>
-<p>Scheduled deliveries, batch documentation and institutional branding options for hospitals and clinics. Details on our <a href="/hospitals-institutions">hospitals &amp; institutions</a> page.</p>`, { keywords: 'hospital water supply bulk bottled water' }),
+<p>Scheduled deliveries, batch documentation and institutional branding options for hospitals and clinics. Details on our <a href="/hospitals-institutions">hospitals &amp; institutions</a> page.</p>
+<h2>What hospital purchase teams ask for</h2>
+<ul>
+<li>A written quotation with carton configuration and delivery terms.</li>
+<li>Batch and production records linked to each delivery.</li>
+<li>A named contact for complaints and replacement requests.</li>
+<li>Delivery windows that match ward and OPD timings.</li>
+</ul>
+<p>Share your required quantity, delivery location and schedule in the enquiry. We confirm availability and the delivery plan in writing before production.</p>
+<p><a href="/enquiry?type=hospital">Request an institutional quotation</a></p>`, { keywords: 'hospital water supply bulk bottled water' }),
 
   P('Wedding Water Bottles', 'wedding-water-bottles', 'Wedding Water Bottles', 'Names, dates and photographs on every bottle.',
     'Wedding water bottles with custom labels featuring the couple’s names, dates and photographs.',
     `<h2>Wedding favour bottles</h2>
-<p>Personalised wedding bottles guests keep — designed by you in the Studio with names, dates and photos. See <a href="/events-weddings">events &amp; weddings</a>.</p>`, { keywords: 'wedding water bottles personalised' }),
+<p>Personalised wedding bottles guests keep — designed by you in the Studio with names, dates and photos. See <a href="/events-weddings">events &amp; weddings</a>.</p>
+<h2>What to put on the label</h2>
+<ul>
+<li>The couple's names and the wedding date.</li>
+<li>A short message, mantra or thank-you line.</li>
+<li>A monogram, motif or engagement photograph.</li>
+<li>Colours taken from the invitation or decor palette.</li>
+</ul>
+<h2>Plan the quantity before the date</h2>
+<p>Count guests per function, add bottles for the family, vendors and the welcome desk, then convert the total into cartons. The carton calculator shows how many bottles a carton holds for the size you choose. Custom printing takes time, so approve the artwork well before the event date.</p>
+<p><a href="/studio">Design your wedding bottle</a></p>`, { keywords: 'wedding water bottles personalised' }),
 
   P('Event Water Bottles', 'event-water-bottles', 'Event Water Bottles', 'For galas, launches, fests and private parties.',
     'Event water bottles with custom labels for corporate events, launches, festivals and parties.',
     `<h2>Event branding, bottled</h2>
-<p>From product launches to college fests — event-labelled water that carries your identity across the room. See <a href="/events-weddings">events &amp; weddings</a>.</p>`, { keywords: 'event water bottles custom label' }),
+<p>From product launches to college fests — event-labelled water that carries your identity across the room. See <a href="/events-weddings">events &amp; weddings</a>.</p>
+<h2>Events we label for</h2>
+<ul>
+<li>Corporate conferences, dealer meets and product launches.</li>
+<li>College fests, sports days and annual functions.</li>
+<li>Exhibitions, trade shows and inauguration ceremonies.</li>
+<li>Private parties, anniversaries and community gatherings.</li>
+</ul>
+<h2>What we need from you</h2>
+<p>Send the event name and date, the artwork or logo, the bottle size, the number of guests and the delivery address. We confirm the quantity in cartons, the delivery window and the freight in a written quotation. Artwork is approved before printing.</p>
+<p><a href="/enquiry?type=event">Request an event quotation</a></p>`, { keywords: 'event water bottles custom label' }),
 
   P('Private Label Bottled Water', 'private-label-bottled-water', 'Private Label Bottled Water', 'Your own water line, without a plant.',
     'Private label bottled water manufacturing — your brand, our production, your approved artwork.',
     `<h2>Build your own water line</h2>
-<p>Private label production lets retailers, distributors and institutions offer their own branded water. MOQ, carton configuration and delivery terms are set in your written quotation. See <a href="/private-label-solutions">private label solutions</a>.</p>`, { keywords: 'private label bottled water manufacturing India' }),
+<p>Private label production lets retailers, distributors and institutions offer their own branded water. MOQ, carton configuration and delivery terms are set in your written quotation. See <a href="/private-label-solutions">private label solutions</a>.</p>
+<h2>What private label includes</h2>
+<ul>
+<li>Filling and capping in the bottle size you select.</li>
+<li>Printing and applying your approved label design.</li>
+<li>Carton packing to the configuration stated in the quotation.</li>
+<li>Batch records for each production run.</li>
+</ul>
+<h2>What you must supply</h2>
+<ul>
+<li>Final label artwork, or a design brief for our team.</li>
+<li>Business details for the invoice and delivery documents.</li>
+<li>Any regulatory declarations that apply to your own brand.</li>
+</ul>
+<p>Private label does not transfer our licences to your brand. Confirm the labelling and licensing position for your own product before production. Our team will tell you what we can and cannot print.</p>
+<p><a href="/enquiry?type=private-label">Start a private label enquiry</a></p>`, { keywords: 'private label bottled water manufacturing India' }),
 ];
 
 module.exports = { PAGES };

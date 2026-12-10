@@ -15,6 +15,7 @@ const { generateLibrary, thumbnailFor } = require('./seeds/templateLibrary');
 const { permissionList, ROLES } = require('./seeds/data/rbac');
 const { ZONES, CITIES, RATES } = require('./seeds/data/delivery');
 const { PAGES } = require('./seeds/data/pages');
+const { FAQS } = require('./seeds/data/faqs');
 const { CATEGORIES: KNOWLEDGE_CATEGORIES, ARTICLES: KNOWLEDGE_ARTICLES } = require('./seeds/data/knowledge');
 const logger = require('../src/logger');
 
@@ -337,19 +338,15 @@ async function seedCms() {
     });
   }
 
-  if (!(await count('faqs'))) {
-    const faqs = [
-      ['General', 'How do I design my own bottle?', 'Open the Custom Bottle Design Studio, pick a size and template, add your logo/name/text, preview it on a realistic bottle, save your design and submit it for review. Nothing is printed until you approve the final artwork.'],
-      ['Orders', 'Is there a minimum order quantity?', 'Yes — MOQ and carton quantities are shown on each product and confirmed on your quotation. Typical custom orders start at 100 bottles.'],
-      ['Payments', 'How does the 50% advance work?', 'After you accept a quotation, you pay 50% advance. Our team verifies the payment against our records before production begins. Uploading a payment screenshot alone does not mark the payment as received.'],
-      ['Delivery', 'Do you deliver to my city?', 'Our hub is Aligarh with initial coverage of about 150 km plus the Delhi NCR belt. Enter your PIN code in the delivery calculator to check availability and an estimated charge.'],
-      ['Designs', 'Can I correct my design after submitting?', 'Yes. Our team reviews every design and can request corrections. You edit and resubmit until the artwork is approved, then the approved version is locked for production.'],
-      ['Pricing', 'Why does the website show "Price on request"?', 'All prices are set by our team and published on this site. Until a valid price is published you will see Price on request — never a misleading ₹0.'],
-      ['Bulk', 'Do you offer distributor and dealer programmes?', 'Yes. Submit a distributor or dealer enquiry; applications are reviewed manually with territory planning and wholesale terms.'],
-      ['Support', 'How do I raise a complaint?', 'Use the complaint form in your dashboard or contact support. Every complaint is investigated against the production batch and answered in writing.'],
-    ];
-    for (let i = 0; i < faqs.length; i++) {
-      await ins('faqs', { category: faqs[i][0], question: faqs[i][1], answer: faqs[i][2], sort_order: i, status: 'published' });
+  // FAQs are matched by question, so re-running the seed updates the seeded
+  // answer without deleting FAQs the owner added in Admin.
+  for (let i = 0; i < FAQS.length; i++) {
+    const [category, question, answer] = FAQS[i];
+    const exists = await db.one('SELECT id FROM faqs WHERE question = ?', [question]);
+    if (exists) {
+      await db.query('UPDATE faqs SET category = ?, answer = ?, sort_order = ? WHERE id = ?', [category, answer, i, exists.id]);
+    } else {
+      await ins('faqs', { category, question, answer, sort_order: i, status: 'published' });
     }
   }
 
