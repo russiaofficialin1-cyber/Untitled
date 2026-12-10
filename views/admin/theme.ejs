@@ -1,0 +1,182 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Theme Studio</h1>
+    <p class="muted">Change colours, typography, corners and shadows without touching code. Everything starts as a draft — the live site changes only when you publish.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/?theme_preview=1" target="_blank" rel="noopener">Open draft preview ↗</a>
+  </div>
+</div>
+
+<% if (hasDraft) { %>
+  <div class="alert alert-info">A saved draft is loaded below. The live website still uses the <strong>published</strong> theme until you press <strong>Publish theme</strong>.</div>
+<% } %>
+
+<% if (warnings.length) { %>
+  <div class="alert alert-warning">
+    <strong>Readability check on this draft:</strong>
+    <ul style="margin:0.4rem 0 0 1rem">
+      <% warnings.forEach(function(w) { %><li><%= w %></li><% }) %>
+    </ul>
+    A theme with these problems cannot be published.
+  </div>
+<% } else { %>
+  <div class="alert alert-success">Readability check passed: text, buttons and navigation meet the contrast limits.</div>
+<% } %>
+
+<div class="admin-tabs">
+  <a href="#colours" class="active">Colours</a>
+  <a href="#type">Type &amp; shape</a>
+  <a href="#preview">Live preview</a>
+  <a href="#history">History</a>
+</div>
+
+<div class="admin-form-card" id="colours" style="margin-top:1.2rem">
+  <h3>Theme presets</h3>
+  <p class="form-note">A preset loads into the draft. You can still change any colour after that.</p>
+  <div class="preset-grid">
+    <% Object.keys(presets).forEach(function(key) { var p = presets[key]; %>
+      <form method="POST" action="/admin/theme/preset" class="preset-card">
+        <input type="hidden" name="preset" value="<%= key %>">
+        <span class="preset-swatches">
+          <i style="background:<%= p.tokens.primary %>"></i>
+          <i style="background:<%= p.tokens.accent %>"></i>
+          <i style="background:<%= p.tokens.background %>"></i>
+          <i style="background:<%= p.tokens.surface %>"></i>
+        </span>
+        <strong><%= p.label %></strong>
+        <small class="muted"><%= p.note %></small>
+        <button class="btn btn-outline btn-sm">Load draft</button>
+        <% if (published.preset === key) { %><span class="pill pill-green">published</span><% } %>
+      </form>
+    <% }) %>
+  </div>
+</div>
+
+<form method="POST" action="/admin/theme/publish" id="theme-form">
+<div class="admin-form-card">
+  <h3>Colours</h3>
+  <div class="form-grid" style="max-width:1000px">
+    <%
+      var labels = {
+        primary: 'Primary brand colour', secondary: 'Secondary brand colour', accent: 'Accent colour',
+        accentSoft: 'Accent (light)', accentDeep: 'Accent (deep)', background: 'Page background',
+        surface: 'Card / surface', text: 'Main text', mutedText: 'Secondary text', heading: 'Heading colour',
+        buttonBg: 'Button background', buttonText: 'Button text', buttonHoverBg: 'Button hover background',
+        border: 'Border colour', headerBg: 'Header background', navText: 'Navigation text',
+        footerBg: 'Footer background', footerText: 'Footer text', sectionAlt: 'Alternate section background'
+      };
+    %>
+    <% colorKeys.forEach(function(k) { %>
+      <div>
+        <label for="c-<%= k %>"><%= labels[k] %></label>
+        <div class="colour-row">
+          <input type="color" value="<%= draft[k] %>" data-colour-for="<%= k %>" aria-label="<%= labels[k] %> picker">
+          <input id="c-<%= k %>" name="<%= k %>" value="<%= draft[k] %>" maxlength="7" pattern="#[0-9A-Fa-f]{6}" data-hex-for="<%= k %>" required>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<div class="admin-form-card" id="type">
+  <h3>Typography, corners and shadow</h3>
+  <div class="form-grid" style="max-width:1000px">
+    <div>
+      <label>Heading font</label>
+      <select name="headingFont">
+        <% Object.keys(fonts).forEach(function(f) { %><option value="<%= f %>" <%= draft.headingFont === f ? 'selected' : '' %>><%= f %></option><% }) %>
+      </select>
+      <p class="form-note">Serif for an editorial, premium feel. System UI for a clean corporate look.</p>
+    </div>
+    <div>
+      <label>Body font</label>
+      <select name="bodyFont">
+        <% Object.keys(fonts).forEach(function(f) { %><option value="<%= f %>" <%= draft.bodyFont === f ? 'selected' : '' %>><%= f %></option><% }) %>
+      </select>
+      <p class="form-note">Only fonts already loaded by the site can be chosen — no external requests.</p>
+    </div>
+    <div>
+      <label>Corner radius (0–24 px)</label>
+      <input type="number" name="radius" min="0" max="24" step="1" value="<%= draft.radius %>">
+    </div>
+    <div>
+      <label>Shadow strength (0–10)</label>
+      <input type="number" name="shadow" min="0" max="10" step="1" value="<%= draft.shadow %>">
+    </div>
+  </div>
+</div>
+
+<div class="admin-form-card" id="preview">
+  <h3>Live preview</h3>
+  <p class="form-note">The panel follows every colour you change. Use the width buttons to check a laptop, tablet and phone layout.</p>
+  <div class="preview-toolbar">
+    <button type="button" class="btn btn-outline btn-sm" data-preview-width="100%">Desktop</button>
+    <button type="button" class="btn btn-outline btn-sm" data-preview-width="820px">Tablet</button>
+    <button type="button" class="btn btn-outline btn-sm" data-preview-width="390px">Mobile</button>
+  </div>
+  <div class="theme-preview" id="theme-preview" data-theme='<%- JSON.stringify(draft) %>'>
+    <div class="tp-header">
+      <strong>KRYOFALCON</strong>
+      <span>Home &nbsp; Products &nbsp; About &nbsp; Contact</span>
+    </div>
+    <div class="tp-body">
+      <h2>Pure by Nature. Safe for You.</h2>
+      <p>Premium drinking water with custom bottle branding for businesses, hotels and events.</p>
+      <p><span class="tp-btn">Request a quotation</span> <span class="tp-btn tp-btn-alt">Our products</span></p>
+      <div class="tp-card">
+        <h3>500 ml bottle</h3>
+        <p>Everyday single serve for meetings, dining and events.</p>
+        <a href="#" class="tp-link">View details</a>
+      </div>
+      <div class="tp-alt">Alternate section background</div>
+    </div>
+    <div class="tp-footer">© KRYOFALCON · Footer preview</div>
+  </div>
+</div>
+
+<div class="admin-form-card">
+  <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center">
+    <button class="btn btn-gold" formaction="/admin/theme/publish">Publish theme</button>
+    <button class="btn btn-navy" formaction="/admin/theme/draft">Save as draft</button>
+  </div>
+  <p class="form-note">Save as draft keeps the live site unchanged. Publish checks contrast first and then applies the theme everywhere.</p>
+</div>
+</form>
+
+<div class="admin-form-card" id="history">
+  <h3>Theme history</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>When</th><th>Action</th><th>Preset</th><th>Scope</th><th></th></tr></thead>
+      <tbody>
+        <% history.forEach(function(h) { %>
+          <tr>
+            <td><%= fmtDateTime(h.created_at) %></td>
+            <td><span class="pill <%= h.action === 'publish' ? 'pill-green' : 'pill-grey' %>"><%= h.action %></span></td>
+            <td><%= h.label || 'custom' %></td>
+            <td><%= h.theme_key %></td>
+            <td></td>
+          </tr>
+        <% }) %>
+        <% if (!history.length) { %><tr><td colspan="5" class="muted">No theme changes recorded yet.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+  <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1rem">
+    <form method="POST" action="/admin/theme/restore" data-confirm="Restore the previous published theme?">
+      <button class="btn btn-outline btn-sm">Restore previous theme</button>
+    </form>
+    <form method="POST" action="/admin/theme/reset" data-confirm="Reset the live theme to the approved KRYOFALCON defaults?">
+      <button class="btn btn-outline btn-sm">Reset to brand defaults</button>
+    </form>
+  </div>
+  <% if (publishedWarnings.length) { %>
+    <p class="form-note" style="color:var(--danger)">Warning: the currently published theme has contrast issues: <%= publishedWarnings.join('; ') %>.</p>
+  <% } %>
+</div>
+
+<%- include('partials/foot') %>
+<script src="/js/theme-studio.js?v=1" defer></script>

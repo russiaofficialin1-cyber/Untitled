@@ -21,6 +21,7 @@ const MysqlStore = require('./lib/sessionStore');
 const { csrfIssue, csrfProtect } = require('./middleware/security');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const { inr, formatDate, statusLabel } = require('./lib/utils');
+const themeLib = require('./lib/theme');
 
 function createApp() {
   const app = express();
@@ -108,7 +109,7 @@ function createApp() {
   // Shared template locals
   app.use(async (req, res, next) => {
     try {
-      const [brand, contacts, socials, navHeader, navFooter, announcement, pages] = await Promise.all([
+      const [brand, contacts, socials, navHeader, navFooter, announcement, pages, themeRow] = await Promise.all([
         db.one("SELECT setting_value FROM system_settings WHERE setting_key = 'site_brand'"),
         db.all('SELECT label, number, whatsapp FROM contact_numbers WHERE is_active = 1 AND number IS NOT NULL AND number != "" ORDER BY sort_order'),
         db.all('SELECT platform, url, icon FROM social_links WHERE is_active = 1 ORDER BY sort_order'),
@@ -116,7 +117,23 @@ function createApp() {
         db.all('SELECT label, url FROM navigation_menus WHERE location = "footer" AND is_active = 1 ORDER BY sort_order'),
         db.one("SELECT title, message, style, link_url FROM announcements WHERE status = 'published' AND (publish_at IS NULL OR publish_at <= UTC_TIMESTAMP()) AND (expire_at IS NULL OR expire_at >= UTC_TIMESTAMP()) ORDER BY id DESC LIMIT 1"),
         db.all("SELECT slug, title FROM website_pages WHERE status = 'published' AND show_in_footer = 1 ORDER BY sort_order"),
+        db.one("SELECT setting_value FROM system_settings WHERE setting_key = 'site_theme'"),
       ]);
+      // Theme Studio tokens. The admin can preview a saved draft with
+      // ?theme_preview=1; anonymous visitors always get the published theme.
+      let themeRaw = null;
+      if (themeRow && themeRow.setting_value) {
+        try { themeRaw = JSON.parse(themeRow.setting_value); } catch (_) { themeRaw = null; }
+      }
+      res.locals.themePreview = req.query.theme_preview === '1' && !!(req.session && req.session.admin);
+      if (res.locals.themePreview) {
+        const draftRow = await db.one("SELECT setting_value FROM system_settings WHERE setting_key = 'site_theme_draft'");
+        if (draftRow && draftRow.setting_value) {
+          try { themeRaw = JSON.parse(draftRow.setting_value); } catch (_) { /* keep published */ }
+        }
+      }
+      res.locals.theme = themeLib.normalize(themeRaw || {});
+      res.locals.themeStyle = themeRaw ? themeLib.toCss(res.locals.theme) : '';
       res.locals.brand = brand && brand.setting_value ? JSON.parse(brand.setting_value) : { name: 'KRYOFALCON', supportEmail: 'support@kryofalcon.com' };
       res.locals.contacts = contacts;
       res.locals.socials = socials;

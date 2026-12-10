@@ -1,0 +1,200 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Document Centre</h1>
+    <p class="muted">Private vault for company, tax, banking, product, brand and supplier records. Files are stored outside the public website and open only through an authorised, logged download.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/admin/document-centre/entities">Legal entities</a>
+    <a class="btn btn-outline btn-sm" href="/admin/document-centre/slots">Document types</a>
+  </div>
+</div>
+
+<div class="alert alert-info">
+  <strong>Private by default.</strong> Nothing here appears on the public website. Certificates that should be shown publicly are published from <a href="/admin/compliance">Licenses &amp; Compliance</a>.
+</div>
+
+<div class="stat-grid stat-grid-fit">
+  <div class="stat-tile"><span class="stat-tile-label">Total records</span><span class="stat-tile-num"><%= stats.total || 0 %></span></div>
+  <div class="stat-tile"><span class="stat-tile-label">Files uploaded</span><span class="stat-tile-num"><%= stats.uploaded || 0 %></span></div>
+  <div class="stat-tile"><span class="stat-tile-label">Verified</span><span class="stat-tile-num"><%= stats.verified || 0 %></span></div>
+  <div class="stat-tile"><span class="stat-tile-label">Pending</span><span class="stat-tile-num"><%= stats.pending || 0 %></span></div>
+  <div class="stat-tile"><span class="stat-tile-label">Missing file</span><span class="stat-tile-num"><%= stats.missing || 0 %></span></div>
+  <div class="stat-tile"><span class="stat-tile-label">Expiring in <%= reminderDays %> days</span><span class="stat-tile-num"><%= stats.expiring || 0 %></span></div>
+  <div class="stat-tile"><span class="stat-tile-label">Expired</span><span class="stat-tile-num"><%= stats.expired || 0 %></span></div>
+</div>
+
+<% if (expired.length) { %>
+  <div class="alert alert-danger">
+    <strong>Expired — replace with the renewed document:</strong>
+    <% expired.forEach(function(d) { %><a href="/admin/document-centre/<%= d.id %>"><%= d.title %></a> (<%= fmtDate(d.expiry_date) %>) · <% }) %>
+  </div>
+<% } %>
+<% if (expiring.length) { %>
+  <div class="alert alert-warning">
+    <strong>Renewal coming up:</strong>
+    <% expiring.forEach(function(d) { %><a href="/admin/document-centre/<%= d.id %>"><%= d.title %></a> (<%= fmtDate(d.expiry_date) %>) · <% }) %>
+  </div>
+<% } %>
+
+<div class="admin-tabs">
+  <a href="#upload" class="active">Upload</a>
+  <a href="#documents">Documents</a>
+  <a href="#coverage">Coverage</a>
+  <a href="#settings">Reminder settings</a>
+</div>
+
+<div class="admin-form-card" id="upload" style="margin-top:1.2rem">
+  <h3>Add a document</h3>
+  <div class="alert alert-info">Accepted: PDF, PNG, JPG, WEBP, GIF, up to the configured upload limit. The file is checked by its real content, not by its extension. Leave the file empty to record a document that you will upload later.</div>
+  <form method="POST" action="/admin/document-centre/upload" enctype="multipart/form-data" data-busy>
+    <div class="form-grid" style="max-width:1000px">
+      <div>
+        <label>Legal entity</label>
+        <select name="entity_id">
+          <option value="">— not assigned —</option>
+          <% entities.forEach(function(e) { %><option value="<%= e.id %>"><%= e.name %> (<%= e.entity_type.replace('_', ' ') %>)</option><% }) %>
+        </select>
+        <% if (!entities.length) { %><p class="form-note">No legal entity yet. <a href="/admin/document-centre/entities">Add one first</a> so each company keeps its own records.</p><% } %>
+      </div>
+      <div>
+        <label>Document type</label>
+        <select name="slot_id" id="slot-select">
+          <option value="">— choose from the catalogue —</option>
+          <% coverage.forEach(function(s) { %><option value="<%= s.id %>"><%= s.name %> (<%= s.applicability %>)</option><% }) %>
+        </select>
+      </div>
+      <div><label>Title *</label><input name="title" id="doc-title" required maxlength="190" placeholder="e.g. GST Registration Certificate"></div>
+      <div>
+        <label>Category</label>
+        <select name="category_id" id="doc-category">
+          <option value="">— none —</option>
+          <% categories.forEach(function(c) { %><option value="<%= c.id %>"><%= c.name %></option><% }) %>
+        </select>
+      </div>
+      <div><label>Document / reference number</label><input name="reference_number" maxlength="120" placeholder="Leave empty until the real number exists"></div>
+      <div><label>Issuing authority</label><input name="issuing_authority" maxlength="190"></div>
+      <div><label>Issue date</label><input type="date" name="issue_date"></div>
+      <div><label>Expiry date (if the document expires)</label><input type="date" name="expiry_date"></div>
+      <div class="full"><label>File</label><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif"></div>
+      <div class="full"><label>Internal notes</label><textarea name="notes" rows="2" maxlength="4000" placeholder="Where the original is kept, who confirmed it, renewal steps…"></textarea></div>
+      <div class="full"><button class="btn btn-gold">Upload to private vault</button></div>
+    </div>
+  </form>
+</div>
+
+<div class="admin-form-card" id="documents">
+  <h3>Documents</h3>
+  <div class="filter-bar" style="margin-bottom:0.9rem">
+    <form method="GET" action="/admin/document-centre" style="display:flex;gap:0.6rem;align-items:flex-end;flex-wrap:wrap">
+      <div class="field"><label>Search</label><input name="q" value="<%= query.q || '' %>" placeholder="title, number, file name"></div>
+      <div class="field"><label>Entity</label>
+        <select name="entity">
+          <option value="">all</option>
+          <% entities.forEach(function(e) { %><option value="<%= e.id %>" <%= String(query.entity) === String(e.id) ? 'selected' : '' %>><%= e.name %></option><% }) %>
+        </select>
+      </div>
+      <div class="field"><label>Category</label>
+        <select name="category">
+          <option value="">all</option>
+          <% categories.forEach(function(c) { %><option value="<%= c.slug %>" <%= query.category === c.slug ? 'selected' : '' %>><%= c.name %></option><% }) %>
+        </select>
+      </div>
+      <div class="field"><label>State</label>
+        <select name="verification">
+          <% [['', 'all'], ['file', 'file uploaded'], ['missing', 'missing file'], ['verified', 'verified'], ['pending', 'not verified']].forEach(function(o) { %>
+            <option value="<%= o[0] %>" <%= query.verification === o[0] ? 'selected' : '' %>><%= o[1] %></option>
+          <% }) %>
+        </select>
+      </div>
+      <button class="btn btn-navy btn-sm">Filter</button>
+      <a class="btn btn-outline btn-sm" href="/admin/document-centre">Clear</a>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Document</th><th>Entity</th><th>Category / type</th><th>Number</th><th>Expiry</th><th>State</th><th style="width:210px"></th></tr></thead>
+      <tbody>
+        <% docs.forEach(function(d) { var expiredDoc = d.expiry_date && String(d.expiry_date).slice(0,10) < new Date().toISOString().slice(0,10); %>
+          <tr>
+            <td>
+              <a href="/admin/document-centre/<%= d.id %>"><strong><%= d.title %></strong></a><br>
+              <small class="muted">
+                <%= d.file_path ? (d.original_name || 'stored file') : 'no file uploaded' %>
+                <% if (d.file_size) { %> · <%= Math.round(d.file_size / 1024) %> KB<% } %>
+              </small>
+            </td>
+            <td><small><%= d.entity_name || '—' %></small></td>
+            <td>
+              <small><%= d.category_name || '—' %></small>
+              <% if (d.slot_name) { %><br><span class="pill pill-ice"><%= d.slot_name %></span><% } %>
+            </td>
+            <td><code><%= d.reference_number || d.licence_number || '—' %></code></td>
+            <td>
+              <small><%= d.expiry_date ? fmtDate(d.expiry_date) : 'no expiry' %></small>
+              <% if (expiredDoc) { %><br><span class="pill pill-red">expired</span><% } %>
+            </td>
+            <td>
+              <% if (!d.file_path) { %><span class="pill pill-gold">missing file</span>
+              <% } else if (Number(d.is_verified) === 1) { %><span class="pill pill-green">verified</span>
+              <% } else { %><span class="pill pill-grey">not verified</span><% } %>
+            </td>
+            <td>
+              <% if (d.file_path) { %><a class="btn btn-outline btn-sm" href="/admin/document-centre/<%= d.id %>/download">Download</a><% } %>
+              <a class="btn btn-outline btn-sm" href="/admin/document-centre/<%= d.id %>">Open</a>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (!docs.length) { %><tr><td colspan="7" class="muted">No documents match this filter. Upload the real documents when you have them — empty slots are expected and shown in the coverage list.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="admin-form-card" id="coverage">
+  <h3>Coverage by document type</h3>
+  <p class="form-note">Mandatory / conditional / optional explains whether a document may apply to your business model. Confirm the final requirement with your CA or the issuing authority — the status here is guidance, not a legal opinion.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Document type</th><th>Category</th><th>Applicability</th><th>File</th></tr></thead>
+      <tbody>
+        <% coverage.forEach(function(s) { %>
+          <tr>
+            <td><%= s.name %><% if (s.applies_to) { %><br><small class="muted"><%= s.applies_to %></small><% } %></td>
+            <td><small><%= s.category_name || s.category_key %></small></td>
+            <td><span class="pill <%= s.applicability === 'mandatory' ? 'pill-gold' : s.applicability === 'optional' ? 'pill-grey' : 'pill-ice' %>"><%= s.applicability %></span></td>
+            <td><% if (s.filled) { %><span class="pill pill-green">uploaded</span><% } else { %><span class="pill pill-red">missing</span><% } %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid grid-2" id="settings" style="gap:1.2rem;align-items:start">
+  <div class="admin-form-card">
+    <h3>Expiry reminders</h3>
+    <form method="POST" action="/admin/document-centre/settings">
+      <label>Show documents expiring within (days)</label>
+      <input type="number" name="reminderDays" min="7" max="365" value="<%= reminderDays %>">
+      <p class="form-note">Documents without an expiry date are never treated as expired.</p>
+      <button class="btn btn-navy btn-sm" style="margin-top:0.6rem">Save reminder window</button>
+    </form>
+  </div>
+  <div class="admin-form-card">
+    <h3>Recent access</h3>
+    <ul class="timeline">
+      <% recentLogs.forEach(function(l) { %>
+        <li>
+          <strong><%= l.action %></strong> — <%= l.title || 'deleted record' %>
+          <br><small class="muted"><%= l.admin_name || 'system' %> · <%= fmtDateTime(l.created_at) %> · <%= l.ip || '' %></small>
+        </li>
+      <% }) %>
+      <% if (!recentLogs.length) { %><li class="muted">No document activity yet.</li><% } %>
+    </ul>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

@@ -465,6 +465,129 @@ async function seedCompliance() {
     const slug = cats[i].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     await upsert('compliance_categories', 'slug', { name: cats[i], slug, sort_order: i, is_active: 1 });
   }
+
+  // Document Centre categories (internal vault). Kept separate from the public
+  // certificate categories above because these describe company records.
+  const vaultCats = [
+    ['Company Registration', 'company-registration'],
+    ['Tax & Government Registrations', 'tax-registrations'],
+    ['Banking & Financial', 'banking-financial'],
+    ['Water, Product & Regulatory', 'water-product-regulatory'],
+    ['Brand & Intellectual Property', 'brand-intellectual-property'],
+    ['Product & Packaging Records', 'product-packaging'],
+    ['Supplier & Business Agreements', 'supplier-agreements'],
+    ['Other Documents', 'other-documents'],
+  ];
+  for (let i = 0; i < vaultCats.length; i++) {
+    await upsert('compliance_categories', 'slug', {
+      name: vaultCats[i][0], slug: vaultCats[i][1], sort_order: 100 + i, is_active: 1,
+    });
+  }
+  await seedDocumentSlots();
+}
+
+/**
+ * Document types for the private Document Centre.
+ * applicability: mandatory = needed for any commercial operation;
+ * conditional = depends on the actual business structure or activity;
+ * optional = good practice, not required by law.
+ * Texts are guidance only — the owner must confirm applicability.
+ */
+async function seedDocumentSlots() {
+  const slots = [
+    // Company registration
+    ['certificate-of-incorporation', 'company-registration', 'Certificate of Incorporation', 'conditional', 'Registered company or LLP only — not applicable to a proprietorship or partnership firm', 'The certificate issued by the Registrar of Companies that proves the company legally exists from its date of incorporation.', 'Needed for opening a corporate bank account, filing returns and signing contracts in the company name.', 'Ministry of Corporate Affairs (MCA), through the Registrar of Companies', 'MCA portal (mca.gov.in) or the company secretary who filed the incorporation', 1, 0],
+    ['cin', 'company-registration', 'Company Identification Number (CIN)', 'conditional', 'Registered company only', 'A 21-character number printed on the incorporation certificate that identifies the company and its state of registration.', 'Quoted on invoices, statutory filings and tenders to identify the company.', 'Ministry of Corporate Affairs', 'Shown on the Certificate of Incorporation and MCA master data', 0, 0],
+    ['moa', 'company-registration', 'Memorandum of Association (MOA)', 'conditional', 'Registered company only', 'The charter that states the company name, registered office, objects and liability of members.', 'Defines what the company is allowed to do; banks and authorities may ask for it.', 'Filed with the Registrar of Companies at incorporation', 'Company records / MCA portal', 1, 0],
+    ['aoa', 'company-registration', 'Articles of Association (AOA)', 'conditional', 'Registered company only', 'The internal rulebook that governs shares, directors, meetings and decision-making.', 'Needed for share transfers, board changes and bank mandates.', 'Filed with the Registrar of Companies at incorporation', 'Company records / MCA portal', 1, 0],
+    ['company-registration-records', 'company-registration', 'Registration application and approval records', 'optional', 'Registered company or LLP', 'SPICe+ or AGILE application copies, approval letters and payment receipts kept for reference.', 'Useful when a bank or authority asks how the incorporation was completed.', 'MCA filing portal', 'MCA portal download / filing agent', 1, 0],
+    ['registered-office-proof', 'company-registration', 'Registered office proof', 'mandatory', 'Every business entity', 'Rent agreement, ownership deed or NOC together with a recent utility bill for the registered address.', 'Proves the business has a real address for notices, GST and bank verification.', 'Self-held documents; utility provider for the bill', 'Own records', 1, 1],
+    ['director-records', 'company-registration', 'Director and shareholder records', 'conditional', 'Registered company only', 'Director Identification Numbers, consent letters, shareholding details and board resolutions.', 'Required for bank mandates, statutory filings and changes in ownership.', 'MCA / company secretary', 'MCA portal and internal records', 1, 0],
+    ['other-company-registration', 'company-registration', 'Other company registration documents', 'optional', 'All entities', 'Any additional registration paperwork that does not fit the slots above.', 'Keeps the company file complete.', 'Varies', 'Varies', 1, 0],
+
+    // Tax and government registrations
+    ['pan-card', 'tax-registrations', 'PAN card', 'mandatory', 'Every business entity (proprietor PAN for a proprietorship)', 'The Income Tax Department permanent account number issued to the business or its proprietor.', 'Required for banking, GST, TDS and every tax filing.', 'Income Tax Department', 'Income Tax e-filing portal or the assessing office', 1, 0],
+    ['tan', 'tax-registrations', 'TAN (Tax Deduction Account Number)', 'conditional', 'Entities that deduct TDS on salaries or vendor payments', 'A ten-character number issued for deducting and depositing tax at source.', 'Needed before the first TDS payment and for quarterly TDS returns.', 'Income Tax Department', 'Income Tax e-filing portal (Form 49B)', 1, 0],
+    ['gst-certificate', 'tax-registrations', 'GST registration certificate', 'conditional', 'Entities whose turnover or activity requires registration', 'Form GST REG-06 showing the GSTIN, registered address and applicable taxes.', 'Needed to issue tax invoices and to claim input credit.', 'Central or State GST authority', 'GST portal (gst.gov.in)', 1, 0],
+    ['gst-amendments', 'tax-registrations', 'GST amendment certificates', 'optional', 'Registered GST holders', 'REG-06 issued again after a change of address, trade name or additional place of business.', 'Keeps the certificate matching current operations.', 'GST authority', 'GST portal', 1, 0],
+    ['gst-returns', 'tax-registrations', 'GST returns and acknowledgements', 'conditional', 'Registered GST holders', 'Filed GSTR-1 and GSTR-3B returns with their acknowledgement receipts.', 'Evidence of regular filing; buyers and lenders often ask for the last three returns.', 'GST authority', 'GST portal download', 1, 0],
+    ['udyam-certificate', 'tax-registrations', 'Udyam registration certificate', 'optional', 'Micro, small and medium enterprises', 'The MSME registration certificate with the Udyam number.', 'Gives access to MSME schemes, delayed-payment protection and some tender preferences.', 'Ministry of MSME', 'udyamregistration.gov.in', 1, 0],
+    ['iec', 'tax-registrations', 'Import Export Code (IEC)', 'conditional', 'Entities that import or export goods', 'A ten-digit code issued by the DGFT that allows cross-border trade.', 'Required at customs for any import or export shipment.', 'Directorate General of Foreign Trade', 'dgft.gov.in', 1, 0],
+    ['other-government-registrations', 'tax-registrations', 'Other government registrations', 'optional', 'All entities', 'Professional tax, shop and establishment or similar registrations that apply locally.', 'Local authorities and banks may ask for them.', 'State or local authority', 'State portal or municipal office', 1, 1],
+
+    // Banking and financial
+    ['cancelled-cheque', 'banking-financial', 'Cancelled cheque', 'mandatory', 'Every entity with a bank account', 'A cheque from the business account with “cancelled” written across it.', 'Used to verify the account number, IFSC and account holder name for payments.', 'The business bank', 'Own cheque book', 1, 0],
+    ['bank-account-proof', 'banking-financial', 'Bank account proof', 'conditional', 'Every entity with a bank account', 'Bank statement header, passbook copy or bank letter confirming the account.', 'Confirms the account belongs to the entity named on the invoice.', 'The business bank', 'Bank branch or net banking', 1, 0],
+    ['bank-confirmation-letter', 'banking-financial', 'Bank account confirmation letter', 'optional', 'Entities onboarding with large buyers', 'A signed letter from the bank confirming the account details.', 'Some corporate buyers require it before the first payment.', 'The business bank', 'Bank branch', 1, 0],
+    ['bank-statements', 'banking-financial', 'Bank statements', 'conditional', 'Entities applying for credit or empanelment', 'Monthly statements for the period requested by the buyer, lender or tender.', 'Financial proof; keep access restricted because it contains transaction data.', 'The business bank', 'Bank branch or net banking', 1, 0],
+    ['authorised-signatory', 'banking-financial', 'Authorised signatory documents', 'conditional', 'Companies, LLPs and partnership firms', 'Board resolution or partnership authority naming who may operate the account.', 'Banks and buyers check who is allowed to sign on behalf of the entity.', 'Board / partners', 'Internal records', 1, 0],
+    ['other-banking-records', 'banking-financial', 'Other banking records', 'optional', 'All entities', 'Loan sanction letters, overdraft agreements or similar documents.', 'Keeps the financial file complete.', 'The business bank', 'Bank branch', 1, 1],
+
+    // Water, product and regulatory
+    ['fssai-licence', 'water-product-regulatory', 'FSSAI licence or registration', 'conditional', 'Any entity that manufactures, stores, transports or sells food, including packaged drinking water', 'The FSSAI registration or licence certificate with the 14-digit licence number and the category of business.', 'Food businesses must hold the registration or licence that matches their turnover and activity. Packaged drinking water is a specified food category, so the correct licence type matters.', 'Food Safety and Standards Authority of India (through the State food safety department)', 'foscos.fssai.gov.in', 1, 1],
+    ['bis-certification', 'water-product-regulatory', 'BIS certification (where applicable)', 'conditional', 'Manufacturers of packaged drinking water covered by the relevant Indian Standard', 'BIS licence and supporting test records for the applicable Indian Standard.', 'Packaged drinking water is regulated under BIS. Applicability depends on the product and the manufacturing arrangement — confirm with BIS or a consultant before claiming compliance.', 'Bureau of Indian Standards', 'bis.gov.in', 1, 1],
+    ['water-test-report', 'water-product-regulatory', 'Water test report', 'conditional', 'Any entity selling packaged water', 'Laboratory report on the treated water covering the parameters required by the applicable standard.', 'Shows the water was tested by a laboratory; buyers and inspectors ask for recent reports.', 'NABL-accredited or approved laboratory', 'Testing laboratory', 1, 1],
+    ['chemical-analysis', 'water-product-regulatory', 'Chemical analysis report', 'conditional', 'Bottling operations', 'Chemical parameter results such as pH, hardness, chlorides, sulphates and heavy metals.', 'Part of the routine quality programme required for packaged drinking water.', 'Approved laboratory', 'Testing laboratory', 1, 1],
+    ['microbiological-report', 'water-product-regulatory', 'Microbiological test report', 'conditional', 'Bottling operations', 'Results for total coliform, E. coli, colony count and other microbiological parameters.', 'Confirms the water is microbiologically safe before dispatch.', 'Approved laboratory', 'Testing laboratory', 1, 1],
+    ['product-quality-report', 'water-product-regulatory', 'Product quality report', 'optional', 'Bottling operations', 'Internal or third-party summary of quality checks for a production period.', 'Useful for buyer audits and internal review.', 'Internal QA or laboratory', 'Internal records', 1, 0],
+    ['batch-test-report', 'water-product-regulatory', 'Batch-wise test report', 'conditional', 'Bottling operations', 'Test results linked to a specific production batch and date.', 'Traceability: if a batch is questioned, the matching report shows what was tested.', 'Internal QA or laboratory', 'Internal records', 1, 1],
+    ['coa', 'water-product-regulatory', 'Certificate of Analysis (COA)', 'optional', 'Where a buyer requests it per consignment', 'A signed certificate listing the tested parameters and their results for a batch.', 'Some institutional buyers ask for a COA with each delivery.', 'Laboratory or manufacturer QA', 'Testing laboratory', 1, 0],
+    ['packaging-material-test', 'water-product-regulatory', 'Packaging material test report', 'optional', 'Bottling operations', 'Food-grade compliance and migration test reports for preforms, caps and labels.', 'Packaging that touches water must be food grade; buyers may ask for proof.', 'Packaging supplier or laboratory', 'Supplier / laboratory', 1, 1],
+    ['supplier-quality-certificates', 'water-product-regulatory', 'Supplier quality certificates', 'optional', 'Bottling operations', 'Quality certificates issued by suppliers of preforms, caps, labels and cartons.', 'Supports a traceable supply chain during audits.', 'Packaging suppliers', 'Supplier', 1, 1],
+    ['other-regulatory', 'water-product-regulatory', 'Other regulatory documents', 'optional', 'All entities', 'Any additional licence, permission or report not listed above.', 'Keeps the regulatory file complete.', 'Varies', 'Varies', 1, 0],
+
+    // Brand and intellectual property
+    ['trademark-application', 'brand-intellectual-property', 'Trademark application', 'optional', 'Brand owners', 'The TM application number and filing receipt for the brand name or logo.', 'Priority evidence while the application is pending.', 'Trade Marks Registry (IP India)', 'ipindia.gov.in', 1, 0],
+    ['trademark-certificate', 'brand-intellectual-property', 'Trademark registration certificate', 'optional', 'Brand owners with a granted mark', 'The registration certificate for the word mark or device mark.', 'Exclusive rights and stronger enforcement against copyists.', 'Trade Marks Registry (IP India)', 'ipindia.gov.in', 1, 1],
+    ['brand-ownership', 'brand-intellectual-property', 'Brand ownership documents', 'optional', 'Brand owners', 'Assignment deeds or agreements showing who owns the brand assets.', 'Prevents disputes between founders, designers and agencies.', 'Parties to the agreement', 'Internal / legal counsel', 1, 0],
+    ['official-logo-files', 'brand-intellectual-property', 'Official logo files', 'optional', 'All entities', 'Master logo files in vector and print-ready formats with usage notes.', 'Keeps every printer and designer on the approved artwork.', 'Internal design owner', 'Internal', 0, 0],
+    ['brand-guidelines', 'brand-intellectual-property', 'Brand guidelines', 'optional', 'All entities', 'Document describing colours, typography, clear space and correct logo usage.', 'Stops inconsistent branding across bottles, packaging and print.', 'Internal design owner', 'Internal', 0, 0],
+    ['design-ownership', 'brand-intellectual-property', 'Design ownership records', 'optional', 'Brand owners', 'Design registration or designer assignment documents.', 'Protects bottle and label designs from being copied.', 'Design registry / designer', 'ipindia.gov.in or designer', 1, 0],
+    ['domain-ownership', 'brand-intellectual-property', 'Domain ownership records', 'optional', 'All entities with a website', 'Domain registration receipt and registrar account details.', 'Proves control of the website address and helps at renewal time.', 'Domain registrar', 'Registrar account', 1, 1],
+    ['other-ip', 'brand-intellectual-property', 'Other intellectual property documents', 'optional', 'All entities', 'Copyright, NDA or licensing records connected to brand assets.', 'Completes the IP file.', 'Varies', 'Varies', 1, 0],
+
+    // Product and packaging
+    ['approved-label', 'product-packaging', 'Approved product label', 'conditional', 'All product sellers', 'The final label artwork that was approved before printing, with the version and date.', 'Proves what was approved and prevents printing the wrong version.', 'Internal approval', 'Internal design records', 1, 0],
+    ['packaging-artwork', 'product-packaging', 'Packaging artwork', 'conditional', 'All product sellers', 'Carton, shrink-wrap and shipper artwork files.', 'Keeps secondary packaging consistent with the label.', 'Internal design owner', 'Internal', 1, 0],
+    ['bottle-design-spec', 'product-packaging', 'Bottle design specification', 'optional', 'Bottling operations', 'Preform weight, bottle dimensions, cap type and label size for each SKU.', 'Repeatable production and correct label fit.', 'Internal / mould supplier', 'Internal', 1, 0],
+    ['packaging-supplier-docs', 'product-packaging', 'Packaging supplier documents', 'optional', 'Bottling operations', 'Supply agreements, food-grade declarations and batch certificates from packaging suppliers.', 'Traceability and audit readiness.', 'Packaging suppliers', 'Supplier', 1, 1],
+    ['packaging-compliance-docs', 'product-packaging', 'Packaging compliance documents', 'conditional', 'Bottling operations', 'Food-grade compliance declarations and any recycling or EPR registration records that apply.', 'Packaging rules differ by material and state; keep what applies to your operation.', 'Supplier / pollution control board', 'Supplier or state board', 1, 1],
+    ['product-specifications', 'product-packaging', 'Product specifications', 'optional', 'All product sellers', 'Written specification for each SKU: volume, material, cap, label, carton count.', 'Prevents mismatches between the quote, the label and the delivery.', 'Internal', 'Internal', 1, 0],
+    ['batch-records', 'product-packaging', 'Batch records', 'conditional', 'Bottling operations', 'Production log for each batch: date, shift, line, quantity and quality result.', 'Traceability from raw material to dispatch.', 'Internal QA', 'Internal', 1, 0],
+    ['other-product-docs', 'product-packaging', 'Other product documents', 'optional', 'All product sellers', 'Any other product or packaging record.', 'Completes the product file.', 'Varies', 'Varies', 1, 0],
+
+    // Supplier and business agreements
+    ['supplier-agreement', 'supplier-agreements', 'Supplier agreement', 'optional', 'Entities buying materials or services', 'Signed terms with a supplier covering price, quality, delivery and payment.', 'Protects both sides and supports audit trails.', 'Both parties', 'Internal / legal counsel', 1, 1],
+    ['vendor-documents', 'supplier-agreements', 'Vendor documents', 'optional', 'Entities buying materials or services', 'Vendor registration forms, KYC and bank details.', 'Needed to pay vendors and to keep records for tax purposes.', 'Vendor', 'Vendor', 1, 0],
+    ['purchase-agreement', 'supplier-agreements', 'Purchase agreement', 'optional', 'Entities buying equipment or bulk material', 'Contract covering scope, price, delivery and warranty.', 'Defines obligations for larger purchases.', 'Both parties', 'Internal / legal counsel', 1, 0],
+    ['distributor-agreement', 'supplier-agreements', 'Distributor agreement', 'optional', 'Entities appointing distributors', 'Territory, pricing, targets and termination terms for a distributor.', 'Sets clear expectations before stock is supplied on credit.', 'Both parties', 'Internal / legal counsel', 1, 1],
+    ['business-contracts', 'supplier-agreements', 'Business contracts', 'optional', 'All entities', 'Supply contracts with hotels, offices, institutions or event clients.', 'Records what was promised at what price.', 'Both parties', 'Internal', 1, 1],
+    ['nda', 'supplier-agreements', 'Non-disclosure agreement', 'optional', 'All entities', 'Confidentiality agreement signed before sharing designs, recipes or commercial data.', 'Protects confidential information shared with partners and agencies.', 'Both parties', 'Internal / legal counsel', 1, 0],
+    ['other-commercial-agreements', 'supplier-agreements', 'Other commercial agreements', 'optional', 'All entities', 'Any other commercial agreement.', 'Completes the agreements file.', 'Varies', 'Varies', 1, 0],
+
+    // Other
+    ['other-document', 'other-documents', 'Other document', 'optional', 'All entities', 'A free slot for a record that does not fit any listed type. Create your own document types for anything recurring.', 'Flexibility as the business grows.', 'Varies', 'Varies', 1, 0],
+  ];
+
+  for (let i = 0; i < slots.length; i++) {
+    const [slug, categoryKey, name, applicability, appliesTo, whatItIs, whyRequired, issuedBy, whereToGet, needsIssue, needsExpiry] = slots[i];
+    await upsert('document_slots', 'slug', {
+      category_key: categoryKey,
+      slug,
+      name,
+      what_it_is: whatItIs,
+      why_required: whyRequired,
+      issued_by: issuedBy,
+      applies_to: appliesTo,
+      where_to_get: whereToGet,
+      applicability,
+      accepted_types: 'PDF, JPG, PNG, WEBP',
+      needs_issue_date: needsIssue,
+      needs_expiry: needsExpiry,
+      sort_order: i,
+      is_active: 1,
+    });
+  }
 }
 
 async function main() {

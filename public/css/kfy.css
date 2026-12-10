@@ -234,7 +234,7 @@ strong { font-weight: 650; }
   background:
     radial-gradient(900px 500px at 82% 0%, rgba(142, 220, 242, .16), transparent 62%),
     radial-gradient(700px 420px at 4% 96%, rgba(214, 173, 85, .16), transparent 60%),
-    linear-gradient(165deg, #0d2a48 0%, #081a2e 45%, #040d18 100%);
+    linear-gradient(165deg, var(--navy-800, #0d2a48) 0%, var(--navy-900, #081a2e) 45%, var(--navy-950, #040d18) 100%);
   padding: clamp(3rem, 7vw, 6rem) 0 clamp(2.5rem, 5vw, 4.5rem);
 }
 .hero::before {
@@ -248,6 +248,7 @@ strong { font-weight: 650; }
   letter-spacing: -0.015em; line-height: 1.02; margin-bottom: 1rem; font-weight: 600;
 }
 .hero h1 em { display: block; font-style: normal; color: var(--gold-light); }
+.hero .eyebrow { color: var(--gold-light, #F2DCA0); }
 .hero .slogan {
   font-family: var(--font-display); font-style: italic; color: var(--ice);
   font-size: clamp(1.05rem, 1.8vw, 1.35rem); margin-bottom: 1.1rem;
@@ -390,7 +391,7 @@ strong { font-weight: 650; }
   position: relative; overflow: hidden; color: var(--crystal); text-align: center;
   background:
     radial-gradient(700px 340px at 50% -10%, rgba(214,173,85,.22), transparent 65%),
-    linear-gradient(140deg, #0d2a48, #061426);
+    linear-gradient(140deg, var(--navy-800, #0d2a48), var(--navy-950, #061426));
   padding: clamp(3rem, 6vw, 5rem) 0;
 }
 .cta-band h2 { color: var(--crystal); }
@@ -480,7 +481,7 @@ tbody tr:hover { background: #f8fbfd; }
   position: relative; overflow: hidden;
   background:
     radial-gradient(600px 300px at 85% 0%, rgba(142,220,242,.14), transparent 65%),
-    linear-gradient(160deg, #0d2a48 0%, #061426 100%);
+    linear-gradient(160deg, var(--navy-800, #0d2a48) 0%, var(--navy-950, #061426) 100%);
   color: var(--crystal); padding: clamp(2.6rem, 5vw, 4.2rem) 0;
   border-bottom: 1px solid rgba(214,173,85,.3);
 }
@@ -1051,3 +1052,31 @@ html.kfy-intro-lock, html.kfy-intro-lock body { overflow: hidden; }
   .kfy-intro { display: none !important; }
   html.kfy-intro-lock, html.kfy-intro-lock body { overflow: auto; }
 }
+
+/* ======================================================================
+   Theme Studio tokens
+   These rules consume the custom properties written by /admin/theme.
+   Every declaration has a fallback to the original KRYOFALCON value, so a
+   site with no published theme looks exactly as before.
+   ====================================================================== */
+body { background: var(--kfy-theme-bg, var(--crystal)); }
+h1, h2, h3, h4 { color: var(--kfy-theme-heading, var(--navy-900)); }
+.section-alt { background: var(--kfy-theme-section-alt, #ffffff); }
+.card, .tile, .stat, .table-wrap, .auth-card, .delivery-result {
+  background: var(--kfy-theme-surface, #ffffff);
+  border-color: var(--kfy-theme-border, var(--line));
+}
+input, select, textarea { background: var(--kfy-theme-surface, #ffffff); }
+.site-header { background: var(--kfy-theme-header-bg, rgba(6, 20, 38, .94)); }
+.nav > a { color: var(--kfy-theme-nav-text, #dfe8f2); }
+.site-footer {
+  background: var(--kfy-theme-footer-bg, var(--navy-950));
+  color: var(--kfy-theme-footer-text, var(--silver));
+}
+.site-footer p { color: var(--kfy-theme-footer-text, var(--muted-ink)); }
+.btn-gold {
+  background: var(--kfy-theme-btn-bg, var(--grad-gold));
+  color: var(--kfy-theme-btn-text, var(--navy-950));
+}
+.btn-gold:hover { background: var(--kfy-theme-btn-hover-bg, var(--grad-gold)); color: var(--kfy-theme-btn-text, var(--navy-950)); }
+.page-hero, .section-dark, .cta-band, .quote-band { border-color: var(--kfy-theme-border, rgba(214,173,85,.3)); }

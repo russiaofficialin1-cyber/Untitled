@@ -1,0 +1,98 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Document types</h1>
+    <p class="muted">What belongs in each slot, who issues it, and whether it may apply to your business. Use this as a checklist — not as legal advice.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/admin/document-centre">Back to Document Centre</a>
+  </div>
+</div>
+
+<div class="alert alert-warning">
+  <strong>Applicability depends on the business structure.</strong> A proprietorship does not have a Certificate of Incorporation, MOA, AOA or CIN — those exist only for a registered company. Licences such as FSSAI or BIS apply only when the activity and premises actually fall under them. Confirm with your CA or the issuing authority before you spend money on any registration.
+</div>
+
+<%
+  var groups = {};
+  slots.forEach(function(s) { (groups[s.category_key] = groups[s.category_key] || []).push(s); });
+%>
+
+<% Object.keys(groups).forEach(function(key) { %>
+  <div class="admin-form-card">
+    <h3><%= groups[key][0].category_name || key.replace(/-/g, ' ') %></h3>
+    <div class="grid grid-2" style="gap:1rem">
+      <% groups[key].forEach(function(s) { var have = haveFiles.get(s.id) || 0; %>
+        <div class="lead-card">
+          <div class="lead-head">
+            <strong><%= s.name %></strong>
+            <span class="pill <%= s.applicability === 'mandatory' ? 'pill-gold' : s.applicability === 'optional' ? 'pill-grey' : 'pill-ice' %>"><%= s.applicability %></span>
+            <% if (have) { %><span class="pill pill-green">uploaded</span><% } else { %><span class="pill pill-red">missing</span><% } %>
+          </div>
+          <% if (s.what_it_is) { %><p style="margin:0.4rem 0"><small><strong>What it is:</strong> <%= s.what_it_is %></small></p><% } %>
+          <% if (s.why_required) { %><p style="margin:0.3rem 0"><small><strong>Why it may be required:</strong> <%= s.why_required %></small></p><% } %>
+          <% if (s.applies_to) { %><p style="margin:0.3rem 0"><small><strong>Applies to:</strong> <%= s.applies_to %></small></p><% } %>
+          <% if (s.issued_by) { %><p style="margin:0.3rem 0"><small><strong>Issued by:</strong> <%= s.issued_by %></small></p><% } %>
+          <% if (s.where_to_get) { %><p style="margin:0.3rem 0"><small><strong>Where to get it:</strong> <%= s.where_to_get %></small></p><% } %>
+          <p style="margin:0.3rem 0">
+            <small class="muted">
+              Accepted: <%= s.accepted_types %> ·
+              Issue date: <%= s.needs_issue_date ? 'yes' : 'optional' %> ·
+              Expiry: <%= s.needs_expiry ? 'yes' : 'not applicable' %>
+            </small>
+          </p>
+          <a class="btn btn-outline btn-sm" href="/admin/document-centre#upload">Upload this document</a>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+<% }) %>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start">
+  <div class="admin-form-card">
+    <h3>Add a custom category</h3>
+    <form method="POST" action="/admin/document-centre/categories/save">
+      <label>Category name</label>
+      <input name="name" required maxlength="120" placeholder="e.g. Insurance policies">
+      <p class="form-note">Use this for records that do not fit the standard groups.</p>
+      <button class="btn btn-navy btn-sm" style="margin-top:0.6rem">Add category</button>
+    </form>
+    <ul class="timeline" style="margin-top:0.8rem">
+      <% categories.forEach(function(c) { %><li><strong><%= c.name %></strong> <code><%= c.slug %></code></li><% }) %>
+    </ul>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Add a custom document type</h3>
+    <form method="POST" action="/admin/document-centre/slots/save">
+      <div class="form-grid">
+        <div><label>Name *</label><input name="name" required maxlength="190" placeholder="e.g. Fire safety certificate"></div>
+        <div>
+          <label>Category *</label>
+          <select name="category_key" required>
+            <% categories.forEach(function(c) { %><option value="<%= c.slug %>"><%= c.name %></option><% }) %>
+          </select>
+        </div>
+        <div>
+          <label>Applicability</label>
+          <select name="applicability">
+            <option value="conditional">Conditional</option>
+            <option value="mandatory">Mandatory</option>
+            <option value="optional">Optional</option>
+          </select>
+        </div>
+        <div><label>Issued by</label><input name="issued_by" maxlength="190"></div>
+        <div class="full"><label>What it is</label><input name="what_it_is" maxlength="600"></div>
+        <div class="full"><label>Why it may be required</label><input name="why_required" maxlength="600"></div>
+        <div class="full"><label>Applies to</label><input name="applies_to" maxlength="240" placeholder="e.g. premises with a bottling line"></div>
+        <div class="full"><label>Where to get it</label><input name="where_to_get" maxlength="300"></div>
+        <div><label><input type="checkbox" name="needs_issue_date" checked> Issue date needed</label></div>
+        <div><label><input type="checkbox" name="needs_expiry"> Has an expiry date</label></div>
+        <div class="full"><button class="btn btn-gold">Save document type</button></div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

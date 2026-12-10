@@ -65,6 +65,8 @@ router.use(async (req, res, next) => {
     { href: '/admin/cms-content', label: 'Content & Founders', perm: 'cms.view' },
     { href: '/admin/cms-menus', label: 'Menus & Navigation', perm: 'cms.view' },
     { href: '/admin/media', label: 'Banners & Posters', perm: 'media.view' },
+    { href: '/admin/theme', label: 'Theme Studio', perm: 'settings.view' },
+    { href: '/admin/document-centre', label: 'Document Centre', perm: 'cms.view' },
     { href: '/admin/compliance', label: 'Licenses & Compliance', perm: 'cms.view' },
     { href: '/admin/templates', label: 'Templates', perm: 'templates.view' },
     { href: '/admin/users', label: 'Admin & Roles', perm: 'users.view' },
@@ -114,6 +116,8 @@ router.use('/delivery', require('./delivery'));
 router.use(require('./operations'));
 router.use(require('./dealers'));
 router.use(require('./cms'));
+router.use('/theme', require('./theme'));
+router.use('/document-centre', require('./documentCentre'));
 router.use('/compliance', require('./compliance'));
 router.use(require('./system'));
 

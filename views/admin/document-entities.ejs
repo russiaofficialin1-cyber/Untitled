@@ -1,0 +1,120 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Legal entities</h1>
+    <p class="muted">Each business or company keeps its own document collection. Add the current business now and a future company later — records never mix.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/admin/document-centre">Back to Document Centre</a>
+  </div>
+</div>
+
+<div class="alert alert-info">
+  <strong>Not registered yet?</strong> Leave the registration status as “not registered”. PAN, CIN and GSTIN stay empty until the real numbers exist. A proprietorship has no CIN, MOA or AOA — those belong to a company. Do not create placeholder numbers.
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start">
+  <div class="admin-form-card">
+    <h3>Add an entity</h3>
+    <form method="POST" action="/admin/document-centre/entities/save" data-busy>
+      <div class="form-grid">
+        <div class="full"><label>Legal entity name *</label><input name="name" required maxlength="190" placeholder="e.g. KRYOFALCON (proprietorship)"></div>
+        <div>
+          <label>Entity type</label>
+          <select name="entity_type">
+            <option value="proprietorship">Proprietorship</option>
+            <option value="partnership">Partnership firm</option>
+            <option value="llp">LLP</option>
+            <option value="private_limited">Private Limited company</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label>Registration status</label>
+          <select name="registration_status">
+            <option value="not_registered">Not registered</option>
+            <option value="in_progress">Registration in progress</option>
+            <option value="registered">Registered</option>
+          </select>
+        </div>
+        <div><label>PAN</label><input name="pan" maxlength="20" placeholder="only the real PAN"></div>
+        <div><label>CIN (company only)</label><input name="cin" maxlength="30" placeholder="not applicable to a proprietorship"></div>
+        <div><label>GSTIN</label><input name="gstin" maxlength="20"></div>
+        <div><label>Registration date</label><input type="date" name="registration_date"></div>
+        <div class="full"><label>Registered address</label><textarea name="registered_address" rows="2" maxlength="400"></textarea></div>
+        <div><label>Contact email</label><input type="email" name="contact_email" maxlength="190"></div>
+        <div><label>Contact phone</label><input name="contact_phone" maxlength="30"></div>
+        <div class="full"><label>Notes</label><textarea name="notes" rows="2" maxlength="4000"></textarea></div>
+        <div class="full"><button class="btn btn-gold">Save entity</button></div>
+      </div>
+    </form>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Entities on file</h3>
+    <% if (!entities.length) { %>
+      <p class="muted">No entity yet. Add the current KRYOFALCON business first.</p>
+    <% } %>
+    <% entities.forEach(function(e) {
+        var c = counts.filter(function(x) { return String(x.entity_id) === String(e.id); })[0] || { total: 0, uploaded: 0 };
+        var isPrimary = Number(e.is_primary) === 1; %>
+      <div class="lead-card" style="margin-bottom:0.9rem">
+        <div class="lead-head">
+          <strong><%= e.name %></strong>
+          <% if (isPrimary) { %><span class="pill pill-green">primary</span><% } %>
+          <span class="pill pill-grey"><%= e.registration_status.replace('_', ' ') %></span>
+        </div>
+        <p class="muted" style="margin:0.3rem 0">
+          <%= e.entity_type.replace('_', ' ') %> ·
+          <%= c.total %> document record(s), <%= c.uploaded || 0 %> file(s)
+        </p>
+        <details>
+          <summary class="form-note">Edit details</summary>
+          <form method="POST" action="/admin/document-centre/entities/save" data-busy style="margin-top:0.7rem">
+            <input type="hidden" name="id" value="<%= e.id %>">
+            <div class="form-grid">
+              <div class="full"><label>Name</label><input name="name" value="<%= e.name %>" maxlength="190" required></div>
+              <div>
+                <label>Entity type</label>
+                <select name="entity_type">
+                  <% ['proprietorship','partnership','llp','private_limited','other'].forEach(function(t) { %>
+                    <option value="<%= t %>" <%= e.entity_type === t ? 'selected' : '' %>><%= t.replace('_', ' ') %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div>
+                <label>Registration status</label>
+                <select name="registration_status">
+                  <% ['not_registered','in_progress','registered'].forEach(function(t) { %>
+                    <option value="<%= t %>" <%= e.registration_status === t ? 'selected' : '' %>><%= t.replace('_', ' ') %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div><label>PAN</label><input name="pan" value="<%= e.pan || '' %>" maxlength="20"></div>
+              <div><label>CIN</label><input name="cin" value="<%= e.cin || '' %>" maxlength="30"></div>
+              <div><label>GSTIN</label><input name="gstin" value="<%= e.gstin || '' %>" maxlength="20"></div>
+              <div><label>Registration date</label><input type="date" name="registration_date" value="<%= e.registration_date ? String(e.registration_date).slice(0,10) : '' %>"></div>
+              <div class="full"><label>Registered address</label><textarea name="registered_address" rows="2" maxlength="400"><%= e.registered_address || '' %></textarea></div>
+              <div><label>Contact email</label><input type="email" name="contact_email" value="<%= e.contact_email || '' %>"></div>
+              <div><label>Contact phone</label><input name="contact_phone" value="<%= e.contact_phone || '' %>"></div>
+              <div class="full"><label>Notes</label><textarea name="notes" rows="2" maxlength="4000"><%= e.notes || '' %></textarea></div>
+              <div class="full"><button class="btn btn-navy btn-sm">Update entity</button></div>
+            </div>
+          </form>
+        </details>
+        <div style="display:flex;gap:0.5rem;margin-top:0.6rem;flex-wrap:wrap">
+          <% if (!isPrimary) { %>
+            <form method="POST" action="/admin/document-centre/entities/<%= e.id %>/primary"><button class="btn btn-outline btn-sm">Make primary</button></form>
+            <form method="POST" action="/admin/document-centre/entities/<%= e.id %>/delete" data-confirm="Remove <%= e.name %> from the list?">
+              <button class="btn btn-danger btn-sm">Remove</button>
+            </form>
+          <% } %>
+          <a class="btn btn-outline btn-sm" href="/admin/document-centre?entity=<%= e.id %>">Its documents</a>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

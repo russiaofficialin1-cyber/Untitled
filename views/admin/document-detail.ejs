@@ -1,0 +1,125 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1><%= doc.title %></h1>
+    <p class="muted">
+      <%= doc.entity_name || 'No legal entity assigned' %> ·
+      <%= doc.category_name || 'No category' %><% if (doc.slot_name) { %> · <%= doc.slot_name %><% } %>
+    </p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/admin/document-centre">Back to Document Centre</a>
+    <% if (doc.file_path) { %><a class="btn btn-navy btn-sm" href="/admin/document-centre/<%= doc.id %>/download">Download</a><% } %>
+  </div>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start">
+  <div class="admin-form-card">
+    <h3>Status</h3>
+    <p>
+      <% if (!doc.file_path) { %><span class="pill pill-gold">missing file</span>
+      <% } else if (Number(doc.is_verified) === 1) { %><span class="pill pill-green">verified</span>
+      <% } else { %><span class="pill pill-grey">not verified</span><% } %>
+      <% if (doc.expiry_date) { %><span class="pill pill-ice">expires <%= fmtDate(doc.expiry_date) %></span><% } %>
+    </p>
+    <% if (doc.file_path) { %>
+      <p class="form-note">Stored privately at <code><%= doc.file_path %></code>. It has no public URL and opens only through an authorised download.</p>
+      <% if (Number(doc.is_verified) === 1) { %>
+        <form method="POST" action="/admin/document-centre/<%= doc.id %>/verify">
+          <input type="hidden" name="verified" value="0">
+          <button class="btn btn-outline btn-sm">Remove verification</button>
+        </form>
+      <% } else { %>
+        <form method="POST" action="/admin/document-centre/<%= doc.id %>/verify">
+          <input type="hidden" name="verified" value="1">
+          <button class="btn btn-gold btn-sm">Mark verified</button>
+        </form>
+      <% } %>
+    <% } else { %>
+      <p class="form-note">Upload the real document below. Verification stays unavailable until a file exists.</p>
+    <% } %>
+    <hr class="divider">
+    <form method="POST" action="/admin/document-centre/<%= doc.id %>/delete" data-confirm="Archive this document record?">
+      <button class="btn btn-danger btn-sm">Archive document</button>
+    </form>
+    <p class="form-note">Archiving keeps the record, its versions and its files. Nothing is erased from disk.</p>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Details</h3>
+    <form method="POST" action="/admin/document-centre/upload" enctype="multipart/form-data" data-busy>
+      <input type="hidden" name="id" value="<%= doc.id %>">
+      <div class="form-grid">
+        <div class="full"><label>Title *</label><input name="title" value="<%= doc.title %>" required maxlength="190"></div>
+        <div>
+          <label>Legal entity</label>
+          <select name="entity_id">
+            <option value="">— not assigned —</option>
+            <% entities.forEach(function(e) { %><option value="<%= e.id %>" <%= String(doc.entity_id) === String(e.id) ? 'selected' : '' %>><%= e.name %></option><% }) %>
+          </select>
+        </div>
+        <div>
+          <label>Category</label>
+          <select name="category_id">
+            <option value="">— none —</option>
+            <% categories.forEach(function(c) { %><option value="<%= c.id %>" <%= String(doc.category_id) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %>
+          </select>
+        </div>
+        <div class="full">
+          <label>Document type</label>
+          <select name="slot_id">
+            <option value="">— none —</option>
+            <% slots.forEach(function(s) { %><option value="<%= s.id %>" <%= String(doc.slot_id) === String(s.id) ? 'selected' : '' %>><%= s.name %></option><% }) %>
+          </select>
+        </div>
+        <div><label>Reference number</label><input name="reference_number" value="<%= doc.reference_number || doc.licence_number || '' %>" maxlength="120"></div>
+        <div><label>Issuing authority</label><input name="issuing_authority" value="<%= doc.issuing_authority || '' %>" maxlength="190"></div>
+        <div><label>Issue date</label><input type="date" name="issue_date" value="<%= doc.issue_date ? String(doc.issue_date).slice(0,10) : '' %>"></div>
+        <div><label>Expiry date</label><input type="date" name="expiry_date" value="<%= doc.expiry_date ? String(doc.expiry_date).slice(0,10) : '' %>"></div>
+        <div class="full"><label>Replace / add a new version (optional)</label><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif"></div>
+        <div class="full"><label>Internal notes</label><textarea name="notes" rows="3" maxlength="4000"><%= doc.notes || '' %></textarea></div>
+        <div class="full"><button class="btn btn-gold">Save changes</button></div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<% if (slot) { %>
+  <div class="admin-form-card">
+    <h3>About this document type</h3>
+    <p><strong><%= slot.name %></strong> — <span class="pill pill-ice"><%= slot.applicability %></span></p>
+    <% if (slot.what_it_is) { %><p><small><strong>What it is:</strong> <%= slot.what_it_is %></small></p><% } %>
+    <% if (slot.why_required) { %><p><small><strong>Why it may be required:</strong> <%= slot.why_required %></small></p><% } %>
+    <% if (slot.applies_to) { %><p><small><strong>Applies to:</strong> <%= slot.applies_to %></small></p><% } %>
+    <% if (slot.issued_by) { %><p><small><strong>Issued by:</strong> <%= slot.issued_by %></small></p><% } %>
+    <% if (slot.where_to_get) { %><p><small><strong>Where to get it:</strong> <%= slot.where_to_get %></small></p><% } %>
+  </div>
+<% } %>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start">
+  <div class="admin-form-card">
+    <h3>Version history</h3>
+    <ul class="timeline">
+      <% history.forEach(function(h) { %>
+        <li>
+          <strong><%= h.action %></strong>
+          <% if (h.note) { %> — <%= h.note %><% } %>
+          <br><small class="muted"><%= fmtDateTime(h.created_at) %><% if (h.original_name) { %> · <%= h.original_name %><% } %></small>
+        </li>
+      <% }) %>
+      <% if (!history.length) { %><li class="muted">No history yet.</li><% } %>
+    </ul>
+  </div>
+  <div class="admin-form-card">
+    <h3>Access log</h3>
+    <ul class="timeline">
+      <% accessLogs.forEach(function(l) { %>
+        <li><strong><%= l.action %></strong> <small class="muted">· <%= l.admin_name || 'system' %> · <%= fmtDateTime(l.created_at) %></small></li>
+      <% }) %>
+      <% if (!accessLogs.length) { %><li class="muted">No access recorded yet.</li><% } %>
+    </ul>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

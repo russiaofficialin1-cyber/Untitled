@@ -33,3 +33,7 @@ dist/
 # Local deploy key for pushing to the owner repo (never committed)
 .deploy-key
 .deploy-key.pub
+
+# Private Document Centre vault (never web-accessible, never committed)
+storage/
+!storage/.gitkeep
