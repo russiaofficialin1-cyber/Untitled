@@ -194,6 +194,7 @@ function createApp() {
   app.use('/api', csrfProtect, require('./routes/api/catalogue'));
   app.use('/api/account', csrfProtect, require('./routes/api/account'));
   app.use('/admin', require('./routes/admin'));
+  app.use('/', require('./routes/knowledge'));
   app.use('/', require('./routes/public'));
 
   app.use(notFound);

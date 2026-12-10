@@ -15,6 +15,7 @@ const { generateLibrary, thumbnailFor } = require('./seeds/templateLibrary');
 const { permissionList, ROLES } = require('./seeds/data/rbac');
 const { ZONES, CITIES, RATES } = require('./seeds/data/delivery');
 const { PAGES } = require('./seeds/data/pages');
+const { CATEGORIES: KNOWLEDGE_CATEGORIES, ARTICLES: KNOWLEDGE_ARTICLES } = require('./seeds/data/knowledge');
 const logger = require('../src/logger');
 
 const arg = process.argv.find((a) => a.startsWith('--db='));
@@ -311,13 +312,14 @@ async function seedCms() {
     ['header', 'Home', '/', null, 0, 1], ['header', 'Products', '/products', null, 1, 1],
     ['header', 'Custom Bottles', '/customised-bottled-water', null, 2, 1], ['header', 'Design Studio', '/studio', null, 3, 1],
     ['header', 'Private Label', '/private-label-solutions', null, 4, 1], ['header', 'Industries', '/industries', null, 5, 1],
-    ['header', 'About', '/about', null, 6, 1], ['header', 'Contact', '/contact', null, 7, 1],
+    ['header', 'About', '/about', null, 6, 1], ['header', 'Knowledge', '/knowledge', null, 7, 1],
+    ['header', 'Contact', '/contact', null, 8, 1],
     ['footer', 'About KRYOFALCON', '/about', null, 1, 1], ['footer', 'Our Products', '/products', null, 2, 1],
     ['footer', 'Bottle Sizes', '/bottle-sizes', null, 3, 1], ['footer', 'Design Studio', '/studio', null, 4, 1],
     ['footer', 'Manufacturing Facility', '/manufacturing-facility', null, 5, 1], ['footer', 'Purification Process', '/purification-process', null, 6, 1],
     ['footer', 'Quality & Testing', '/quality-testing', null, 7, 1], ['footer', 'Certifications', '/certifications', null, 8, 1],
     ['footer', 'Distributor Enquiry', '/distributor-enquiry', null, 9, 1], ['footer', 'Dealer Enquiry', '/dealer-enquiry', null, 10, 1],
-    ['footer', 'Bulk Orders', '/bulk-orders', null, 11, 1], ['footer', 'FAQ', '/faq', null, 12, 1],
+    ['footer', 'Bulk Orders', '/bulk-orders', null, 11, 1],     ['footer', 'Knowledge Centre', '/knowledge', null, 12, 1], ['footer', 'FAQ', '/faq', null, 13, 1],
     ['footer', 'Privacy Policy', '/privacy-policy', null, 13, 1], ['footer', 'Terms & Conditions', '/terms-conditions', null, 14, 1],
     ['footer', 'Delivery Policy', '/delivery-policy', null, 15, 1], ['footer', 'Cancellation Policy', '/cancellation-policy', null, 16, 1],
     ['footer', 'Refund & Complaint Policy', '/refund-complaint-policy', null, 17, 1],
@@ -590,6 +592,35 @@ async function seedDocumentSlots() {
   }
 }
 
+/*
+ * Drinking Water Knowledge Centre. Articles are seeded as published because
+ * the owner asked for a filled section; every word is editable in Admin.
+ */
+async function seedKnowledge() {
+  for (let i = 0; i < KNOWLEDGE_CATEGORIES.length; i++) {
+    const [name, slug, description, sort] = KNOWLEDGE_CATEGORIES[i];
+    await upsert('knowledge_categories', 'slug', { name, slug, description, sort_order: sort, is_active: 1 });
+  }
+  const cats = await db.all('SELECT id, slug FROM knowledge_categories');
+  for (let i = 0; i < KNOWLEDGE_ARTICLES.length; i++) {
+    const a = KNOWLEDGE_ARTICLES[i];
+    const cat = cats.find((c) => c.slug === a.category);
+    await upsert('knowledge_articles', 'slug', {
+      category_id: cat ? cat.id : null,
+      slug: a.slug,
+      title: a.title,
+      summary: a.summary,
+      body: a.body.trim(),
+      author_name: 'KRYOFALCON Editorial',
+      read_minutes: a.readMinutes || null,
+      meta_title: `${a.title} | KRYOFALCON Knowledge Centre`,
+      meta_description: a.metaDescription,
+      status: 'published',
+      sort_order: i * 10,
+    });
+  }
+}
+
 async function main() {
   console.log(`Seeding database: ${process.env.DB_NAME || 'kryofalcon_db'} ...`);
   await seedRbac();
@@ -601,6 +632,7 @@ async function main() {
   await seedDelivery();
   await seedManufacturing();
   await seedCompliance();
+  await seedKnowledge();
 
   const tables = await db.one("SELECT COUNT(*) AS c FROM information_schema.tables WHERE table_schema = ?", [process.env.DB_NAME || 'kryofalcon_db']);
   console.log(`Seed complete. Database now has ${tables.c} tables.`);

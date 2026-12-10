@@ -1,0 +1,74 @@
+<%- include('../partials/head', { title: title, meta: meta || null }) %>
+<%- include('../partials/header') %>
+
+<div class="page-hero">
+  <div class="container">
+    <span class="eyebrow" style="color:var(--ice-400)">Knowledge Centre</span>
+    <h1>Drinking water, explained properly</h1>
+    <p>Plain-language guides on labels, treatment, testing, storage and buying water in volume. Written by our editorial team, not copied from a brochure.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="filter-bar" style="margin-bottom:2rem">
+      <form method="GET" action="/knowledge" style="display:flex;gap:0.6rem;align-items:flex-end;flex-wrap:wrap">
+        <div class="field" style="min-width:260px">
+          <label for="kc-q">Search articles</label>
+          <input id="kc-q" type="search" name="q" value="<%= query %>" placeholder="label, storage, recycling…" maxlength="80">
+        </div>
+        <% if (activeCategory) { %><input type="hidden" name="category" value="<%= activeCategory.slug %>"><% } %>
+        <button class="btn btn-navy btn-sm">Search</button>
+        <% if (query) { %><a class="btn btn-outline btn-sm" href="/knowledge<%= activeCategory ? '?category=' + activeCategory.slug : '' %>">Clear</a><% } %>
+      </form>
+    </div>
+
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:2rem">
+      <a class="btn <%= activeCategory ? 'btn-outline' : 'btn-navy' %> btn-sm" href="/knowledge<%= query ? '?q=' + encodeURIComponent(query) : '' %>">All topics</a>
+      <% categories.forEach(function(c) { %>
+        <a class="btn <%= activeCategory && activeCategory.id === c.id ? 'btn-navy' : 'btn-outline' %> btn-sm"
+           href="/knowledge?category=<%= c.slug %><%= query ? '&q=' + encodeURIComponent(query) : '' %>">
+          <%= c.name %> <span class="muted">(<%= c.article_count %>)</span>
+        </a>
+      <% }) %>
+    </div>
+
+    <% if (activeCategory && activeCategory.description) { %>
+      <p class="muted" style="max-width:70ch;margin-bottom:1.4rem"><%= activeCategory.description %></p>
+    <% } %>
+
+    <% if (!articles.length) { %>
+      <div class="alert alert-info">
+        No articles match this search. <a href="/knowledge">See all articles</a>.
+      </div>
+    <% } else { %>
+      <div class="grid grid-3">
+        <% articles.forEach(function(a) { %>
+          <article class="card">
+            <% if (a.hero_image) { %>
+              <div class="card-media"><img src="/<%= a.hero_image %>" alt="<%= a.title %>" loading="lazy"></div>
+            <% } %>
+            <div class="card-body">
+              <% if (a.category_name) { %>
+                <a class="eyebrow" href="/knowledge?category=<%= a.category_slug %>" style="font-size:0.72rem"><%= a.category_name %></a>
+              <% } %>
+              <h3 class="card-title"><a href="/knowledge/<%= a.slug %>"><%= a.title %></a></h3>
+              <p class="muted" style="font-size:0.9rem;margin:0"><%= a.summary || '' %></p>
+              <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:0.6rem;font-size:0.8rem" class="muted">
+                <span><%= a.read_minutes ? a.read_minutes + ' min read' : 'Article' %></span>
+                <a class="btn btn-outline btn-sm" href="/knowledge/<%= a.slug %>">Read →</a>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <div class="alert alert-info" style="margin-top:2.4rem">
+      Looking for something specific — water quality for a hospital, bulk supply for an event, private-label bottles for your brand?
+      <a href="/contact">Send us a question</a> and we will answer it in writing.
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

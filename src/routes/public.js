@@ -211,11 +211,15 @@ router.get('/sitemap.xml', async (req, res, next) => {
     const pages = await db.all("SELECT slug, updated_at FROM website_pages WHERE status = 'published' AND show_in_sitemap = 1 AND deleted_at IS NULL");
     const products = await db.all('SELECT slug, updated_at FROM products WHERE deleted_at IS NULL AND is_available = 1');
     const cats = await db.all('SELECT slug, updated_at FROM customer_categories WHERE is_active = 1');
+    const articles = await db.all(`SELECT slug, updated_at FROM knowledge_articles
+      WHERE status = 'published' AND deleted_at IS NULL
+        AND (publish_at IS NULL OR publish_at <= UTC_TIMESTAMP())`);
     const urls = [
       ...pages.map((p) => [`/${p.slug}`, p.updated_at]),
       ['/products', null], ...products.map((p) => [`/products/${p.slug}`, p.updated_at]),
       ['/industries', null], ...cats.map((c) => [`/category/${c.slug}`, c.updated_at]),
-      ['/studio', null], ['/delivery-check', null],
+      ['/studio', null], ['/delivery-check', null], ['/knowledge', null],
+      ...articles.map((a) => [`/knowledge/${a.slug}`, a.updated_at]),
     ];
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
       urls.map(([loc, upd]) => `  <url><loc>${config.app.url}${loc}</loc>${upd ? `<lastmod>${new Date(upd).toISOString().slice(0, 10)}</lastmod>` : ''}</url>`).join('\n') +
@@ -230,7 +234,7 @@ router.get('/sitemap.xml', async (req, res, next) => {
 const RESERVED = new Set([
   'login', 'register', 'verify-email', 'forgot-password', 'reset-password', 'logout',
   'dashboard', 'admin', 'api', 'studio', 'uploads', 'products', 'industries', 'category',
-  'contact', 'faq', 'delivery-check', 'sitemap.xml', 'robots.txt', 'cart', 'checkout',
+  'contact', 'faq', 'delivery-check', 'knowledge', 'sitemap.xml', 'robots.txt', 'cart', 'checkout',
 ]);
 
 router.get('/:slug', async (req, res, next) => {
