@@ -67,6 +67,7 @@ router.use(async (req, res, next) => {
     { href: '/admin/cms-menus', label: 'Menus & Navigation', perm: 'cms.view' },
     { href: '/admin/media', label: 'Banners & Posters', perm: 'media.view' },
     { href: '/admin/image-library', label: 'Image Library', perm: 'media.view' },
+    { href: '/admin/carousel', label: 'Homepage Carousel', perm: 'media.view' },
     { href: '/admin/videos', label: 'Films', perm: 'media.view' },
     { href: '/admin/theme', label: 'Theme Studio', perm: 'settings.view' },
     { href: '/admin/document-centre', label: 'Document Centre', perm: 'cms.view' },
@@ -124,6 +125,7 @@ router.use(require('./cms'));
 router.use('/knowledge', require('./knowledge'));
 router.use('/videos', require('./videos'));
 router.use('/image-library', require('./mediaLibrary'));
+router.use('/carousel', require('./carousel'));
 router.use('/theme', require('./theme'));
 router.use('/company-profile', require('./companyProfile'));
 router.use('/document-centre', require('./documentCentre'));

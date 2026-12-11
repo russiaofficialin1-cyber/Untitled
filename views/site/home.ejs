@@ -148,6 +148,9 @@
   <%- include('../partials/film', { video: film, filmEyebrow: 'Film', filmAnchor: 'film-' + (i + 1) }) %>
 <% }) %>
 
+<!-- 4c · PHOTO CAROUSEL (database-backed, admin-managed) -->
+<%- include('../partials/carousel') %>
+
 <!-- 5 · BUSINESS & INSTITUTIONAL SOLUTIONS -->
 <section class="section" id="industries">
   <div class="container">
@@ -241,6 +244,11 @@
     </div>
   </div>
 </section>
+
+<!-- 8b · WEDDING & CELEBRATION FILM (admin-managed) -->
+<% (filmsBySection.wedding_events || []).forEach(function(film, i) { %>
+  <%- include('../partials/film', { video: film, filmEyebrow: 'Wedding Film', filmAnchor: 'wedding-film' + (i ? '-' + (i + 1) : '') }) %>
+<% }) %>
 
 <!-- 9 · MANUFACTURING & PURIFICATION -->
 <section class="section section-dark">

@@ -639,12 +639,46 @@ async function seedSiteVideos() {
       file_path: '/media/video/KRYOFALCON-FIVE-STAR-HOTEL-AD-02.mp4',
       sort_order: 20,
     },
+    {
+      title: 'KRYOFALCON — Wedding Celebration',
+      subtitle: 'A short film on KRYOFALCON bottles for weddings and celebrations.',
+      section_key: 'wedding_events',
+      file_path: '/media/video/KRYOFALCON-WEDDING-CELEBRATION-AD-03.mp4',
+      sort_order: 30,
+    },
   ];
   for (const v of videos) {
     await db.query(
       `INSERT IGNORE INTO site_videos (title, subtitle, section_key, file_path, sort_order, is_active)
        VALUES (?, ?, ?, ?, ?, 1)`,
       [v.title, v.subtitle, v.section_key, v.file_path, v.sort_order]
+    );
+  }
+}
+
+/*
+ * Homepage photo carousel. These are the owner's real uploaded images.
+ * INSERT IGNORE keeps admin edits (order, visibility, titles) on re-seed.
+ */
+async function seedCarousel() {
+  const items = [
+    ['KRYOFALCON — 1L Product Bottle', 'KRYOFALCON 1 litre bottle', '/media/carousel/KRYOFALCON-PRODUCT-BOTTLE-1L.png.jpeg', 10],
+    ['Studio Product Shoot', 'KRYOFALCON bottle in the studio', '/media/carousel/KRYOFALCON-STUDIO-PRODUCT-SHOOT-02.png.jpeg', 20],
+    ['Complete Bottle Collection', 'The KRYOFALCON bottle range', '/media/carousel/KRYOFALCON-COMPLETE-BOTTLE-COLLECTION-03.png.jpeg', 30],
+    ['Pure Water, Luxury Campaign', 'KRYOFALCON pure water campaign', '/media/carousel/KRYOFALCON-PURE-WATER-LUXURY-CAMPAIGN-04.png.jpeg', 40],
+    ['Five-Size Signature Campaign', 'KRYOFALCON five bottle sizes', '/media/carousel/KRYOFALCON-FIVE-SIZE-SIGNATURE-CAMPAIGN-05.png.jpeg', 50],
+    ['Art of Pure Refreshment', 'KRYOFALCON refreshment campaign', '/media/carousel/KRYOFALCON-ART-OF-PURE-REFRESHMENT-AD-06.png.jpeg', 60],
+    ['Falcon Legacy Brand', 'KRYOFALCON falcon brand artwork', '/media/carousel/KRYOFALCON-FALCON-LEGACY-BRAND-AD-07.png.jpeg', 70],
+    ['Waterfall Reveal', 'KRYOFALCON water and waterfall', '/media/carousel/KRYOFALCON-WATERFALL-REVEAL-09.png.jpeg', 80],
+    ['Falcon Flight, Water Legacy', 'Falcon in flight over water', '/media/carousel/KRYOFALCON-FALCON-FLIGHT-WATER-LEGACY-10.png.jpeg', 90],
+    ['Crystal Water Bloom I', 'KRYOFALCON crystal water bloom', '/media/carousel/KRYOFALCON-CRYSTAL-WATER-BLOOM-11.png.jpeg', 100],
+    ['Crystal Water Bloom II', 'KRYOFALCON crystal water bloom, second frame', '/media/carousel/KRYOFALCON-CRYSTAL-WATER-BLOOM-12.png.jpeg', 110],
+  ];
+  for (const [title, alt, file, sort] of items) {
+    await db.query(
+      `INSERT IGNORE INTO carousel_items (title, alt_text, file_path, sort_order, is_active)
+       VALUES (?, ?, ?, ?, 1)`,
+      [title, alt, file, sort]
     );
   }
 }
@@ -662,6 +696,7 @@ async function main() {
   await seedCompliance();
   await seedKnowledge();
   await seedSiteVideos();
+  await seedCarousel();
 
   const tables = await db.one("SELECT COUNT(*) AS c FROM information_schema.tables WHERE table_schema = ?", [process.env.DB_NAME || 'kryofalcon_db']);
   console.log(`Seed complete. Database now has ${tables.c} tables.`);

@@ -1,0 +1,103 @@
+'use strict';
+/** Owner's carousel images, wedding film and label reference artwork. */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const h = require('./helpers');
+const db = h.db;
+
+test('the owner carousel images exist as distinct files', async () => {
+  const rows = await db.all('SELECT * FROM carousel_items WHERE deleted_at IS NULL ORDER BY sort_order');
+  assert.ok(rows.length >= 10, `expected at least 10 seeded images, got ${rows.length}`);
+  const seen = new Set();
+  for (const row of rows) {
+    const rel = 'public/' + row.file_path.replace(/^\/+/, '');
+    assert.ok(fs.existsSync(rel), `missing file ${row.file_path}`);
+    const size = fs.statSync(rel).size;
+    assert.ok(size > 1000, `${row.file_path} looks empty`);
+    const key = `${size}:${row.file_path}`;
+    assert.ok(!seen.has(key));
+    seen.add(key);
+    assert.match(rel, /public[\\/]media[\\/]carousel[\\/]/);
+  }
+});
+
+test('the homepage renders the carousel from the database', async () => {
+  const client = h.newClient();
+  const res = await client.get('/');
+  assert.equal(res.status, 200);
+  assert.match(res.text, /id="photo-carousel"/);
+  assert.match(res.text, /data-carousel-track/);
+  assert.match(res.text, /data-interval="5000"/);
+  assert.match(res.text, /js\/carousel\.js/);
+  const rows = await db.all('SELECT file_path FROM carousel_items WHERE is_active = 1 AND deleted_at IS NULL LIMIT 3');
+  for (const row of rows) assert.ok(res.text.includes(row.file_path), `home includes ${row.file_path}`);
+});
+
+test('hiding a carousel image removes it from the homepage', async () => {
+  const admin = h.newClient();
+  await h.adminLogin(admin);
+  const page = await admin.get('/admin/carousel');
+  assert.equal(page.status, 200);
+  assert.match(page.text, /Homepage Carousel/);
+
+  const item = await db.one('SELECT * FROM carousel_items WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 1');
+  await admin.request('POST', `/admin/carousel/${item.id}/update`, {
+    form: { title: item.title, alt_text: item.alt_text || '', link_url: item.link_url || '', sort_order: String(item.sort_order), is_active: '0' },
+  });
+  const hidden = await db.one('SELECT is_active FROM carousel_items WHERE id = ?', [item.id]);
+  assert.equal(hidden.is_active, 0);
+
+  const home = await h.newClient().get('/');
+  assert.ok(!home.text.includes(item.file_path), 'hidden image is not rendered');
+
+  await admin.request('POST', `/admin/carousel/${item.id}/update`, {
+    form: { title: item.title, alt_text: item.alt_text || '', link_url: item.link_url || '', sort_order: String(item.sort_order), is_active: '1' },
+  });
+  const back = await h.newClient().get('/');
+  assert.ok(back.text.includes(item.file_path), 'image returns when visible again');
+});
+
+test('carousel rotation settings save and reach the homepage', async () => {
+  const admin = h.newClient();
+  await h.adminLogin(admin);
+  const save = await admin.request('POST', '/admin/carousel/config', {
+    form: { autoplay: '0', interval: '7000', visible_desktop: '4', visible_tablet: '2' },
+  });
+  assert.equal(save.status, 302);
+  const home = await h.newClient().get('/');
+  assert.match(home.text, /data-autoplay="0"/);
+  assert.match(home.text, /data-interval="7000"/);
+  assert.match(home.text, /data-visible-desktop="4"/);
+
+  // Restore the default five-second rotation.
+  await admin.request('POST', '/admin/carousel/config', {
+    form: { autoplay: '1', interval: '5000', visible_desktop: '5', visible_tablet: '3' },
+  });
+});
+
+test('the wedding film is integrated and the duplicate hotel file is gone', async () => {
+  const file = path.resolve('public/media/video/KRYOFALCON-WEDDING-CELEBRATION-AD-03.mp4');
+  assert.ok(fs.existsSync(file));
+  assert.ok(fs.statSync(file).size > 100000);
+  assert.ok(!fs.existsSync('KRYOFALCON-FIVE-STAR-HOTEL-AD-03.mp4.mp4'), 'duplicate upload removed');
+
+  const row = await db.one("SELECT * FROM site_videos WHERE section_key = 'wedding_events'");
+  assert.ok(row, 'wedding film seeded');
+  assert.equal(row.file_path, '/media/video/KRYOFALCON-WEDDING-CELEBRATION-AD-03.mp4');
+
+  const home = await h.newClient().get('/');
+  assert.match(home.text, /id="wedding-film"/);
+  assert.ok(home.text.includes(row.file_path));
+});
+
+test('the label reference artwork is shown in the studio, separate from the bottle', async () => {
+  const file = path.resolve('public/media/label/KRYOFALCON-LABEL-DESIGN-01.png.jpeg');
+  assert.ok(fs.existsSync(file), 'label reference exists');
+  const page = await h.newClient().get('/studio');
+  assert.equal(page.status, 200);
+  assert.match(page.text, /id="label-reference"/);
+  assert.ok(page.text.includes('/media/label/KRYOFALCON-LABEL-DESIGN-01.png.jpeg'));
+  assert.match(page.text, /not treated as a final print-ready file/i);
+});

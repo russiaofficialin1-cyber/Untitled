@@ -1,0 +1,36 @@
+<%#
+  Homepage photo carousel. Images and settings are database-backed.
+  Rotation starts only after the script loads; the row scrolls natively and
+  keeps its aspect ratio with object-fit: cover on a fixed frame.
+%>
+<% if (typeof carouselItems !== 'undefined' && carouselItems && carouselItems.length) { %>
+<section class="section carousel-section" id="photo-carousel" aria-labelledby="carousel-title"
+         data-carousel data-autoplay="<%= carouselConfig.autoplay ? '1' : '0' %>"
+         data-interval="<%= carouselConfig.interval %>"
+         data-visible-desktop="<%= carouselConfig.visible_desktop %>"
+         data-visible-tablet="<%= carouselConfig.visible_tablet %>">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">The Gallery</span>
+      <h2 id="carousel-title">KRYOFALCON in frame.</h2>
+      <p class="lede">Product photography and campaign artwork from the KRYOFALCON collection.</p>
+    </div>
+    <div class="carousel-wrap">
+      <button class="carousel-nav carousel-prev" type="button" data-carousel-prev aria-label="Previous images">‹</button>
+      <div class="carousel-track" data-carousel-track>
+        <% carouselItems.forEach(function (item, i) { %>
+          <figure class="carousel-item">
+            <% if (item.link_url) { %><a href="<%= item.link_url %>"><% } %>
+              <img src="<%= item.file_path %>" alt="<%= item.alt_text || item.title %>"
+                   loading="<%= i < 3 ? 'eager' : 'lazy' %>" decoding="async" width="480" height="320">
+            <% if (item.link_url) { %></a><% } %>
+            <figcaption><%= item.title %></figcaption>
+          </figure>
+        <% }) %>
+      </div>
+      <button class="carousel-nav carousel-next" type="button" data-carousel-next aria-label="Next images">›</button>
+    </div>
+  </div>
+</section>
+<script src="/js/carousel.js" defer></script>
+<% } %>
