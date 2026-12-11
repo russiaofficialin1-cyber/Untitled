@@ -11,6 +11,18 @@
     <h1>My Dashboard</h1>
     <p><%= profile && profile.full_name ? profile.full_name : (currentUser ? currentUser.email : '') %>
        <% if (profile && profile.category_name) { %> · <%= profile.category_name %><% } %></p>
+    <% if (typeof user !== 'undefined' && user && user.uid) { %>
+      <p style="margin-top:0.5rem">
+        <span class="muted">Customer ID</span>
+        <strong style="letter-spacing:0.18em"><%= user.uid %></strong>
+        <button type="button" class="btn btn-outline btn-sm" data-copy="<%= user.uid %>">Copy UID</button>
+        <% if (user.username) { %>
+          <span class="muted" style="margin-left:1rem">Username</span>
+          <strong>@<%= user.username %></strong>
+          <button type="button" class="btn btn-outline btn-sm" data-copy="<%= user.username %>">Copy</button>
+        <% } %>
+      </p>
+    <% } %>
   </div>
 </div>
 
@@ -181,14 +193,52 @@
 
     <!-- ============================== PROFILE ============================ -->
     <section data-panel="profile" class="dash-panel" hidden>
-      <div class="dash-panel-head"><h2>Profile</h2></div>
+      <div class="dash-panel-head"><h2>Profile &amp; account</h2></div>
+
       <div class="card"><div class="card-body">
+        <h3 class="card-title">Profile photo</h3>
+        <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
+          <% if (profile && profile.avatar_path) { %>
+            <img src="/<%= profile.avatar_path %>" alt="Profile photo" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--gold-500)">
+          <% } else { %>
+            <span class="stat-card" style="width:84px;height:84px;border-radius:50%;display:grid;place-items:center">No photo</span>
+          <% } %>
+          <form id="avatar-form" enctype="multipart/form-data" style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center">
+            <input name="avatar" type="file" accept="image/png,image/jpeg,image/webp" required>
+            <button class="btn btn-navy btn-sm">Upload photo</button>
+            <button class="btn btn-outline btn-sm" type="button" id="avatar-remove">Remove</button>
+            <span id="avatar-result" class="form-note"></span>
+          </form>
+        </div>
+      </div></div>
+
+      <div class="card" style="margin-top:1.2rem"><div class="card-body">
+        <h3 class="card-title">Identity</h3>
+        <p class="form-note">Your Customer ID (UID) is permanent and cannot be changed. The username is optional and can be edited.</p>
+        <div class="form-grid">
+          <div><label>Customer UID</label><input value="<%= typeof user !== 'undefined' && user ? user.uid || '' : '' %>" readonly></div>
+          <div><label>Username</label><input id="profile-username" form="profile-form" name="username" maxlength="30" value="<%= user && user.username ? user.username : '' %>" placeholder="choose a username"><span id="username-hint" class="form-note"></span></div>
+          <div><label>Email</label><input value="<%= currentUser ? currentUser.email : '' %>" readonly></div>
+          <div><label>Email verified</label><input value="<%= user && user.email_verified_at ? 'Yes' : 'No' %>" readonly></div>
+        </div>
+      </div></div>
+
+      <div class="card" style="margin-top:1.2rem"><div class="card-body">
+        <h3 class="card-title">Personal details</h3>
         <form id="profile-form" class="form-grid" method="POST" data-method="PUT" action="/api/account/me">
-          <div><label>Full name *</label><input name="full_name" required maxlength="160" value="<%= profile ? profile.full_name || '' : '' %>"></div>
+          <div><label>First name</label><input name="first_name" maxlength="80" value="<%= profile ? profile.first_name || '' : '' %>"></div>
+          <div><label>Last name</label><input name="last_name" maxlength="80" value="<%= profile ? profile.last_name || '' : '' %>"></div>
+          <div class="full"><label>Full name *</label><input name="full_name" required maxlength="160" value="<%= profile ? profile.full_name || '' : '' %>"></div>
+          <div><label>Country calling code</label><input name="country_code" maxlength="8" value="<%= profile && profile.country_code ? profile.country_code : '+91' %>"></div>
           <div><label>Phone</label><input name="phone" maxlength="25" value="<%= profile ? profile.phone || '' : '' %>"></div>
           <div><label>Company</label><input name="company_name" maxlength="190" value="<%= profile ? profile.company_name || '' : '' %>"></div>
           <div><label>Website</label><input name="website" maxlength="190" value="<%= profile ? profile.website || '' : '' %>"></div>
-          <div class="full"><label>Email</label><input value="<%= currentUser ? currentUser.email : '' %>" readonly></div>
+          <div class="full"><label>Address line 1</label><input name="address_line1" maxlength="255" value="<%= profile ? profile.address_line1 || '' : '' %>"></div>
+          <div class="full"><label>Address line 2</label><input name="address_line2" maxlength="255" value="<%= profile ? profile.address_line2 || '' : '' %>"></div>
+          <div><label>City</label><input name="city" maxlength="120" value="<%= profile ? profile.city || '' : '' %>"></div>
+          <div><label>State</label><input name="state" maxlength="120" value="<%= profile ? profile.state || '' : '' %>"></div>
+          <div><label>Country</label><input name="country" maxlength="120" value="<%= profile ? profile.country || 'India' : 'India' %>"></div>
+          <div><label>PIN / Postal code</label><input name="pincode" maxlength="20" value="<%= profile ? profile.pincode || '' : '' %>"></div>
           <div class="full"><button class="btn btn-gold">Save profile</button> <span id="prof-result" class="form-note"></span></div>
         </form>
       </div></div>

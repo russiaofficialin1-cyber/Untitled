@@ -5,6 +5,13 @@
   <div class="auth-card fade-in">
     <h1>Verify Your Email</h1>
     <p class="muted">Enter the 6-digit code we emailed to <strong><%= email %></strong>. It expires in 10 minutes.</p>
+    <% if (typeof testCode !== 'undefined' && testCode) { %>
+      <div class="alert alert-info" style="border:1px dashed var(--gold-500)">
+        <strong>TEST MODE — no email provider is configured yet.</strong><br>
+        Your verification code is <strong style="letter-spacing:0.35em;font-size:1.3rem"><%= testCode %></strong>.
+        This code is shown only in test mode. Configure SMTP in Admin → Settings to send real email.
+      </div>
+    <% } %>
     <% if (notice) { %><div class="alert alert-<%= notice.type === 'success' ? 'success' : 'info' %>"><%= notice.text %></div><% } %>
     <form method="POST" action="/verify-email" class="form-grid">
       <div class="full">

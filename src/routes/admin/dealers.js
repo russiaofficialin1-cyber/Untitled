@@ -16,12 +16,20 @@ router.get('/customers', requirePermission('customers.view'), async (req, res, n
     const { page, limit } = pagination(req, { defaultLimit: 20 });
     const where = ['u.deleted_at IS NULL'];
     const params = [];
-    if (req.query.q) { where.push('(u.email LIKE ? OR p.full_name LIKE ? OR p.company_name LIKE ?)');
-      params.push(`%${req.query.q}%`, `%${req.query.q}%`, `%${req.query.q}%`); }
+    if (req.query.q) {
+      where.push('(u.uid LIKE ? OR u.username LIKE ? OR u.email LIKE ? OR p.full_name LIKE ? OR p.company_name LIKE ? OR p.phone LIKE ?)');
+      const like = `%${req.query.q}%`;
+      params.push(like, like, like, like, like, like);
+    }
     if (req.query.status) { where.push('u.status = ?'); params.push(req.query.status); }
+    if (req.query.verified === 'yes') where.push('u.email_verified_at IS NOT NULL');
+    if (req.query.verified === 'no') where.push('u.email_verified_at IS NULL');
+    if (req.query.country) { where.push('p.country = ?'); params.push(req.query.country); }
+    if (req.query.city) { where.push('p.city = ?'); params.push(req.query.city); }
     const total = (await db.one(`SELECT COUNT(*) AS c FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id WHERE ${where.join(' AND ')}`, params)).c;
     const customers = await db.all(
-      `SELECT u.id, u.email, u.status, u.created_at, u.last_login_at, p.full_name, p.phone, p.company_name, c.name AS category_name,
+      `SELECT u.id, u.uid, u.username, u.email, u.status, u.email_verified_at, u.created_at, u.last_login_at,
+              p.full_name, p.phone, p.country_code, p.company_name, p.avatar_path, p.city, p.state, p.country, c.name AS category_name,
               (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id AND o.deleted_at IS NULL) AS order_count,
               (SELECT COUNT(*) FROM custom_designs d WHERE d.user_id = u.id AND d.deleted_at IS NULL) AS design_count
        FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id
@@ -29,14 +37,51 @@ router.get('/customers', requirePermission('customers.view'), async (req, res, n
        WHERE ${where.join(' AND ')} ORDER BY u.id DESC LIMIT ? OFFSET ?`,
       [...params, limit, (page - 1) * limit]
     );
-    res.render('admin/customers', { title: 'Customers', customers, meta: pageMeta(total, { page, limit }), query: req.query });
+    // Dashboard counters for the User Management header.
+    const stats = await db.one(
+      `SELECT COUNT(*) AS total,
+              SUM(email_verified_at IS NOT NULL) AS verified,
+              SUM(email_verified_at IS NULL) AS unverified,
+              SUM(status = 'active') AS active,
+              SUM(status = 'blocked') AS blocked
+       FROM users WHERE deleted_at IS NULL`
+    );
+    const adminCount = (await db.one("SELECT COUNT(*) AS c FROM admins WHERE deleted_at IS NULL")).c;
+    res.render('admin/customers', { title: 'User Management', customers, stats, adminCount, meta: pageMeta(total, { page, limit }), query: req.query });
+  } catch (err) { next(err); }
+});
+
+/* CSV export of the authorised customer directory (safe columns only). */
+router.get('/customers/export.csv', requirePermission('customers.view'), async (req, res, next) => {
+  try {
+    const rows = await db.all(
+      `SELECT u.uid, u.username, u.email, u.status, u.email_verified_at, u.created_at,
+              p.full_name, p.phone, p.country_code, p.company_name, p.city, p.state, p.country
+       FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id
+       WHERE u.deleted_at IS NULL ORDER BY u.id DESC LIMIT 10000`
+    );
+    const cell = (v) => {
+      const s = v == null ? '' : String(v);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const header = ['UID', 'Username', 'Full name', 'Email', 'Verified', 'Phone code', 'Phone', 'Company', 'City', 'State', 'Country', 'Status', 'Registered'];
+    const lines = [header.join(',')].concat(rows.map((r) => [
+      r.uid, r.username, r.full_name, r.email, r.email_verified_at ? 'yes' : 'no', r.country_code, r.phone,
+      r.company_name, r.city, r.state, r.country, r.status, r.created_at,
+    ].map(cell).join(',')));
+    await adminLog(req.session.admin, 'customers_export', 'user', null, `${rows.length} rows`, req);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="kryofalcon-customers-${new Date().toISOString().slice(0, 10)}.csv"`);
+    res.send(lines.join('\n'));
   } catch (err) { next(err); }
 });
 
 router.get('/customers/:id', requirePermission('customers.view'), async (req, res, next) => {
   try {
     const customer = await db.one(
-      `SELECT u.*, p.full_name, p.phone, p.company_name, p.website, p.gstin, c.name AS category_name, c.slug AS category_slug
+      `SELECT u.*, p.full_name, p.first_name, p.last_name, p.phone, p.country_code, p.avatar_path,
+              p.company_name, p.website, p.gstin, p.address_line1, p.address_line2, p.city, p.state, p.country, p.pincode,
+              c.name AS category_name, c.slug AS category_slug
        FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id
        LEFT JOIN customer_categories c ON c.id = p.category_id WHERE u.id = ?`,
       [req.params.id]

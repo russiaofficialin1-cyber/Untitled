@@ -383,6 +383,60 @@
     new FormData(f).forEach(function (v, k) { d[k] = v; });
     return d;
   }, 'Profile updated.');
+
+  /* ------------------------- avatar & UID helpers ------------------------ */
+
+  var avatarForm = $('avatar-form');
+  if (avatarForm) {
+    avatarForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = avatarForm.querySelector('button[type="submit"], button:not([type])');
+      if (btn) btn.disabled = true;
+      var res = $('avatar-result');
+      req('POST', '/api/account/me/avatar', new FormData(avatarForm), true)
+        .then(function () { if (res) res.textContent = 'Photo updated — reload to see it.'; location.reload(); })
+        .catch(function (err) { if (res) res.textContent = err.message; if (btn) btn.disabled = false; });
+    });
+    var removeAvatar = $('avatar-remove');
+    if (removeAvatar) {
+      removeAvatar.addEventListener('click', function () {
+        if (!confirm('Remove your profile photo?')) return;
+        req('DELETE', '/api/account/me/avatar').then(function () { location.reload(); })
+          .catch(function (err) { alert(err.message); });
+      });
+    }
+  }
+
+  var usernameInput = $('profile-username');
+  var usernameHint = $('username-hint');
+  if (usernameInput && usernameHint) {
+    var timer = null;
+    usernameInput.addEventListener('input', function () {
+      clearTimeout(timer);
+      var value = usernameInput.value.trim();
+      if (!value) { usernameHint.textContent = 'Optional — leave blank to keep no username.'; return; }
+      timer = setTimeout(function () {
+        req('GET', '/api/account/username-available?u=' + encodeURIComponent(value))
+          .then(function (j) {
+            usernameHint.textContent = j.available ? '✓ Username is available.' : ('✗ ' + (j.reason || 'Username is not available.'));
+          })
+          .catch(function () { usernameHint.textContent = ''; });
+      }, 400);
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var value = btn.getAttribute('data-copy') || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(function () {
+          var old = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(function () { btn.textContent = old; }, 1500);
+        });
+      }
+    });
+  });
   bindForm('support-form', 'sup-result', function (f) {
     var d = {};
     new FormData(f).forEach(function (v, k) { d[k] = v; });

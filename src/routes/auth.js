@@ -12,6 +12,8 @@ const cryptoLib = require('../lib/crypto');
 const { validate, str, email: vEmail, ValidationError } = require('../middleware/validate');
 const { otpLimiter, loginLimiter, adminLoginLimiter } = require('../middleware/security');
 const { audit, adminLog } = require('../lib/utils');
+const countries = require('../lib/countries');
+const { generateUniqueUid, isValidUsername, isUsernameAvailable } = require('../lib/uid');
 const logger = require('../logger');
 
 const router = express.Router();
@@ -27,12 +29,18 @@ router.get('/login', (req, res) => {
 
 router.get('/register', (req, res) => {
   if (req.session.userId) return res.redirect('/dashboard');
-  res.render('site/register', { title: 'Create Account' });
+  res.render('site/register', { title: 'Create Account', countries });
 });
 
 router.get('/verify-email', (req, res) => {
   const email = String(req.query.email || '').toLowerCase();
-  res.render('site/verify-email', { title: 'Verify Email', email });
+  // Test mode only (no SMTP provider configured): the code is shown on screen
+  // so the registration flow can be completed without a live mail provider.
+  const testCode = req.session.testOtp && req.session.testOtp.email === email
+    ? req.session.testOtp.code
+    : null;
+  delete req.session.testOtp;
+  res.render('site/verify-email', { title: 'Verify Email', email, testCode });
 });
 
 router.get('/forgot-password', (req, res) => {
@@ -61,7 +69,7 @@ async function issueOtp(email, purpose, userId) {
   const url = purpose === 'registration'
     ? `${config.app.url}/verify-email?email=${encodeURIComponent(email)}`
     : `${config.app.url}/forgot-password`;
-  await emailLib.sendMail({
+  const mail = await emailLib.sendMail({
     to: email,
     ...emailLib.brandLayout(
       purpose === 'registration' ? 'Verify your email' : 'Password reset code',
@@ -72,7 +80,9 @@ async function issueOtp(email, purpose, userId) {
       purpose === 'registration' ? url : null
     ),
   });
-  return code; // returned only for dev-log testing paths; never rendered to users in production
+  // `simulated` is true when no SMTP provider is configured. Only then may the
+  // route expose the code on the verification page, clearly marked as a test.
+  return { code, simulated: !!(mail && mail.simulated) };
 }
 
 router.post('/register', otpLimiter, async (req, res, next) => {
@@ -86,16 +96,50 @@ router.post('/register', otpLimiter, async (req, res, next) => {
         if (!/[a-zA-Z]/.test(s) || !/[0-9]/.test(s)) return { error: 'must contain letters and numbers' };
         return { value: s };
       },
-      full_name: (v) => str(v, { max: 160, min: 2, required: true }),
+      confirm_password: (v) => ({ value: String(v || '') }),
+      full_name: (v) => str(v, { max: 160 }),
+      first_name: (v) => str(v, { max: 80 }),
+      last_name: (v) => str(v, { max: 80 }),
       phone: require('../middleware/validate').phone,
+      phone_country_code: (v) => {
+        const s = String(v || '+91').trim();
+        if (!/^\+\d{1,4}$/.test(s)) return { error: 'valid country calling code' };
+        return { value: s };
+      },
       company_name: (v) => str(v, { max: 190 }),
       category: (v) => str(v, { max: 80 }),
+      username: (v) => str(v, { max: 30 }),
+      address_line1: (v) => str(v, { max: 255 }),
+      address_line2: (v) => str(v, { max: 255 }),
+      city: (v) => str(v, { max: 120 }),
+      state: (v) => str(v, { max: 120 }),
+      country: (v) => str(v, { max: 120 }),
+      pincode: (v) => str(v, { max: 20 }),
     });
+
+    const fullName = (data.full_name || [data.first_name, data.last_name].filter(Boolean).join(' ') || '').trim();
+    if (!fullName) throw new ValidationError({ full_name: 'enter your first and last name' });
+    if (data.confirm_password && data.confirm_password !== data.password) {
+      throw new ValidationError({ confirm_password: 'passwords do not match' });
+    }
+
+    let username = null;
+    if (data.username) {
+      const candidate = data.username.toLowerCase();
+      if (!isValidUsername(candidate)) {
+        throw new ValidationError({ username: '3–30 letters, numbers, dot, dash or underscore; start and end with a letter or number' });
+      }
+      if (!(await isUsernameAvailable(candidate))) {
+        throw new ValidationError({ username: 'that username is already taken' });
+      }
+      username = candidate;
+    }
 
     const existing = await db.one('SELECT id, status FROM users WHERE email = ? AND deleted_at IS NULL', [data.email]);
     if (existing) {
       if (existing.status === 'pending') {
-        await issueOtp(data.email, 'registration', existing.id);
+        const otp = await issueOtp(data.email, 'registration', existing.id);
+        if (otp.simulated) req.session.testOtp = { email: data.email, code: otp.code };
         req.session.notice = { type: 'info', text: 'An account with that email is awaiting verification — we sent a new code.' };
         return res.redirect(`/verify-email?email=${encodeURIComponent(data.email)}`);
       }
@@ -103,17 +147,32 @@ router.post('/register', otpLimiter, async (req, res, next) => {
     }
 
     const hash = await bcrypt.hash(data.password, 12);
+    const uid = await generateUniqueUid();
     const [result] = await db.query(
-      'INSERT INTO users (email, password_hash, status) VALUES (?, ?, ?)',
-      [data.email, hash, 'pending']
+      'INSERT INTO users (email, uid, username, password_hash, status) VALUES (?, ?, ?, ?, ?)',
+      [data.email, uid, username, hash, 'pending']
     );
     const userId = result.insertId;
     await db.query(
-      `INSERT INTO user_profiles (user_id, full_name, phone, company_name, category_id) VALUES (?, ?, ?, ?, (
-         SELECT id FROM customer_categories WHERE slug = ? LIMIT 1))`,
-      [userId, data.full_name, data.phone || null, data.company_name || null, data.category || null]
+      `INSERT INTO user_profiles
+        (user_id, full_name, first_name, last_name, phone, country_code, company_name, category_id,
+         address_line1, address_line2, city, state, country, pincode)
+       VALUES (?, ?, ?, ?, ?, ?, ?, (SELECT id FROM customer_categories WHERE slug = ? LIMIT 1), ?, ?, ?, ?, ?, ?)`,
+      [userId, fullName, data.first_name || null, data.last_name || null, data.phone || null,
+        data.phone_country_code || '+91', data.company_name || null, data.category || null,
+        data.address_line1 || null, data.address_line2 || null, data.city || null,
+        data.state || null, data.country || null, data.pincode || null]
     );
-    await issueOtp(data.email, 'registration', userId);
+    if (data.address_line1 && data.city) {
+      await db.query(
+        `INSERT INTO user_addresses (user_id, label, contact_name, phone, address_line1, address_line2, city, state, pincode, is_default)
+         VALUES (?, 'Home', ?, ?, ?, ?, ?, ?, ?, 1)`,
+        [userId, fullName, data.phone || null, data.address_line1, data.address_line2 || null,
+          data.city, data.state || 'Uttar Pradesh', data.pincode || '000000']
+      );
+    }
+    const otp = await issueOtp(data.email, 'registration', userId);
+    if (otp.simulated) req.session.testOtp = { email: data.email, code: otp.code };
     await audit({ actorType: 'customer', actorId: userId, actorEmail: data.email, action: 'register', summary: 'Customer registered (pending verification)', ip: clientIp(req) });
     req.session.notice = { type: 'success', text: 'Almost there — enter the verification code we emailed you.' };
     res.redirect(`/verify-email?email=${encodeURIComponent(data.email)}`);
@@ -148,6 +207,7 @@ router.post('/verify-email', otpLimiter, async (req, res, next) => {
 
     await db.query('UPDATE email_otps SET consumed_at = UTC_TIMESTAMP() WHERE id = ?', [otp.id]);
     await db.query("UPDATE users SET status = 'active', email_verified_at = UTC_TIMESTAMP() WHERE email = ?", [email]);
+    delete req.session.testOtp;
     const user = await db.one('SELECT id, email FROM users WHERE email = ?', [email]);
 
     await new Promise((resolve) => req.session.regenerate(() => resolve()));
@@ -174,7 +234,8 @@ router.post('/resend-otp', otpLimiter, async (req, res, next) => {
     const user = await db.one('SELECT id, status FROM users WHERE email = ? AND deleted_at IS NULL', [email]);
     if (!user) throw new ValidationError({ email: 'no account with this email' });
     if (user.status === 'active') return res.redirect('/login');
-    await issueOtp(email, 'registration', user.id);
+    const otp = await issueOtp(email, 'registration', user.id);
+    if (otp.simulated) req.session.testOtp = { email, code: otp.code };
     req.session.notice = { type: 'info', text: 'A new verification code has been emailed.' };
     res.redirect(`/verify-email?email=${encodeURIComponent(email)}`);
   } catch (err) { next(err); }

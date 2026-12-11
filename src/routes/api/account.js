@@ -8,6 +8,7 @@ const config = require('../../config');
 const { requireCustomer } = require('../../middleware/auth');
 const { validate, str, email: vEmail, phone: vPhone, pincode: vPin, int: vInt, sanitizeText } = require('../../middleware/validate');
 const { audit, inr, canTransition } = require('../../lib/utils');
+const { isValidUsername, isUsernameAvailable } = require('../../lib/uid');
 const { quotationPdf, invoicePdf } = require('../../lib/pdf');
 const { upload, verifyUpload } = require('../../middleware/uploads');
 const emailLib = require('../../lib/email');
@@ -21,7 +22,7 @@ function uid(req) { return req.session.userId; }
 
 router.get('/me', async (req, res, next) => {
   try {
-    const user = await db.one('SELECT id, email, status, created_at, last_login_at FROM users WHERE id = ?', [uid(req)]);
+    const user = await db.one('SELECT id, uid, username, email, status, email_verified_at, created_at, last_login_at FROM users WHERE id = ?', [uid(req)]);
     const profile = await db.one(
       `SELECT p.*, c.name AS category_name FROM user_profiles p
        LEFT JOIN customer_categories c ON c.id = p.category_id WHERE p.user_id = ?`, [uid(req)]);
@@ -29,23 +30,95 @@ router.get('/me', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+/** Username availability check (signed-in customers only). */
+router.get('/username-available', async (req, res, next) => {
+  try {
+    const candidate = String(req.query.u || '').trim().toLowerCase();
+    if (!isValidUsername(candidate)) {
+      return res.json({ ok: true, available: false, reason: '3–30 letters, numbers, dot, dash or underscore; start and end with a letter or number' });
+    }
+    res.json({ ok: true, available: await isUsernameAvailable(candidate, uid(req)) });
+  } catch (err) { next(err); }
+});
+
 router.put('/me', async (req, res, next) => {
   try {
     const data = validate(req.body, {
       full_name: (v) => str(v, { max: 160, min: 2, required: true }),
+      first_name: (v) => str(v, { max: 80 }),
+      last_name: (v) => str(v, { max: 80 }),
+      username: (v) => str(v, { max: 30 }),
       phone: vPhone,
+      country_code: (v) => {
+        const s = String(v || '+91').trim();
+        if (!/^\+\d{1,4}$/.test(s)) return { error: 'valid country calling code' };
+        return { value: s };
+      },
       company_name: (v) => str(v, { max: 190 }),
       website: (v) => str(v, { max: 190 }),
       category: (v) => str(v, { max: 80 }),
+      address_line1: (v) => str(v, { max: 255 }),
+      address_line2: (v) => str(v, { max: 255 }),
+      city: (v) => str(v, { max: 120 }),
+      state: (v) => str(v, { max: 120 }),
+      country: (v) => str(v, { max: 120 }),
+      pincode: (v) => str(v, { max: 20 }),
     });
+
+    if (data.username) {
+      const candidate = data.username.toLowerCase();
+      if (!isValidUsername(candidate)) {
+        return res.status(422).json({ ok: false, error: 'Username: 3–30 letters, numbers, dot, dash or underscore; start and end with a letter or number.' });
+      }
+      if (!(await isUsernameAvailable(candidate, uid(req)))) {
+        return res.status(409).json({ ok: false, error: 'That username is already taken.' });
+      }
+      await db.query('UPDATE users SET username = ? WHERE id = ?', [candidate, uid(req)]);
+    }
+
     await db.query(
-      `INSERT INTO user_profiles (user_id, full_name, phone, company_name, website, category_id)
-       VALUES (?, ?, ?, ?, ?, (SELECT id FROM customer_categories WHERE slug = ? LIMIT 1))
-       ON DUPLICATE KEY UPDATE full_name = VALUES(full_name), phone = VALUES(phone),
-         company_name = VALUES(company_name), website = VALUES(website), category_id = VALUES(category_id)`,
-      [uid(req), data.full_name, data.phone || null, data.company_name || null, data.website || null, data.category || null]
+      `INSERT INTO user_profiles (user_id, full_name, first_name, last_name, phone, country_code, company_name, website, category_id,
+         address_line1, address_line2, city, state, country, pincode)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, (SELECT id FROM customer_categories WHERE slug = ? LIMIT 1), ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE full_name = VALUES(full_name), first_name = VALUES(first_name), last_name = VALUES(last_name),
+         phone = VALUES(phone), country_code = VALUES(country_code), company_name = VALUES(company_name), website = VALUES(website),
+         category_id = VALUES(category_id), address_line1 = VALUES(address_line1), address_line2 = VALUES(address_line2),
+         city = VALUES(city), state = VALUES(state), country = VALUES(country), pincode = VALUES(pincode)`,
+      [uid(req), data.full_name, data.first_name || null, data.last_name || null, data.phone || null,
+        data.country_code || '+91', data.company_name || null, data.website || null, data.category || null,
+        data.address_line1 || null, data.address_line2 || null, data.city || null, data.state || null,
+        data.country || null, data.pincode || null]
     );
     await audit({ actorType: 'customer', actorId: uid(req), action: 'profile_update', ip: req.ip });
+    res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+
+/* ------------------------------ Profile photo ------------------------------ */
+
+router.post('/me/avatar', (req, res, next) => {
+  upload.single('avatar')(req, res, async (err) => {
+    if (err) return res.status(422).json({ ok: false, error: err.message });
+    try {
+      if (!req.file) return res.status(422).json({ ok: false, error: 'Choose an image file.' });
+      await verifyUpload({ allowed: ['image'], purpose: 'avatar' })(req, res, async (e) => {
+        if (e) throw e;
+        await db.query(
+          `INSERT INTO user_profiles (user_id, avatar_path) VALUES (?, ?)
+           ON DUPLICATE KEY UPDATE avatar_path = VALUES(avatar_path)`,
+          [uid(req), req.file.relPath]
+        );
+        await audit({ actorType: 'customer', actorId: uid(req), action: 'avatar_update', ip: req.ip });
+        res.json({ ok: true, path: req.file.relPath });
+      });
+    } catch (e) { next(e); }
+  });
+});
+
+router.delete('/me/avatar', async (req, res, next) => {
+  try {
+    await db.query('UPDATE user_profiles SET avatar_path = NULL WHERE user_id = ?', [uid(req)]);
+    await audit({ actorType: 'customer', actorId: uid(req), action: 'avatar_remove', ip: req.ip });
     res.json({ ok: true });
   } catch (err) { next(err); }
 });

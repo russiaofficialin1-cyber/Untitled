@@ -49,7 +49,8 @@ router.get('/studio', async (req, res, next) => {
 router.get('/dashboard', requireCustomer, async (req, res, next) => {
   try {
     const userId = req.session.userId;
-    const [profile, counts, recentNotices] = await Promise.all([
+    const [user, profile, counts, recentNotices] = await Promise.all([
+      db.one('SELECT id, uid, username, email, status, email_verified_at, created_at FROM users WHERE id = ?', [userId]),
       db.one(
         `SELECT p.*, c.name AS category_name FROM user_profiles p
          LEFT JOIN customer_categories c ON c.id = p.category_id WHERE p.user_id = ?`, [userId]),
@@ -70,7 +71,7 @@ router.get('/dashboard', requireCustomer, async (req, res, next) => {
     ]);
     res.render('account/dashboard', {
       title: 'My Dashboard',
-      profile, counts, recentNotices,
+      user, profile, counts, recentNotices,
       tab: null,
     });
   } catch (err) { next(err); }
@@ -82,7 +83,7 @@ router.get('/dashboard/:a/:b?', requireCustomer, (req, res) => {
   const id = req.params.b ? parseInt(req.params.b, 10) : null;
   res.render('account/dashboard', {
     title: 'My Dashboard',
-    profile: null, counts: {}, recentNotices: [],
+    user: null, profile: null, counts: {}, recentNotices: [],
     tab: tab || null, tabId: id,
   });
 });

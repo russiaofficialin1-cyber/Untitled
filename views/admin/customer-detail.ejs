@@ -3,7 +3,8 @@
 <div class="admin-page-head">
   <div>
     <h1><%= customer.full_name || customer.email %></h1>
-    <p class="muted"><%= customer.email %> · joined <%= fmtDate(customer.created_at) %>
+    <p class="muted"><code><%= customer.uid || '—' %></code><%= customer.username ? ' · @' + customer.username : '' %> · <%= customer.email %>
+      · joined <%= fmtDate(customer.created_at) %>
       <% if (customer.last_login_at) { %> · last login <%= fmtDateTime(customer.last_login_at) %><% } %></p>
   </div>
   <div class="admin-head-actions">
@@ -16,8 +17,12 @@
   <div class="admin-form-card">
     <h3>Profile</h3>
     <table class="kv-table">
+      <tr><th>UID</th><td><code><%= customer.uid || '—' %></code></td></tr>
+      <tr><th>Username</th><td><%= customer.username ? '@' + customer.username : '—' %></td></tr>
+      <tr><th>Email verified</th><td><%= customer.email_verified_at ? fmtDateTime(customer.email_verified_at) : 'not verified' %></td></tr>
       <tr><th>Company</th><td><%= customer.company_name || '—' %></td></tr>
-      <tr><th>Phone</th><td><%= customer.phone || '—' %></td></tr>
+      <tr><th>Phone</th><td><%= customer.phone ? ((customer.country_code || '') + ' ' + customer.phone) : '—' %></td></tr>
+      <tr><th>Address</th><td><%= [customer.address_line1, customer.address_line2, customer.city, customer.state, customer.country, customer.pincode].filter(Boolean).join(', ') || '—' %></td></tr>
       <tr><th>Website</th><td><%= customer.website || '—' %></td></tr>
       <tr><th>GSTIN</th><td><%= customer.gstin || '—' %></td></tr>
       <tr><th>Category</th><td><%= customer.category_name || '—' %></td></tr>
@@ -57,7 +62,7 @@
       <% addresses.forEach(function(a) { %>
         <div class="address-card">
           <strong><%= a.label || 'Address' %><%= a.is_default ? ' · default' : '' %></strong>
-          <div><%= [a.line1, a.line2, a.city, a.state, a.pincode].filter(Boolean).join(', ') %></div>
+          <div><%= [a.address_line1, a.address_line2, a.city, a.state, a.pincode].filter(Boolean).join(', ') %></div>
           <small class="muted"><%= a.phone || '' %></small>
         </div>
       <% }) %>
