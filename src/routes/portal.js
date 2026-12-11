@@ -16,7 +16,9 @@ const router = express.Router();
 router.get('/studio', async (req, res, next) => {
   try {
     const [sizes, variants, categories, settings] = await Promise.all([
-      db.all('SELECT id, name, slug, volume_ml, badge_text, mockup_height, label_width_mm, label_height_mm FROM bottle_sizes WHERE is_active = 1 ORDER BY sort_order'),
+      db.all(`SELECT id, name, slug, volume_ml, badge_text, mockup_height, label_width_mm, label_height_mm,
+                     image_path, image_status, bottles_per_carton, description
+              FROM bottle_sizes WHERE is_active = 1 ORDER BY sort_order`),
       db.all('SELECT id, variant_kind, name, value, bottle_size_id FROM bottle_variants WHERE is_active = 1 ORDER BY sort_order'),
       db.all('SELECT id, name, slug FROM template_categories WHERE is_active = 1 ORDER BY sort_order'),
       db.one("SELECT setting_value FROM system_settings WHERE setting_key = 'design_config'"),

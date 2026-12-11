@@ -237,6 +237,13 @@
     <div class="studio-stage">
       <div id="studio-stage-inner" class="studio-stage-inner">
 
+        <div id="bottle-image-ref" class="bottle-image-ref" hidden style="text-align:center;margin-bottom:0.8rem">
+          <img id="bottle-image-ref-img" alt="" style="max-height:220px;max-width:100%;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))">
+          <p id="bottle-image-ref-status" class="form-note"></p>
+        </div>
+        <div id="bottle-image-map" hidden
+             data-map="<%= JSON.stringify(sizes.reduce(function (acc, s) { acc[s.id] = { path: s.image_path, status: s.image_status, name: s.name }; return acc; }, {})) %>"></div>
+
         <div id="bottle-view" class="bottle-view">
           <div id="bottle-front" class="bottle-face">
             <div id="bottle-svg-wrap"></div>
@@ -292,6 +299,7 @@
 
 <link rel="stylesheet" href="/css/studio.css?v=1">
 <script src="/js/vendor/JsBarcode.all.min.js" defer></script>
+<script src="/js/studio/bottle-image.js" defer></script>
 <script src="/js/studio/engine.js" defer></script>
 <script src="/js/studio/app.js" defer></script>
 

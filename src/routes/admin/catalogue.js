@@ -256,6 +256,44 @@ router.post('/bottle-sizes/save', requirePermission('products.edit'), async (req
   } catch (err) { next(err); }
 });
 
+/* Real bottle photograph + production-ready status for one size. */
+router.post('/bottle-sizes/:id/image', requirePermission('products.edit'), (req, res, next) => {
+  upload.single('image')(req, res, async (err) => {
+    if (err) { flash(req, err.message, 'error'); return res.redirect('/admin/bottle-sizes'); }
+    try {
+      const status = ['awaiting_image', 'uploaded', 'verified', 'disabled'].includes(req.body.image_status)
+        ? req.body.image_status : 'uploaded';
+      if (!req.file && !req.body.remove_image) {
+        const [r] = await db.query(
+          `UPDATE bottle_sizes SET image_status = ?, image_verified_at = IF(? = 'verified', UTC_TIMESTAMP(), NULL) WHERE id = ? AND deleted_at IS NULL`,
+          [status, status, req.params.id]
+        );
+        if (!r.affectedRows) { flash(req, 'Bottle size not found.', 'error'); return res.redirect('/admin/bottle-sizes'); }
+        await adminLog(req.session.admin, 'bottle_image_status', 'bottle_size', req.params.id, status, req);
+        flash(req, 'Bottle image status saved.');
+        return res.redirect('/admin/bottle-sizes');
+      }
+      if (req.body.remove_image) {
+        await db.query("UPDATE bottle_sizes SET image_path = NULL, image_status = 'awaiting_image', image_verified_at = NULL WHERE id = ?", [req.params.id]);
+        await adminLog(req.session.admin, 'bottle_image_remove', 'bottle_size', req.params.id, 'removed', req);
+        flash(req, 'Bottle image removed — the size now shows an image-pending message.');
+        return res.redirect('/admin/bottle-sizes');
+      }
+      await verifyUpload({ allowed: ['image'], purpose: 'bottle-image' })(req, res, async (e) => {
+        if (e) { flash(req, e.message || 'Upload failed.', 'error'); return res.redirect('/admin/bottle-sizes'); }
+        const publicPath = '/uploads/' + req.file.relPath.replace(/^uploads\//, '');
+        await db.query(
+          `UPDATE bottle_sizes SET image_path = ?, image_status = ?, image_verified_at = IF(? = 'verified', UTC_TIMESTAMP(), NULL) WHERE id = ?`,
+          [publicPath, status, status, req.params.id]
+        );
+        await adminLog(req.session.admin, 'bottle_image_upload', 'bottle_size', req.params.id, publicPath, req);
+        flash(req, 'Bottle photograph saved for this size.');
+        res.redirect('/admin/bottle-sizes');
+      });
+    } catch (e) { next(e); }
+  });
+});
+
 router.post('/bottle-sizes/:id/delete', requirePermission('products.delete'), async (req, res, next) => {
   try {
     await db.query('UPDATE bottle_sizes SET deleted_at = UTC_TIMESTAMP(), is_active = 0 WHERE id = ?', [req.params.id]);

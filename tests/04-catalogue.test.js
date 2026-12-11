@@ -43,20 +43,20 @@ test('admin can add and archive a bottle size without code changes', async () =>
   assert.equal(h.locationOf(await h.adminLogin(admin)), '/admin');
 
   const save = await admin.post('/admin/bottle-sizes/save', {
-    form: { name: 'QA 750 ml', slug: `qa750${h.UNIQUE}`, volume_ml: '750', badge_text: 'QA', sort_order: '95', is_active: 'on' },
+    form: { name: 'QA 600 ml', slug: `qa600${h.UNIQUE}`, volume_ml: '600', badge_text: 'QA', sort_order: '96', is_active: 'on' },
   });
   assert.equal(save.status, 302);
-  const row = await db.one('SELECT id, is_active FROM bottle_sizes WHERE slug = ?', [`qa750${h.UNIQUE}`]);
+  const row = await db.one('SELECT id, is_active FROM bottle_sizes WHERE slug = ?', [`qa600${h.UNIQUE}`]);
   assert.ok(row && row.is_active === 1);
 
   // Immediately visible to the Studio API — no code changes.
   const meta = await h.newClient().get('/api/studio/meta', { json: true });
-  assert.ok(meta.body.sizes.some((s) => s.volume_ml === 750), 'new size visible in Studio meta');
+  assert.ok(meta.body.sizes.some((s) => s.volume_ml === 600), 'new size visible in Studio meta');
 
   const del = await admin.post(`/admin/bottle-sizes/${row.id}/delete`, {});
   assert.equal(del.status, 302);
   const after = await h.newClient().get('/api/studio/meta', { json: true });
-  assert.ok(!after.body.sizes.some((s) => s.volume_ml === 750), 'archived size hidden again');
+  assert.ok(!after.body.sizes.some((s) => s.volume_ml === 600), 'archived size hidden again');
   const archived = await db.one('SELECT deleted_at FROM bottle_sizes WHERE id = ?', [row.id]);
   assert.ok(archived.deleted_at, 'soft-deleted, not dropped');
 });

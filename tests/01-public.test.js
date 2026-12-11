@@ -45,14 +45,14 @@ test('customer dashboard redirects anonymous visitors to login', async () => {
   assert.equal(h.locationOf(res), '/login');
 });
 
-test('studio meta exposes exactly the three initial bottle sizes and 24 template categories', async () => {
+test('studio meta exposes the five configured bottle sizes and 24 template categories', async () => {
   const c = h.newClient();
   const res = await c.get('/api/studio/meta', { json: true });
   assert.equal(res.status, 200);
   const body = res.body;
   assert.ok(body.ok);
   const volumes = body.sizes.map((s) => s.volume_ml);
-  assert.deepEqual(volumes, [250, 500, 1000], 'only 250ml/500ml/1L initially');
+  assert.deepEqual([...volumes].sort((a, b) => a - b), [200, 250, 500, 750, 1000], '200/250/500/750/1L configured');
   assert.equal(body.categories.length, 24, '24 template categories');
   assert.equal(body.palette.navy, '#0a1b33');
   assert.ok(body.fonts.length >= 5);

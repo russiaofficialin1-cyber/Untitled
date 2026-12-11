@@ -2,8 +2,8 @@
 
 <div class="admin-page-head">
   <div>
-    <h1>Bottle Sizes &amp; Variants</h1>
-    <p class="muted">Add sizes here and they appear in the Studio and catalogue immediately — no code changes.</p>
+    <h1>Bottle Sizes &amp; Images</h1>
+    <p class="muted">Real product photographs and production status for every size. 200 ml and 750 ml stay pending until the owner supplies photographs and dimensions.</p>
   </div>
   <div class="admin-head-actions"><a class="btn btn-outline btn-sm" href="/admin/variants">Shapes, caps &amp; label formats →</a></div>
 </div>
@@ -35,14 +35,24 @@
     <h3>Configured sizes</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Size</th><th>Volume</th><th>Label (mm)</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>Image</th><th>Size</th><th>Photo status</th><th>Carton</th><th>Label (mm)</th><th></th></tr></thead>
         <tbody>
           <% sizes.forEach(function(s) { %>
             <tr>
+              <td>
+                <% if (s.image_path) { %>
+                  <img src="<%= s.image_path %>" alt="<%= s.name %>" style="width:46px;height:64px;object-fit:contain;background:#0b1524;border-radius:6px">
+                <% } else { %>
+                  <span class="pill pill-gold">pending</span>
+                <% } %>
+              </td>
               <td><strong><%= s.name %></strong><br><small class="muted"><%= s.badge_text || '' %></small></td>
-              <td><%= s.volume_ml %> ml</td>
+              <td>
+                <span class="pill <%= s.image_status === 'verified' ? 'pill-green' : s.image_status === 'uploaded' ? 'pill-ice' : s.image_status === 'disabled' ? 'pill-red' : 'pill-gold' %>"><%= (s.image_status || 'awaiting_image').replace(/_/g, ' ') %></span>
+                <% if (s.image_verified_at) { %><br><small class="muted">verified <%= fmtDate(s.image_verified_at) %></small><% } %>
+              </td>
+              <td><%= s.bottles_per_carton ? s.bottles_per_carton + ' / carton' : 'pending' %></td>
               <td><%= s.label_width_mm && s.label_height_mm ? s.label_width_mm + ' × ' + s.label_height_mm : 'pending' %></td>
-              <td><span class="pill <%= s.is_active ? 'pill-green' : 'pill-grey' %>"><%= s.is_active ? 'active' : 'inactive' %></span></td>
               <td>
                 <button class="btn btn-navy btn-sm" data-action="size-edit"
                   data-id="<%= s.id %>" data-name="<%= s.name %>" data-slug="<%= s.slug %>"
@@ -52,6 +62,32 @@
                 <form method="POST" action="/admin/bottle-sizes/<%= s.id %>/delete" data-confirm="Archive <%= s.name %>?" style="display:inline">
                   <button class="btn btn-danger btn-sm">Archive</button>
                 </form>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="6" style="background:#f8fafc">
+                <details>
+                  <summary class="muted">Upload / change the real bottle photograph for <%= s.name %></summary>
+                  <form method="POST" action="/admin/bottle-sizes/<%= s.id %>/image" enctype="multipart/form-data" data-busy style="display:flex;gap:0.7rem;flex-wrap:wrap;align-items:flex-end;margin-top:0.6rem">
+                    <div><label>Image (PNG/JPEG/WebP)</label><input type="file" name="image" accept="image/png,image/jpeg,image/webp"></div>
+                    <div>
+                      <label>Photo status</label>
+                      <select name="image_status">
+                        <option value="awaiting_image" <%= s.image_status === 'awaiting_image' ? 'selected' : '' %>>Awaiting image</option>
+                        <option value="uploaded" <%= s.image_status === 'uploaded' ? 'selected' : '' %>>Image uploaded</option>
+                        <option value="verified" <%= s.image_status === 'verified' ? 'selected' : '' %>>Verified</option>
+                        <option value="disabled" <%= s.image_status === 'disabled' ? 'selected' : '' %>>Disabled</option>
+                      </select>
+                    </div>
+                    <button class="btn btn-gold btn-sm">Save photograph</button>
+                  </form>
+                  <% if (s.image_path) { %>
+                    <form method="POST" action="/admin/bottle-sizes/<%= s.id %>/image" data-confirm="Remove this bottle photograph?" style="margin-top:0.4rem">
+                      <input type="hidden" name="remove_image" value="1">
+                      <button class="btn btn-outline btn-sm">Remove photo</button>
+                    </form>
+                  <% } %>
+                </details>
               </td>
             </tr>
           <% }) %>
