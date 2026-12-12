@@ -60,6 +60,7 @@ router.use(async (req, res, next) => {
     { href: '/admin/quality', label: 'Quality & Batches', perm: 'quality.view' },
     { href: '/admin/customers', label: 'User Management', perm: 'customers.view' },
     { href: '/admin/crm', label: 'CRM & Follow-up', perm: 'crm.view' },
+    { href: '/admin/support', label: 'Support Inbox', perm: 'crm.view' },
     { href: '/admin/dealers', label: 'Dealers & Distributors', perm: 'dealers.view' },
     { href: '/admin/cms', label: 'Website Pages', perm: 'cms.view' },
     { href: '/admin/knowledge', label: 'Knowledge Centre', perm: 'knowledge.view' },
@@ -126,6 +127,7 @@ router.use('/knowledge', require('./knowledge'));
 router.use('/videos', require('./videos'));
 router.use('/image-library', require('./mediaLibrary'));
 router.use('/carousel', require('./carousel'));
+router.use('/support', require('./support'));
 router.use('/theme', require('./theme'));
 router.use('/company-profile', require('./companyProfile'));
 router.use('/document-centre', require('./documentCentre'));

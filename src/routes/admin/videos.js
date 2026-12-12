@@ -96,21 +96,24 @@ router.post('/save', requirePermission(['media.create', 'media.edit']), async (r
       caption: data.caption || null,
       sort_order: Number.isFinite(sortOrder) ? sortOrder : 0,
       is_active: req.body.is_active === 'on' || req.body.is_active === '1' ? 1 : 0,
+      autoplay: req.body.autoplay === 'on' || req.body.autoplay === '1' ? 1 : 0,
+      loop_video: req.body.loop_video === 'on' || req.body.loop_video === '1' ? 1 : 0,
+      muted: req.body.muted === 'on' || req.body.muted === '1' ? 1 : 0,
     };
     if (id) {
       await db.query(
         `UPDATE site_videos SET title=?, subtitle=?, section_key=?, file_path=?, poster_path=?, caption=?,
-                sort_order=?, is_active=? WHERE id=?`,
+                sort_order=?, is_active=?, autoplay=?, loop_video=?, muted=? WHERE id=?`,
         [row.title, row.subtitle, row.section_key, row.file_path, row.poster_path, row.caption,
-          row.sort_order, row.is_active, id]
+          row.sort_order, row.is_active, row.autoplay, row.loop_video, row.muted, id]
       );
       await adminLog(req.session.admin, 'site_video_update', 'site_video', id, row.title, req);
       flash(req, 'Film updated.');
     } else {
       const [result] = await db.query(
-        `INSERT INTO site_videos (title, subtitle, section_key, file_path, poster_path, caption, sort_order, is_active)
-         VALUES (?,?,?,?,?,?,?,?)`,
-        [row.title, row.subtitle, row.section_key, row.file_path, row.poster_path, row.caption, row.sort_order, row.is_active]
+        `INSERT INTO site_videos (title, subtitle, section_key, file_path, poster_path, caption, sort_order, is_active, autoplay, loop_video, muted)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+        [row.title, row.subtitle, row.section_key, row.file_path, row.poster_path, row.caption, row.sort_order, row.is_active, row.autoplay, row.loop_video, row.muted]
       );
       await adminLog(req.session.admin, 'site_video_create', 'site_video', result.insertId, row.title, req);
       flash(req, 'Film added.');

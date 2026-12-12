@@ -50,6 +50,9 @@
       <div>
         <label>Visible on the website</label>
         <label class="switch-row"><input type="checkbox" name="is_active" <%= !editing || editing.is_active ? 'checked' : '' %>> Show this film</label>
+        <label class="switch-row"><input type="checkbox" name="autoplay" <%= !editing || editing.autoplay ? 'checked' : '' %>> Start muted when visible</label>
+        <label class="switch-row"><input type="checkbox" name="loop_video" <%= !editing || editing.loop_video ? 'checked' : '' %>> Loop the film</label>
+        <label class="switch-row"><input type="checkbox" name="muted" <%= !editing || editing.muted ? 'checked' : '' %>> Start with sound off</label>
       </div>
       <div class="full" style="display:flex;gap:0.6rem">
         <button class="btn btn-gold"><%= editing ? 'Save changes' : 'Add film' %></button>

@@ -1,22 +1,67 @@
 'use strict';
 /*
- * Website films: one at a time, never an accidental second soundtrack.
- * Native controls handle play/pause; this only pauses the other films and
- * shows a short message when a file cannot be loaded.
+ * Website films.
+ * - Start muted when the section scrolls into view (browser autoplay policy
+ *   allows muted playback; sound needs a user action).
+ * - Only one film plays at a time.
+ * - Pause a film when it leaves the viewport so it does not waste bandwidth.
+ * - The sound button unmutes or mutes the film the visitor is watching.
  */
 (function () {
   var films = Array.prototype.slice.call(document.querySelectorAll('video[data-site-film]'));
   if (!films.length) return;
 
-  films.forEach(function (video) {
-    video.addEventListener('play', function () {
-      films.forEach(function (other) {
-        if (other !== video && !other.paused) other.pause();
-      });
+  function pauseOthers(except) {
+    films.forEach(function (other) {
+      if (other !== except && !other.paused) other.pause();
     });
+  }
+
+  films.forEach(function (video) {
+    var frame = video.closest('.film-frame');
+    var sound = frame ? frame.querySelector('[data-film-sound]') : null;
+    var wantsAutoplay = video.getAttribute('data-autoplay') === '1';
+
+    if (video.getAttribute('data-loop') === '1') video.loop = true;
+
+    video.addEventListener('play', function () {
+      pauseOthers(video);
+      if (sound) sound.setAttribute('aria-pressed', String(!video.muted));
+    });
+
     video.addEventListener('error', function () {
-      var frame = video.closest('.film-frame');
       if (frame) frame.classList.add('film-frame--error');
     });
+
+    if (sound) {
+      sound.addEventListener('click', function () {
+        video.muted = !video.muted;
+        sound.setAttribute('aria-pressed', String(!video.muted));
+        sound.textContent = video.muted ? 'Sound on' : 'Mute';
+        if (!video.paused) return;
+        video.play().catch(function () { /* the visitor can press play */ });
+      });
+    }
+
+    if (!wantsAutoplay) return;
+
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
+            video.muted = true;
+            if (sound) {
+              sound.setAttribute('aria-pressed', 'false');
+              sound.textContent = 'Sound on';
+            }
+            var attempt = video.play();
+            if (attempt && attempt.catch) attempt.catch(function () { /* blocked: controls remain */ });
+          } else if (!video.paused) {
+            video.pause();
+          }
+        });
+      }, { threshold: [0, 0.4, 0.75] });
+      observer.observe(video);
+    }
   });
 })();

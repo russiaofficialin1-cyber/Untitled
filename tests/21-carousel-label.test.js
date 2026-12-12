@@ -93,11 +93,13 @@ test('the wedding film is integrated and the duplicate hotel file is gone', asyn
 });
 
 test('the label reference artwork is shown in the studio, separate from the bottle', async () => {
-  const file = path.resolve('public/media/label/KRYOFALCON-LABEL-DESIGN-01.png.jpeg');
-  assert.ok(fs.existsSync(file), 'label reference exists');
+  const file = path.resolve('public/media/label/KRYOFALCON-LABEL-DESIGN-01.png');
+  assert.ok(fs.existsSync(file), 'label reference exists at the owner\'s exact .png name');
+  const head = fs.readFileSync(file).subarray(0, 8);
+  assert.deepEqual([...head], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'the file is a real PNG, not a renamed JPEG');
   const page = await h.newClient().get('/studio');
   assert.equal(page.status, 200);
   assert.match(page.text, /id="label-reference"/);
-  assert.ok(page.text.includes('/media/label/KRYOFALCON-LABEL-DESIGN-01.png.jpeg'));
+  assert.ok(page.text.includes('/media/label/KRYOFALCON-LABEL-DESIGN-01.png'));
   assert.match(page.text, /not treated as a final print-ready file/i);
 });

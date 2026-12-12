@@ -43,7 +43,7 @@ test('both films are seeded once and point at the served files', async () => {
   assert.ok(paths.includes('/media/video/KRYOFALCON-FIVE-STAR-HOTEL-AD-02.mp4'), 'hotel film row exists');
 });
 
-test('the home page shows both films in their sections, lazily and without autoplay', async () => {
+test('the home page shows both films in their sections, muted autoplay on view and looped', async () => {
   const c = h.newClient();
   const res = await c.get('/');
   assert.equal(res.status, 200);
@@ -61,9 +61,13 @@ test('the home page shows both films in their sections, lazily and without autop
   assert.match(hotelSection, /src="\/media\/video\/KRYOFALCON-FIVE-STAR-HOTEL-AD-02\.mp4"/);
   for (const section of [brandSection, hotelSection]) {
     assert.match(section, /<video[^>]*controls/, 'native play/pause controls');
-    assert.match(section, /preload="none"/, 'no download before the visitor asks');
+    assert.match(section, /preload="none"/, 'no download until the section is near the viewport');
     assert.match(section, /playsinline/);
-    assert.doesNotMatch(section, /autoplay/, 'films must not autoplay');
+    assert.match(section, /data-autoplay="1"/, 'starts when the section becomes visible');
+    assert.match(section, /data-loop="1"/, 'loops continuously');
+    assert.match(section, /\bmuted\b/, 'starts muted so the browser allows autoplay');
+    assert.match(section, /data-film-sound/, 'accessible sound toggle');
+    assert.doesNotMatch(section, /\sautoplay[\s>=]/, 'no sound-on autoplay attribute');
   }
   // The intro film is untouched by this module.
   assert.match(html, /data-intro-video/);

@@ -193,6 +193,7 @@ function createApp() {
   app.use('/api/studio', csrfProtect, require('./routes/api/studio'));
   app.use('/api', csrfProtect, require('./routes/api/catalogue'));
   app.use('/api/account', csrfProtect, require('./routes/api/account'));
+  app.use('/api/support', csrfProtect, require('./routes/api/support'));
   app.use('/admin', require('./routes/admin'));
   app.use('/', require('./routes/knowledge'));
   app.use('/', require('./routes/public'));

@@ -1,12 +1,17 @@
 <%#
   Website film block. Rendered once per active site_videos row.
-  - No autoplay: the visitor presses play (native controls provide play/pause).
-  - preload="none" keeps the page light until the film is requested.
+  - The visitor's browser may start the film muted when the section scrolls
+    into view (owner request). Sound stays off until the visitor presses the
+    sound button; browsers block autoplay with sound.
+  - Only one film plays at a time (see /js/site-videos.js).
+  - preload="none" keeps the page light until the section is near the viewport.
   - The poster is only used when the owner has supplied a real frame.
-  - Object-fit contain keeps the film's original aspect ratio.
 %>
 <% if (typeof video !== 'undefined' && video) { %>
 <% var anchor = filmAnchor || ('film-' + video.id); %>
+<% var autoplay = video.autoplay === 1 || video.autoplay === true; %>
+<% var loopVideo = video.loop_video === 1 || video.loop_video === true; %>
+<% var startMuted = video.muted === 1 || video.muted === true || autoplay; %>
 <section class="section film-section" id="<%= anchor %>" data-film-section>
   <div class="container">
     <div class="section-head center">
@@ -16,11 +21,17 @@
     </div>
     <figure class="film-frame">
       <video class="kfy-film" controls playsinline preload="none"
+             data-autoplay="<%= autoplay ? '1' : '0' %>"
+             data-loop="<%= loopVideo ? '1' : '0' %>"
+             <%= startMuted ? 'muted' : '' %>
              <%= video.poster_path ? 'poster="' + video.poster_path + '"' : '' %>
              data-site-film aria-label="<%= video.title %>">
         <source src="<%= video.file_path %>" type="<%= /\.webm$/i.test(video.file_path) ? 'video/webm' : 'video/mp4' %>">
         <p class="form-note">Your browser cannot play this film. <a href="<%= video.file_path %>">Download the video</a>.</p>
       </video>
+      <button type="button" class="film-sound" data-film-sound aria-pressed="false">
+        <%= startMuted ? 'Sound on' : 'Mute' %>
+      </button>
     </figure>
     <% if (video.caption) { %><figcaption class="film-caption"><%= video.caption %></figcaption><% } %>
   </div>
