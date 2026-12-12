@@ -20,6 +20,7 @@
         <div><label>Badge text</label><input name="badge_text" id="f-badge" maxlength="20" placeholder="750ml"></div>
         <div><label>Label width (mm) <span class="form-note">from manufacturer</span></label><input type="number" step="0.01" min="0" name="label_width_mm" id="f-lw"></div>
         <div><label>Label height (mm)</label><input type="number" step="0.01" min="0" name="label_height_mm" id="f-lh"></div>
+        <div><label>Bottles per carton</label><input type="number" min="1" max="10000" name="bottles_per_carton" id="f-carton" placeholder="Admin decides"></div>
         <div><label>Sort order</label><input type="number" name="sort_order" id="f-sort" value="0"></div>
         <div><label>Status</label><select name="is_active" id="f-active"><option value="1">Active</option><option value="0">Inactive</option></select></div>
         <div class="full" style="display:flex;gap:0.6rem">
@@ -57,7 +58,7 @@
                 <button class="btn btn-navy btn-sm" data-action="size-edit"
                   data-id="<%= s.id %>" data-name="<%= s.name %>" data-slug="<%= s.slug %>"
                   data-volume="<%= s.volume_ml %>" data-badge="<%= s.badge_text || '' %>"
-                  data-lw="<%= s.label_width_mm || '' %>" data-lh="<%= s.label_height_mm || '' %>"
+                  data-lw="<%= s.label_width_mm || '' %>" data-lh="<%= s.label_height_mm || '' %>" data-carton="<%= s.bottles_per_carton || '' %>"
                   data-sort="<%= s.sort_order %>" data-active="<%= s.is_active %>">Edit</button>
                 <form method="POST" action="/admin/bottle-sizes/<%= s.id %>/delete" data-confirm="Archive <%= s.name %>?" style="display:inline">
                   <button class="btn btn-danger btn-sm">Archive</button>

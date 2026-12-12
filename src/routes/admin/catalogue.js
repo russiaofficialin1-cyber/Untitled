@@ -239,16 +239,17 @@ router.post('/bottle-sizes/save', requirePermission('products.edit'), async (req
       badge_text: (v) => str(v, { max: 20 }),
       label_width_mm: vDec({ fallback: null, dp: 2, min: 0 }),
       label_height_mm: vDec({ fallback: null, dp: 2, min: 0 }),
+      bottles_per_carton: vInt({ fallback: null, min: 1, max: 10000 }),
       sort_order: vInt({ fallback: 0 }),
       is_active: (v) => ({ value: v === 'on' || v === '1' ? 1 : 0 }),
     });
     const id = req.body.id ? parseInt(req.body.id, 10) : null;
     if (id) {
-      await db.query('UPDATE bottle_sizes SET name=?, slug=?, volume_ml=?, badge_text=?, label_width_mm=?, label_height_mm=?, sort_order=?, is_active=? WHERE id=?',
-        [data.name, data.slug, data.volume_ml, data.badge_text, data.label_width_mm, data.label_height_mm, data.sort_order, data.is_active, id]);
+      await db.query('UPDATE bottle_sizes SET name=?, slug=?, volume_ml=?, badge_text=?, label_width_mm=?, label_height_mm=?, bottles_per_carton=?, sort_order=?, is_active=? WHERE id=?',
+        [data.name, data.slug, data.volume_ml, data.badge_text, data.label_width_mm, data.label_height_mm, data.bottles_per_carton, data.sort_order, data.is_active, id]);
     } else {
-      await db.query('INSERT INTO bottle_sizes (name, slug, volume_ml, badge_text, label_width_mm, label_height_mm, sort_order, is_active) VALUES (?,?,?,?,?,?,?,?)',
-        [data.name, data.slug, data.volume_ml, data.badge_text, data.label_width_mm, data.label_height_mm, data.sort_order, data.is_active]);
+      await db.query('INSERT INTO bottle_sizes (name, slug, volume_ml, badge_text, label_width_mm, label_height_mm, bottles_per_carton, sort_order, is_active) VALUES (?,?,?,?,?,?,?,?,?)',
+        [data.name, data.slug, data.volume_ml, data.badge_text, data.label_width_mm, data.label_height_mm, data.bottles_per_carton, data.sort_order, data.is_active]);
     }
     await adminLog(req.session.admin, 'bottle_size_save', 'bottle_size', id, data.name, req);
     flash(req, 'Bottle size saved — it is immediately available in the Studio (no code changes needed).');
@@ -398,7 +399,31 @@ router.get('/pricing', requirePermission('products.view'), async (req, res, next
     );
     const coupons = await db.all('SELECT * FROM coupons ORDER BY id DESC LIMIT 10');
     const draftCount = products.filter((p) => p.price_status !== 'published').length;
-    res.render('admin/pricing', { title: 'Pricing & Offers', products, coupons, draftCount, query: req.query });
+    const quoteCfg = await require('../../lib/quotation').getConfig();
+    res.render('admin/pricing', { title: 'Pricing & Offers', products, coupons, draftCount, quoteCfg, query: req.query });
+  } catch (err) { next(err); }
+});
+
+router.post('/pricing/quotation-settings', requirePermission('products.edit'), async (req, res, next) => {
+  try {
+    const data = validate(req.body, {
+      min_cartons: vInt({ required: true, min: 1, max: 100000 }),
+      tax_rate: vDec({ fallback: 0, min: 0, max: 100 }),
+      valid_days: vInt({ required: true, min: 1, max: 365 }),
+      tax_note: (v) => str(v, { max: 190 }),
+    });
+    const value = JSON.stringify({
+      min_cartons: data.min_cartons, tax_rate: data.tax_rate, valid_days: data.valid_days,
+      tax_note: data.tax_note || 'Tax applies only when the Admin sets a rate.',
+    });
+    await db.query(
+      `INSERT INTO system_settings (setting_key, setting_value, group_name, description) VALUES ('quotation_config', ?, 'settings', 'Automatic quotation settings')
+       ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
+      [value]
+    );
+    await adminLog(req.session.admin, 'quotation_settings', 'settings', null, `min ${data.min_cartons} cartons, tax ${data.tax_rate}%`, req);
+    flash(req, 'Quotation settings saved. New quotes use them immediately.');
+    res.redirect('/admin/pricing');
   } catch (err) { next(err); }
 });
 

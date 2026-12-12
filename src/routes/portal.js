@@ -90,6 +90,19 @@ router.get('/dashboard/:a/:b?', requireCustomer, (req, res) => {
   });
 });
 
+/* --------------------------- Quotation page (GET) --------------------------- */
+
+router.get('/quotation', async (req, res, next) => {
+  try {
+    const [sizes, config] = await Promise.all([
+      db.all(`SELECT id, name, volume_ml, bottles_per_carton FROM bottle_sizes
+              WHERE is_active = 1 AND deleted_at IS NULL ORDER BY sort_order`),
+      require('../lib/quotation').getConfig(),
+    ]);
+    res.render('site/quotation', { title: 'Instant Quotation', sizes, config });
+  } catch (err) { next(err); }
+});
+
 /* --------------------------- Enquiry page (GET) --------------------------- */
 
 router.get('/enquiry', async (req, res, next) => {
