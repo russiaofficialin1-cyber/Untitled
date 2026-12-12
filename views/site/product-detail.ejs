@@ -3,7 +3,8 @@
 
 <%
   var sizetext = String(product.slug || '') + ' ' + String(product.size_name || '');
-  var mainArt = /250/.test(sizetext) ? '/img/products/bottle-250ml.svg'
+  var sizePhoto = product.size_image || null;
+  var mainArt = sizePhoto ? sizePhoto : /250/.test(sizetext) ? '/img/products/bottle-250ml.svg'
     : /1\s*(l|litre|liter|000)/i.test(sizetext) ? '/img/products/bottle-1litre.svg'
     : '/img/products/bottle-500ml.svg';
   var gallery = [
@@ -52,7 +53,7 @@
           <% }) %>
         <% } %>
       </div>
-      <p class="form-note center" style="margin-top:0.6rem">Product renders of the KRYOFALCON bottle. Printed label artwork is approved by you before production.</p>
+      <p class="form-note center" style="margin-top:0.6rem"><%= sizePhoto ? 'Real KRYOFALCON product photograph.' : 'Product renders of the KRYOFALCON bottle.' %> Printed label artwork is approved by you before production.</p>
     </div>
 
     <div>
@@ -72,8 +73,8 @@
       <% } %>
 
       <dl class="kv" style="margin:1rem 0">
-        <dt>Minimum order</dt><dd><%= product.moq_units %> bottles</dd>
-        <dt>Carton quantity</dt><dd><%= product.carton_qty %> bottles/carton</dd>
+        <dt>Minimum order</dt><dd><%= product.moq_units ? product.moq_units + ' bottles' : 'Pending confirmation' %></dd>
+        <dt>Carton quantity</dt><dd><%= product.carton_qty ? product.carton_qty + ' bottles/carton' : 'Pending confirmation' %></dd>
         <% if (product.weight_kg_per_carton) { %><dt>Carton weight</dt><dd><%= product.weight_kg_per_carton %> kg</dd><% } %>
         <% if (product.material) { %><dt>Material</dt><dd><%= product.material %></dd><% } %>
         <% if (product.dimensions) { %><dt>Dimensions</dt><dd><%= product.dimensions %></dd><% } %>
@@ -147,7 +148,7 @@
         <% var rs = String(r.slug || '') + ' ' + String(r.size_name || ''); %>
         <a class="card" href="/products/<%= r.slug %>">
           <div class="card-media" style="aspect-ratio:4/5;padding:1rem">
-            <img src="<%= /250/.test(rs) ? '/img/products/bottle-250ml.svg' : /1\s*(l|litre|liter|000)/i.test(rs) ? '/img/products/bottle-1litre.svg' : '/img/products/bottle-500ml.svg' %>" alt="<%= r.name %>" loading="lazy" width="200" height="420">
+            <img src="<%= r.size_image || (/250/.test(rs) ? '/img/products/bottle-250ml.svg' : /1\s*(l|litre|liter|000)/i.test(rs) ? '/img/products/bottle-1litre.svg' : '/img/products/bottle-500ml.svg') %>" alt="<%= r.name %>" loading="lazy" width="200" height="420">
           </div>
           <div class="card-body">
             <h3 class="card-title" style="font-size:0.98rem"><%= r.name %></h3>

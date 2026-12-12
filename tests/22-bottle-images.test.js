@@ -6,17 +6,30 @@ const fs = require('fs');
 const h = require('./helpers');
 const db = h.db;
 
-test('all five bottle sizes exist and 200/750 stay awaiting a real photograph', async () => {
+test('all five bottle sizes exist and 200/750 use the owner photographs', async () => {
   const rows = await db.all('SELECT * FROM bottle_sizes WHERE deleted_at IS NULL ORDER BY volume_ml');
   const volumes = rows.map((r) => Number(r.volume_ml));
   for (const v of [200, 250, 500, 750, 1000]) assert.ok(volumes.includes(v), `missing ${v} ml size`);
 
-  const small = rows.find((r) => Number(r.volume_ml) === 200);
-  const large = rows.find((r) => Number(r.volume_ml) === 750);
-  assert.equal(small.image_status, 'awaiting_image');
-  assert.equal(large.image_status, 'awaiting_image');
-  assert.equal(small.image_path, null);
-  assert.equal(large.image_path, null);
+  const small = rows.find((r) => Number(r.volume_ml) === 200 && r.name === '200 ml');
+  const large = rows.find((r) => Number(r.volume_ml) === 750 && r.name === '750 ml');
+  assert.equal(small.image_status, 'verified');
+  assert.equal(large.image_status, 'verified');
+  assert.equal(small.image_path, '/media/products/KRYOFALCON-PRODUCT-BOTTLE-200ML.jpg');
+  assert.equal(large.image_path, '/media/products/KRYOFALCON-PRODUCT-BOTTLE-750ML.jpg');
+  assert.ok(small.image_verified_at, 'verification date recorded');
+  assert.ok(large.image_verified_at, 'verification date recorded');
+  assert.ok(fs.existsSync('public' + small.image_path), '200 ml photo file exists');
+  assert.ok(fs.existsSync('public' + large.image_path), '750 ml photo file exists');
+});
+
+test('the uploaded owner files keep their original double extension in the repository', () => {
+  for (const f of ['KRYOFALCON-PRODUCT-BOTTLE-200ML.png.jpeg', 'KRYOFALCON-PRODUCT-BOTTLE-750ML.png.jpeg']) {
+    assert.ok(fs.existsSync(f), `${f} is preserved unchanged`);
+    const head = fs.readFileSync(f).subarray(0, 2);
+    assert.equal(head[0], 0xff);
+    assert.equal(head[1], 0xd8, 'real JPEG data, not a renamed file');
+  }
 });
 
 test('the 1 litre size uses the real product photo and 12 bottles per carton', async () => {
@@ -64,6 +77,12 @@ test('admin can upload, verify and remove a bottle photograph', async () => {
   row = await db.one('SELECT image_path, image_status FROM bottle_sizes WHERE id = ?', [size.id]);
   assert.equal(row.image_path, null);
   assert.equal(row.image_status, 'awaiting_image');
+
+  // Restore the owner photograph so the shared test database keeps its real
+  // state for the next test file.
+  await db.query(
+    `UPDATE bottle_sizes SET image_path = '/media/products/KRYOFALCON-PRODUCT-BOTTLE-200ML.jpg',
+       image_status = 'verified', image_verified_at = UTC_TIMESTAMP() WHERE id = ?`, [size.id]);
 });
 
 test('a non-image upload is rejected for a bottle photograph', async () => {

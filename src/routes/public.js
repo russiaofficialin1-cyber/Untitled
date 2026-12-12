@@ -20,7 +20,7 @@ router.get('/', async (req, res, next) => {
   try {
     const [banners, products, featuredTemplates, founders, testimonials, offers, categories, films, carouselItems, carouselRow] = await Promise.all([
       db.all("SELECT * FROM banners WHERE location = 'home_hero' AND status = 'published' AND (publish_at IS NULL OR publish_at <= UTC_TIMESTAMP()) AND (expire_at IS NULL OR expire_at >= UTC_TIMESTAMP()) ORDER BY sort_order LIMIT 5"),
-      db.all('SELECT p.*, bs.name AS size_name, bs.badge_text FROM products p LEFT JOIN bottle_sizes bs ON bs.id = p.bottle_size_id WHERE p.is_available = 1 AND p.deleted_at IS NULL ORDER BY p.is_featured DESC, p.sort_order LIMIT 6'),
+      db.all('SELECT p.*, bs.name AS size_name, bs.badge_text, bs.image_path AS size_image, bs.image_status AS size_image_status FROM products p LEFT JOIN bottle_sizes bs ON bs.id = p.bottle_size_id WHERE p.is_available = 1 AND p.deleted_at IS NULL ORDER BY p.is_featured DESC, p.sort_order LIMIT 6'),
       db.all("SELECT id, name, slug, category_id, thumbnail_svg, is_featured FROM design_templates WHERE status = 'published' ORDER BY is_featured DESC, usage_count DESC, id LIMIT 8"),
       // Placeholder rows stay unpublished until the owner supplies real people
       // and photographs — a public "Founder Name — placeholder" card is not honest.
@@ -65,6 +65,7 @@ router.get('/products', async (req, res, next) => {
     const total = (await db.one(`SELECT COUNT(*) AS c FROM products p LEFT JOIN product_categories c ON c.id = p.category_id WHERE ${where.join(' AND ')}`, params)).c;
     const products = await db.all(
       `SELECT p.*, c.name AS category_name, c.slug AS category_slug, bs.name AS size_name, bs.badge_text,
+              bs.image_path AS size_image, bs.image_status AS size_image_status,
               (SELECT file_path FROM product_media pm WHERE pm.product_id = p.id AND pm.media_type = 'image' ORDER BY pm.is_primary DESC, pm.sort_order LIMIT 1) AS primary_image
        FROM products p
        LEFT JOIN product_categories c ON c.id = p.category_id
@@ -88,6 +89,7 @@ router.get('/products/:slug', async (req, res, next) => {
   try {
     const product = await db.one(
       `SELECT p.*, c.name AS category_name, c.slug AS category_slug, bs.name AS size_name, bs.badge_text, bs.volume_ml,
+              bs.image_path AS size_image, bs.image_status AS size_image_status,
               bs.label_width_mm, bs.label_height_mm
        FROM products p
        LEFT JOIN product_categories c ON c.id = p.category_id
@@ -99,7 +101,10 @@ router.get('/products/:slug', async (req, res, next) => {
     const [media, slabs, related] = await Promise.all([
       db.all('SELECT * FROM product_media WHERE product_id = ? ORDER BY is_primary DESC, sort_order', [product.id]),
       db.all('SELECT * FROM quantity_slabs WHERE product_id = ? ORDER BY min_qty', [product.id]),
-      db.all('SELECT id, name, slug, short_desc, price_status, selling_price FROM products WHERE category_id = ? AND id != ? AND deleted_at IS NULL AND is_available = 1 ORDER BY sort_order LIMIT 4', [product.category_id, product.id]),
+      db.all(`SELECT p.id, p.name, p.slug, p.short_desc, p.price_status, p.selling_price, bs.image_path AS size_image
+              FROM products p LEFT JOIN bottle_sizes bs ON bs.id = p.bottle_size_id
+              WHERE p.category_id = ? AND p.id != ? AND p.deleted_at IS NULL AND p.is_available = 1 ORDER BY p.sort_order LIMIT 4`,
+        [product.category_id, product.id]),
     ]);
     product.specifications = product.specifications
       ? (typeof product.specifications === 'string' ? JSON.parse(product.specifications) : product.specifications)

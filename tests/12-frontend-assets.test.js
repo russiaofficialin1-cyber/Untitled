@@ -81,8 +81,13 @@ test('product artwork ships fitted bottle labels instead of overflowing', async 
 
   // The homepage shows the real bottle renders (product photography), not the
   // old inline vector drawings, so the artwork must be served and fitted.
-  const refs = new Set((res.text.match(/\/img\/products\/bottle-(?:250ml|500ml|1litre)\.svg/g) || []));
-  assert.ok(refs.size >= 3, `home page must show all three bottle sizes (got ${refs.size})`);
+  // Sizes with a real owner photograph show that photo; the other sizes keep
+  // the fitted SVG artwork. Both are acceptable product artwork.
+  const refs = new Set([
+    ...(res.text.match(/\/img\/products\/bottle-(?:250ml|500ml|1litre)\.svg/g) || []),
+    ...(res.text.match(/\/media\/products\/KRYOFALCON-PRODUCT-BOTTLE-[0-9]+ML\.jpg/g) || []),
+  ]);
+  assert.ok(refs.size >= 3, `home page must show every bottle size artwork (got ${refs.size})`);
 
   const GEOM = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, 'img/products/bottle-geometry.json'), 'utf8'));
   for (const key of ['250', '500', '1000']) {

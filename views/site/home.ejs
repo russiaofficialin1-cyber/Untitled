@@ -4,6 +4,7 @@
 <%
   // Product artwork is chosen by size so each bottle keeps its real proportions.
   function bottleImg(p) {
+    if (p && p.size_image) return p.size_image;
     var s = String((p && p.slug) || '') + ' ' + String((p && p.size_name) || '');
     if (/250/.test(s)) return '/img/products/bottle-250ml.svg';
     if (/1\s*(l|litre|liter|000)/i.test(s)) return '/img/products/bottle-1litre.svg';
