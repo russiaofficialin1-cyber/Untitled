@@ -53,7 +53,12 @@ async function readProfile() {
 
 async function labelDimensions(design) {
   if (design.label_width_mm && design.label_height_mm) {
-    return { widthMm: Number(design.label_width_mm), heightMm: Number(design.label_height_mm) };
+    return {
+      widthMm: Number(design.label_width_mm),
+      heightMm: Number(design.label_height_mm),
+      bleedMm: design.label_bleed_mm == null ? null : Number(design.label_bleed_mm),
+      safeMm: design.label_safe_mm == null ? null : Number(design.label_safe_mm),
+    };
   }
   const row = await db.one("SELECT setting_value FROM system_settings WHERE setting_key = 'design_config'");
   let cfg = {};
@@ -61,14 +66,21 @@ async function labelDimensions(design) {
   const slug = String(design.size_slug || '').toLowerCase();
   const map = { '250ml': ['labelWidth250', 'labelHeight250'], '500ml': ['labelWidth500', 'labelHeight500'], '1litre': ['labelWidth1000', 'labelHeight1000'] };
   const keys = map[slug];
-  if (keys && cfg[keys[0]] && cfg[keys[1]]) return { widthMm: Number(cfg[keys[0]]), heightMm: Number(cfg[keys[1]]) };
+  if (keys && cfg[keys[0]] && cfg[keys[1]]) {
+    return {
+      widthMm: Number(cfg[keys[0]]), heightMm: Number(cfg[keys[1]]),
+      bleedMm: cfg[`labelBleed${slug}`] == null ? null : Number(cfg[`labelBleed${slug}`]),
+      safeMm: cfg[`labelSafe${slug}`] == null ? null : Number(cfg[`labelSafe${slug}`]),
+    };
+  }
   return null;
 }
 
 async function loadDesign(id) {
   return db.one(
     `SELECT d.*, u.email AS customer_email, bs.name AS size_name, bs.slug AS size_slug,
-            bs.label_width_mm, bs.label_height_mm
+            bs.label_width_mm, bs.label_height_mm, bs.label_bleed_mm, bs.label_safe_mm,
+            bs.print_spec_status, bs.print_spec_note
      FROM custom_designs d JOIN users u ON u.id = d.user_id
      LEFT JOIN bottle_sizes bs ON bs.id = d.bottle_size_id
      WHERE d.id = ? AND d.deleted_at IS NULL`,
@@ -104,12 +116,25 @@ async function prepare(design) {
   const dims = await labelDimensions(design);
   const contacts = labelLib.findCustomerContact(spec);
   const missing = labelLib.profileIssues(profile);
+  const geometry = labelLib.validateGeometry({
+    widthMm: dims && dims.widthMm,
+    heightMm: dims && dims.heightMm,
+    bleedMm: dims && dims.bleedMm,
+    safeMm: dims && dims.safeMm,
+  });
+  const production = labelLib.productionIssues(profile, {
+    label_width_mm: dims && dims.widthMm,
+    label_height_mm: dims && dims.heightMm,
+    label_bleed_mm: dims && dims.bleedMm,
+    label_safe_mm: dims && dims.safeMm,
+    print_spec_status: design.print_spec_status,
+  }, geometry);
   const values = placeholderValues(spec, design);
   let label = null;
   if (dims) {
     try { label = labelLib.buildLabel(spec, { ...dims, profile, values }); } catch (_) { label = null; }
   }
-  return { spec, profile, dims, contacts, missing, label, values };
+  return { spec, profile, dims, contacts, missing, geometry, production, label, values };
 }
 
 /* --------------------------------- Save ---------------------------------- */
@@ -128,6 +153,10 @@ router.post('/designs/:id/label/save', requirePermission('designs.edit'), async 
     }
     if (state.missing.length) {
       flash(req, `Company profile is incomplete: ${state.missing.join(', ')}. Fill in Settings → Company & label before saving a print-ready label.`, 'error');
+      return res.redirect(`/admin/designs/${design.id}`);
+    }
+    if (!state.geometry.ok) {
+      flash(req, `Label print size is invalid: ${state.geometry.errors.join(' ')} Correct it in Admin → Bottle Sizes. Nothing was saved.`, 'error');
       return res.redirect(`/admin/designs/${design.id}`);
     }
     if (state.contacts.length) {
@@ -158,7 +187,7 @@ router.post('/designs/:id/label/save', requirePermission('designs.edit'), async 
       [design.id, version ? version.id : null, req.session.admin.id, `Label v${versionNo} · ${state.dims.widthMm} × ${state.dims.heightMm} mm`]
     );
     await adminLog(req.session.admin, 'label_save', 'custom_design', design.id, `v${versionNo}`, req);
-    flash(req, `Label v${versionNo} saved as a print-ready PDF (${state.dims.widthMm} × ${state.dims.heightMm} mm).`);
+    flash(req, `Label v${versionNo} saved as a print-ready PDF (${state.dims.widthMm} × ${state.dims.heightMm} mm, ${state.label.bleedMm} mm bleed, ${state.label.safeMm} mm safe area).`);
     res.redirect(`/admin/designs/${design.id}`);
   } catch (err) { next(err); }
 });
@@ -190,6 +219,8 @@ router.get('/designs/:id/label/print', requirePermission('designs.view'), async 
     res.render('admin/label-print', {
       title: `Print label — design #${design.id}`,
       design, label: state.label, dims: state.dims, version: versions[0], versions,
+      sheet: { widthMm: state.label.pageWidthMm, heightMm: state.label.pageHeightMm },
+      raster: labelLib.rasterSize(state.label, 300),
     });
   } catch (err) { next(err); }
 });
@@ -241,20 +272,96 @@ router.post('/designs/:id/label/printed', requirePermission('designs.edit'), asy
   } catch (err) { next(err); }
 });
 
+/* -------------------------- Production approval -------------------------- */
+
+/**
+ * Every check that must pass before the label may go to production.
+ * Technical checks are fixable in the Admin Panel. Owner checks need real
+ * business or print information and are never guessed.
+ */
+async function productionChecks(design, state) {
+  const technical = [...state.geometry.errors];
+  const owner = [...state.production.owner];
+  const blockers = [];
+
+  const artwork = await db.one(
+    'SELECT id, version_no FROM design_versions WHERE design_id = ? AND artwork_file IS NOT NULL ORDER BY version_no DESC LIMIT 1',
+    [design.id]
+  );
+  if (!state.dims) technical.push('Label print size is not configured.');
+  if (!artwork) technical.push('No print-ready PDF has been saved for this design.');
+  if (state.missing.length) technical.push(`Company profile incomplete: ${state.missing.join(', ')}.`);
+  if (state.contacts.length) {
+    technical.push(`Customer contact details in the label text: ${state.contacts.map((c) => `${c.label} “${c.value}”`).join('; ')}.`);
+  }
+  if (!design.locked_at) {
+    blockers.push('The customer has not yet approved and locked the final artwork.');
+  }
+
+  const unique = (list) => [...new Set(list)];
+  const technicalFinal = unique(technical);
+  const ownerFinal = unique([...owner, ...blockers]);
+  return {
+    ok: technicalFinal.length === 0 && ownerFinal.length === 0,
+    technical: technicalFinal,
+    owner: ownerFinal,
+    artwork,
+  };
+}
+
+router.post('/designs/:id/production-approve', requirePermission('designs.edit'), async (req, res, next) => {
+  try {
+    const design = await loadDesign(req.params.id);
+    if (!design) {
+      flash(req, 'Design not found.', 'error');
+      return res.redirect('/admin/designs');
+    }
+    const state = await prepare(design);
+    const checks = await productionChecks(design, state);
+    if (!checks.ok) {
+      const list = [...checks.technical, ...checks.owner].join(' ');
+      flash(req, `Production approval is blocked: ${list}`, 'error');
+      return res.redirect(`/admin/designs/${design.id}`);
+    }
+    await db.query(
+      'UPDATE custom_designs SET production_approved_at = UTC_TIMESTAMP(), production_approved_by = ?, production_check_json = ? WHERE id = ?',
+      [req.session.admin.id, JSON.stringify({
+        label: `${state.dims.widthMm} × ${state.dims.heightMm} mm`,
+        bleedMm: state.label.bleedMm, safeMm: state.label.safeMm,
+        printSpecStatus: design.print_spec_status,
+        artworkVersion: checks.artwork.version_no,
+        checkedAt: new Date().toISOString(),
+      }), design.id]
+    );
+    await db.query(
+      'INSERT INTO design_approvals (design_id, version_id, action, actor_type, actor_id, comments) VALUES (?, ?, "production_approved", "admin", ?, ?)',
+      [design.id, checks.artwork.id, req.session.admin.id, (req.body.note || '').slice(0, 400) || 'All print and legal checks passed']
+    );
+    await adminLog(req.session.admin, 'production_approved', 'custom_design', design.id, `v${checks.artwork.version_no}`, req);
+    flash(req, `Production approved for label v${checks.artwork.version_no} (${state.dims.widthMm} × ${state.dims.heightMm} mm + ${state.label.bleedMm} mm bleed).`);
+    res.redirect(`/admin/designs/${design.id}`);
+  } catch (err) { next(err); }
+});
+
 /** Sanity check used by the design view: what would block a save right now. */
 router.get('/designs/:id/label/status', requirePermission('designs.view'), async (req, res, next) => {
   try {
     const design = await loadDesign(req.params.id);
     if (!design) return res.status(404).json({ ok: false, error: 'Not found.' });
     const state = await prepare(design);
+    const checks = await productionChecks(design, state);
     res.json({
-      ok: !state.missing.length && !state.contacts.length && !!state.dims,
+      ok: !state.missing.length && !state.contacts.length && !!state.dims && state.geometry.ok,
       dimensions: state.dims,
+      geometry: state.geometry,
       missingProfileFields: state.missing,
       customerContactHits: state.contacts,
+      productionReady: checks.ok,
+      productionBlockers: { technical: checks.technical, owner: checks.owner },
     });
   } catch (err) { next(err); }
 });
 
 module.exports = router;
 module.exports.LABEL_ROOT = LABEL_ROOT;
+module.exports.productionChecks = productionChecks;

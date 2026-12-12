@@ -165,7 +165,7 @@
     }
 
     if (action === 'size-edit') {
-      var map = { 'size-id': 'id', 'f-name': 'name', 'f-slug': 'slug', 'f-volume': 'volume', 'f-badge': 'badge', 'f-lw': 'lw', 'f-lh': 'lh', 'f-carton': 'carton', 'f-sort': 'sort', 'f-active': 'active' };
+      var map = { 'size-id': 'id', 'f-name': 'name', 'f-slug': 'slug', 'f-volume': 'volume', 'f-badge': 'badge', 'f-lw': 'lw', 'f-lh': 'lh', 'f-bleed': 'bleed', 'f-safe': 'safe', 'f-spec': 'spec', 'f-specnote': 'specnote', 'f-carton': 'carton', 'f-sort': 'sort', 'f-active': 'active' };
       Object.keys(map).forEach(function (id) {
         var input = document.getElementById(id);
         if (input) input.value = el.getAttribute('data-' + map[id]);

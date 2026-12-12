@@ -65,6 +65,86 @@ function findCustomerContact(spec) {
   return hits;
 }
 
+/* ------------------------------- geometry -------------------------------- */
+
+const GEOMETRY_LIMITS = {
+  minSideMm: 10,
+  maxSideMm: 1000,
+  maxBleedMm: 10,
+  maxSafeMm: 50,
+};
+
+/**
+ * Validate the physical print data for one label.
+ * Returns { ok, errors, warnings }. Errors block printing; warnings are facts
+ * that must be supplied by the owner before a production run.
+ */
+function validateGeometry({ widthMm, heightMm, bleedMm, safeMm } = {}) {
+  const errors = [];
+  const warnings = [];
+  const w = Number(widthMm);
+  const h = Number(heightMm);
+  const hasW = Number.isFinite(w) && w > 0;
+  const hasH = Number.isFinite(h) && h > 0;
+
+  if (!hasW && !hasH) errors.push('Label width and height in mm are missing.');
+  else if (!hasW || !hasH) errors.push('Label width and height must be set together.');
+  else {
+    if (w < GEOMETRY_LIMITS.minSideMm || w > GEOMETRY_LIMITS.maxSideMm) errors.push(`Label width must be between ${GEOMETRY_LIMITS.minSideMm} and ${GEOMETRY_LIMITS.maxSideMm} mm.`);
+    if (h < GEOMETRY_LIMITS.minSideMm || h > GEOMETRY_LIMITS.maxSideMm) errors.push(`Label height must be between ${GEOMETRY_LIMITS.minSideMm} and ${GEOMETRY_LIMITS.maxSideMm} mm.`);
+  }
+
+  const hasBleed = bleedMm !== null && bleedMm !== undefined && bleedMm !== '';
+  const b = Number(bleedMm);
+  if (hasBleed) {
+    if (!Number.isFinite(b) || b < 0 || b > GEOMETRY_LIMITS.maxBleedMm) errors.push(`Bleed must be between 0 and ${GEOMETRY_LIMITS.maxBleedMm} mm.`);
+    else if (b === 0) warnings.push('No bleed is configured for this label.');
+  } else warnings.push('Bleed is not configured for this label.');
+
+  const hasSafe = safeMm !== null && safeMm !== undefined && safeMm !== '';
+  const s = Number(safeMm);
+  if (hasSafe) {
+    if (!Number.isFinite(s) || s < 0 || s > GEOMETRY_LIMITS.maxSafeMm) errors.push(`Safe area must be between 0 and ${GEOMETRY_LIMITS.maxSafeMm} mm.`);
+    else if (s === 0) warnings.push('No safe area is configured for this label.');
+    else if (hasW && hasH && s * 2 >= Math.min(w, h)) errors.push('The safe area is too large for this label size.');
+  } else warnings.push('Safe area is not configured for this label.');
+
+  return { ok: errors.length === 0, errors, warnings };
+}
+
+/**
+ * Facts that must be confirmed by the owner or the print vendor before a real
+ * production run. Empty owner facts are reported, never filled with guesses.
+ */
+function productionIssues(profile, size, geometry) {
+  const owner = [];
+  const technical = [];
+  const geo = geometry || {};
+  const dims = validateGeometry({
+    widthMm: size && size.label_width_mm,
+    heightMm: size && size.label_height_mm,
+    bleedMm: size && size.label_bleed_mm,
+    safeMm: size && size.label_safe_mm,
+  });
+  dims.errors.forEach((e) => technical.push(e));
+  dims.warnings.forEach((w) => owner.push(w));
+
+  if (!size || size.print_spec_status !== 'verified') {
+    owner.push('Print specification is not confirmed by the owner or the print vendor (Admin → Bottle Sizes).');
+  }
+
+  if (!profile || !String(profile.manufacturerName || '').trim()) {
+    owner.push('Manufacturer / bottler name for the label is not recorded.');
+  }
+  if (!profile || !String(profile.fssaiLicence || '').trim()) {
+    owner.push('FSSAI licence number for the label is not recorded.');
+  }
+  if (!profile || !String(profile.netQuantityNote || '').trim()) {
+    owner.push('Net quantity wording for the label is not recorded.');
+  }
+  return { owner, technical, ok: owner.length === 0 && technical.length === 0 };
+}
+
 /** Only these company-profile values are ever printed as contact details. */
 function profileIssues(profile) {
   const missing = [];
@@ -83,10 +163,13 @@ function profileIssues(profile) {
  * Convert a design spec into millimetre positions plus the protected brand band.
  * values: placeholder values already resolved by the caller.
  */
-function buildLabel(spec, { widthMm, heightMm, profile, values } = {}) {
+function buildLabel(spec, { widthMm, heightMm, bleedMm, safeMm, profile, values } = {}) {
   const w = Number(widthMm);
   const h = Number(heightMm);
   if (!(w > 0) || !(h > 0)) throw new Error('Label width and height in mm are required.');
+  const bleed = Math.max(0, Math.min(GEOMETRY_LIMITS.maxBleedMm, Number(bleedMm) || 0));
+  const safe = Math.max(0, Math.min(GEOMETRY_LIMITS.maxSafeMm, Number(safeMm) || 0));
+  if (safe * 2 >= Math.min(w, h)) throw new Error('The safe area is too large for this label size.');
 
   const canvasW = (spec && spec.canvas && Number(spec.canvas.width)) || REF_W;
   const canvasH = (spec && spec.canvas && Number(spec.canvas.height)) || Math.round(REF_W * (h / w));
@@ -171,7 +254,20 @@ function buildLabel(spec, { widthMm, heightMm, profile, values } = {}) {
     netQuantity: String((profile && profile.netQuantityNote) || ''),
   };
 
-  return { widthMm: w, heightMm: h, background, border: { inset, width: bw, colour: safeColour(border.color, '#c9a227'), style: border.style || 'single' }, texts, motifs, images, brand };
+  const pageW = w + bleed * 2;
+  const pageH = h + bleed * 2;
+  return {
+    widthMm: w, heightMm: h,
+    bleedMm: bleed, safeMm: safe,
+    pageWidthMm: pageW, pageHeightMm: pageH,
+    boxes: {
+      trim: { xMm: bleed, yMm: bleed, wMm: w, hMm: h },
+      safe: { xMm: bleed + safe, yMm: bleed + safe, wMm: w - safe * 2, hMm: h - safe * 2 },
+    },
+    background,
+    border: { inset, width: bw, colour: safeColour(border.color, '#c9a227'), style: border.style || 'single' },
+    texts, motifs, images, brand,
+  };
 }
 
 /* ----------------------------------- PDF ---------------------------------- */
@@ -219,13 +315,16 @@ function imageSource(src) {
 function renderPdf(label) {
   return new Promise((resolve, reject) => {
     try {
-      const { widthMm, heightMm } = label;
+      const widthMm = label.pageWidthMm || label.widthMm;
+      const heightMm = label.pageHeightMm || label.heightMm;
+      const bleed = Number(label.bleedMm) || 0;
       const pageW = widthMm * MM2PT;
       const pageH = heightMm * MM2PT;
+      const off = bleed * MM2PT;
       const doc = new PDFDocument({ size: [pageW, pageH], margin: 0, bufferPages: false, info: {
         Title: `${label.brand.brandName} bottle label`,
         Author: label.brand.brandName,
-        Subject: `Label ${widthMm} x ${heightMm} mm`,
+        Subject: `Label ${label.widthMm} x ${label.heightMm} mm trim, ${bleed} mm bleed, ${Number(label.safeMm) || 0} mm safe area`,
       } });
       const chunks = [];
       doc.on('data', (c) => chunks.push(c));
@@ -245,20 +344,20 @@ function renderPdf(label) {
         doc.rect(0, 0, pageW, pageH).fill(bg.colors[0] || '#0a1b33');
       }
 
-      // border
+      // border (inside the trim edge)
       const b = label.border;
       if (b.style && b.style !== 'none') {
         doc.lineWidth(b.width * MM2PT).strokeColor(b.colour);
         const inset = b.inset * MM2PT;
-        doc.rect(inset, inset, pageW - inset * 2, pageH - inset * 2).stroke();
+        doc.rect(off + inset, off + inset, label.widthMm * MM2PT - inset * 2, label.heightMm * MM2PT - inset * 2).stroke();
       }
 
       // motifs
       for (const m of label.motifs) {
-        if (m.type === 'falcon') falconPath(doc, m.xMm * MM2PT, m.yMm * MM2PT, m.sizeMm * MM2PT, m.colour);
+        if (m.type === 'falcon') falconPath(doc, off + m.xMm * MM2PT, off + m.yMm * MM2PT, m.sizeMm * MM2PT, m.colour);
         else if (m.type === 'diamond') {
           const r = (m.sizeMm * MM2PT) / 2;
-          const cx = m.xMm * MM2PT; const cy = m.yMm * MM2PT;
+          const cx = off + m.xMm * MM2PT; const cy = off + m.yMm * MM2PT;
           doc.moveTo(cx, cy - r).lineTo(cx + r * 0.7, cy).lineTo(cx, cy + r).lineTo(cx - r * 0.7, cy).closePath().fill(m.colour);
         }
       }
@@ -271,8 +370,8 @@ function renderPdf(label) {
         const lines = wrapLines(doc, t.text, maxW);
         const lineH = t.sizePt * t.lineHeight;
         const blockH = lines.length * lineH;
-        let y = t.yMm * MM2PT - blockH / 2;
-        const centreX = t.xMm * MM2PT;
+        let y = off + t.yMm * MM2PT - blockH / 2;
+        const centreX = off + t.xMm * MM2PT;
         for (const line of lines) {
           doc.text(line, centreX - maxW / 2, y, { width: maxW, align: t.align, characterSpacing: t.letterSpacing * 0.4 });
           y += lineH;
@@ -283,35 +382,66 @@ function renderPdf(label) {
       for (const im of label.images) {
         const src = imageSource(im.src);
         if (!src) continue;
-        const x = im.xMm * MM2PT - (im.wMm * MM2PT) / 2;
-        const y = im.yMm * MM2PT - (im.hMm * MM2PT) / 2;
+        const x = off + im.xMm * MM2PT - (im.wMm * MM2PT) / 2;
+        const y = off + im.yMm * MM2PT - (im.hMm * MM2PT) / 2;
         try { doc.image(src, x, y, { fit: [im.wMm * MM2PT, im.hMm * MM2PT], align: 'center', valign: 'center' }); }
         catch (_) { /* unsupported image: skip, never break the print */ }
       }
 
       // protected KRYOFALCON identity band
       const brand = label.brand;
-      const bandTop = brand.topMm * MM2PT;
+      const bandTop = off + brand.topMm * MM2PT;
+      const trimW = label.widthMm * MM2PT;
+      const bandH = brand.heightMm * MM2PT;
       doc.save();
-      doc.rect(0, bandTop, pageW, brand.heightMm * MM2PT).fill('#08172b');
-      doc.strokeColor('#d6ad55').lineWidth(0.6).moveTo(pageW * 0.06, bandTop + 1.2).lineTo(pageW * 0.94, bandTop + 1.2).stroke();
-      const iconSize = Math.min(brand.heightMm * 0.34, pageW * 0.08) * MM2PT;
-      falconPath(doc, pageW * 0.12, bandTop + brand.heightMm * MM2PT * 0.3, iconSize, '#d6ad55');
-      doc.fillColor('#f2dca0').font('Helvetica-Bold').fontSize(Math.max(5.5, brand.heightMm * MM2PT * 0.12))
-        .text(brand.presentedBy, pageW * 0.18, bandTop + brand.heightMm * MM2PT * 0.2, { width: pageW * 0.76, align: 'left' });
-      const small = Math.max(4.2, brand.heightMm * MM2PT * 0.075);
+      doc.rect(off, bandTop, trimW, bandH).fill('#08172b');
+      doc.strokeColor('#d6ad55').lineWidth(0.6).moveTo(off + trimW * 0.06, bandTop + 1.2).lineTo(off + trimW * 0.94, bandTop + 1.2).stroke();
+      const iconSize = Math.min(brand.heightMm * 0.34, label.widthMm * 0.08) * MM2PT;
+      falconPath(doc, off + trimW * 0.12, bandTop + bandH * 0.3, iconSize, '#d6ad55');
+      doc.fillColor('#f2dca0').font('Helvetica-Bold').fontSize(Math.max(5.5, bandH * 0.12))
+        .text(brand.presentedBy, off + trimW * 0.18, bandTop + bandH * 0.2, { width: trimW * 0.76, align: 'left' });
+      const small = Math.max(4.2, bandH * 0.075);
       doc.fillColor('#cfdae6').font('Helvetica').fontSize(small);
       const contactLine = [brand.website, brand.email, brand.phone].filter(Boolean).join('  ·  ');
-      if (contactLine) doc.text(contactLine, pageW * 0.18, bandTop + brand.heightMm * MM2PT * 0.44, { width: pageW * 0.78, align: 'left' });
+      if (contactLine) doc.text(contactLine, off + trimW * 0.18, bandTop + bandH * 0.44, { width: trimW * 0.78, align: 'left' });
       const legal = [brand.legalLine, brand.licenceLine, brand.netQuantity].filter(Boolean).join('  ·  ');
-      if (legal) doc.fillColor('#aab8c8').text(legal, pageW * 0.06, bandTop + brand.heightMm * MM2PT * 0.66, { width: pageW * 0.88, align: 'left' });
+      if (legal) doc.fillColor('#aab8c8').text(legal, off + trimW * 0.06, bandTop + bandH * 0.66, { width: trimW * 0.88, align: 'left' });
       doc.restore();
+
+      // Crop marks live in the bleed area only, never on the trim artwork.
+      if (bleed > 0) {
+        const markLen = Math.min(bleed * 0.6, 4) * MM2PT;
+        const gap = 0.6;
+        doc.save().strokeColor('#000000').lineWidth(0.25);
+        const xs = [off, off + trimW];
+        const ys = [off, off + label.heightMm * MM2PT];
+        for (const x of xs) {
+          for (const y of ys) {
+            const dx = x <= off + 0.01 ? -1 : 1;
+            const dy = y <= off + 0.01 ? -1 : 1;
+            doc.moveTo(x + dx * gap, y).lineTo(x + dx * (gap + markLen), y).stroke();
+            doc.moveTo(x, y + dy * gap).lineTo(x, y + dy * (gap + markLen)).stroke();
+          }
+        }
+        doc.restore();
+      }
 
       doc.end();
     } catch (err) { reject(err); }
   });
 }
 
+/** Pixel size of a raster proof at a given resolution (used by the PNG export). */
+function rasterSize(label, dpi = 300) {
+  const d = Number(dpi) > 0 ? Number(dpi) : 300;
+  return {
+    dpi: d,
+    widthPx: Math.round(((label.pageWidthMm || label.widthMm) / 25.4) * d),
+    heightPx: Math.round(((label.pageHeightMm || label.heightMm) / 25.4) * d),
+  };
+}
+
 module.exports = {
-  MM2PT, REF_W, findCustomerContact, profileIssues, buildLabel, renderPdf, substitute, safeColour,
+  MM2PT, REF_W, GEOMETRY_LIMITS, findCustomerContact, profileIssues, productionIssues,
+  validateGeometry, buildLabel, renderPdf, rasterSize, substitute, safeColour,
 };

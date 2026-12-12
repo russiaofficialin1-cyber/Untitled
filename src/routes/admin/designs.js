@@ -188,7 +188,8 @@ router.get('/designs', requirePermission('designs.view'), async (req, res, next)
 router.get('/designs/:id', requirePermission('designs.view'), async (req, res, next) => {
   try {
     const design = await db.one(
-      `SELECT d.*, u.email AS customer_email, bs.name AS size_name, bs.label_width_mm, bs.label_height_mm, t.name AS template_name
+      `SELECT d.*, u.email AS customer_email, bs.name AS size_name, bs.label_width_mm, bs.label_height_mm,
+              bs.label_bleed_mm, bs.label_safe_mm, bs.print_spec_status, bs.print_spec_note, t.name AS template_name
        FROM custom_designs d JOIN users u ON u.id = d.user_id
        LEFT JOIN bottle_sizes bs ON bs.id = d.bottle_size_id
        LEFT JOIN design_templates t ON t.id = d.template_id
@@ -211,14 +212,32 @@ router.get('/designs/:id', requirePermission('designs.view'), async (req, res, n
     const contacts = labelLib.findCustomerContact(design.design_spec);
     const missingProfile = labelLib.profileIssues(profile);
     const hasSize = !!(design.label_width_mm && design.label_height_mm);
+    const geometry = labelLib.validateGeometry({
+      widthMm: design.label_width_mm, heightMm: design.label_height_mm,
+      bleedMm: design.label_bleed_mm, safeMm: design.label_safe_mm,
+    });
     const labelBlockers = [];
-    if (!hasSize) labelBlockers.push('Label print size is not configured (Settings → Design & labels).');
+    if (!hasSize) labelBlockers.push('Label print size is not configured (Admin → Bottle Sizes).');
+    geometry.errors.forEach((e) => labelBlockers.push(e));
     missingProfile.forEach((m) => labelBlockers.push(`Company profile missing: ${m}.`));
     contacts.forEach((c) => labelBlockers.push(`Customer ${c.label} in label text: ${c.value}`));
+
+    const production = labelLib.productionIssues(profile, design, geometry);
+    const productionOwner = [...new Set([
+      ...production.owner,
+      ...(design.locked_at ? [] : ['The customer has not yet approved and locked the final artwork.']),
+    ])];
+    const productionTechnical = [...new Set([
+      ...production.technical,
+      ...labelBlockers.filter((b) => !production.owner.includes(b)),
+      ...(labelVersions.length ? [] : ['No print-ready PDF has been saved for this design.']),
+    ])];
+    const productionReady = productionOwner.length === 0 && productionTechnical.length === 0;
 
     res.render('admin/design-detail', {
       title: `Design #${design.id} — ${design.title}`, design, versions, approvals,
       labelVersions, labelBlockers, labelReady: labelBlockers.length === 0,
+      geometry, productionOwner, productionTechnical, productionReady,
     });
   } catch (err) { next(err); }
 });

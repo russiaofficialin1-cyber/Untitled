@@ -20,6 +20,10 @@
         <div><label>Badge text</label><input name="badge_text" id="f-badge" maxlength="20" placeholder="750ml"></div>
         <div><label>Label width (mm) <span class="form-note">from manufacturer</span></label><input type="number" step="0.01" min="0" name="label_width_mm" id="f-lw"></div>
         <div><label>Label height (mm)</label><input type="number" step="0.01" min="0" name="label_height_mm" id="f-lh"></div>
+        <div><label>Bleed (mm)</label><input type="number" step="0.01" min="0" max="10" name="label_bleed_mm" id="f-bleed" placeholder="from print vendor"><p class="form-note">Extra artwork outside the trim edge. 0 to 10 mm.</p></div>
+        <div><label>Safe area (mm)</label><input type="number" step="0.01" min="0" max="50" name="label_safe_mm" id="f-safe" placeholder="from print vendor"><p class="form-note">Margin kept free of text and logos.</p></div>
+        <div><label>Print specification</label><select name="print_spec_status" id="f-spec"><option value="pending">Pending owner confirmation</option><option value="verified">Verified by owner / print vendor</option></select><p class="form-note">Production approval needs a verified specification.</p></div>
+        <div class="full"><label>Print specification note</label><input name="print_spec_note" id="f-specnote" maxlength="255" placeholder="e.g. supplied by the label printer on 12 Dec 2026"></div>
         <div><label>Bottles per carton</label><input type="number" min="1" max="10000" name="bottles_per_carton" id="f-carton" placeholder="Admin decides"></div>
         <div><label>Sort order</label><input type="number" name="sort_order" id="f-sort" value="0"></div>
         <div><label>Status</label><select name="is_active" id="f-active"><option value="1">Active</option><option value="0">Inactive</option></select></div>
@@ -29,14 +33,14 @@
         </div>
       </div>
     </form>
-    <p class="form-note">Label print dimensions must come from the bottle manufacturer — leave blank until they are supplied. Never invent them.</p>
+    <p class="form-note">Label print dimensions, bleed and safe area must come from the bottle manufacturer or the label printer — leave blank until they are supplied. Never invent them. A size without a verified print specification can be designed, proofed and printed as a proof, but it cannot be approved for production.</p>
   </div>
 
   <div class="admin-form-card">
     <h3>Configured sizes</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Image</th><th>Size</th><th>Photo status</th><th>Carton</th><th>Label (mm)</th><th></th></tr></thead>
+        <thead><tr><th>Image</th><th>Size</th><th>Photo status</th><th>Carton</th><th>Label (mm)</th><th>Print spec</th><th></th></tr></thead>
         <tbody>
           <% sizes.forEach(function(s) { %>
             <tr>
@@ -53,12 +57,21 @@
                 <% if (s.image_verified_at) { %><br><small class="muted">verified <%= fmtDate(s.image_verified_at) %></small><% } %>
               </td>
               <td><%= s.bottles_per_carton ? s.bottles_per_carton + ' / carton' : 'pending' %></td>
-              <td><%= s.label_width_mm && s.label_height_mm ? s.label_width_mm + ' × ' + s.label_height_mm : 'pending' %></td>
+              <td>
+                <%= s.label_width_mm && s.label_height_mm ? s.label_width_mm + ' × ' + s.label_height_mm : 'pending' %>
+                <% if (s.label_width_mm && s.label_height_mm) { %><br><small class="muted">bleed <%= s.label_bleed_mm != null ? s.label_bleed_mm : '—' %> · safe <%= s.label_safe_mm != null ? s.label_safe_mm : '—' %></small><% } %>
+              </td>
+              <td>
+                <span class="pill <%= s.print_spec_status === 'verified' ? 'pill-green' : 'pill-gold' %>"><%= (s.print_spec_status || 'pending').replace(/_/g, ' ') %></span>
+                <% if (s.print_spec_verified_at) { %><br><small class="muted">verified <%= fmtDate(s.print_spec_verified_at) %></small><% } %>
+              </td>
               <td>
                 <button class="btn btn-navy btn-sm" data-action="size-edit"
                   data-id="<%= s.id %>" data-name="<%= s.name %>" data-slug="<%= s.slug %>"
                   data-volume="<%= s.volume_ml %>" data-badge="<%= s.badge_text || '' %>"
                   data-lw="<%= s.label_width_mm || '' %>" data-lh="<%= s.label_height_mm || '' %>" data-carton="<%= s.bottles_per_carton || '' %>"
+                  data-bleed="<%= s.label_bleed_mm != null ? s.label_bleed_mm : '' %>" data-safe="<%= s.label_safe_mm != null ? s.label_safe_mm : '' %>"
+                  data-spec="<%= s.print_spec_status || 'pending' %>" data-specnote="<%= s.print_spec_note || '' %>"
                   data-sort="<%= s.sort_order %>" data-active="<%= s.is_active %>">Edit</button>
                 <form method="POST" action="/admin/bottle-sizes/<%= s.id %>/delete" data-confirm="Archive <%= s.name %>?" style="display:inline">
                   <button class="btn btn-danger btn-sm">Archive</button>
@@ -66,7 +79,7 @@
               </td>
             </tr>
             <tr>
-              <td colspan="6" style="background:#f8fafc">
+              <td colspan="7" style="background:#f8fafc">
                 <details>
                   <summary class="muted">Upload / change the real bottle photograph for <%= s.name %></summary>
                   <form method="POST" action="/admin/bottle-sizes/<%= s.id %>/image" enctype="multipart/form-data" data-busy style="display:flex;gap:0.7rem;flex-wrap:wrap;align-items:flex-end;margin-top:0.6rem">

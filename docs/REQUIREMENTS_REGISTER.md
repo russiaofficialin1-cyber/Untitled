@@ -8,7 +8,7 @@ column.
 Status values: COMPLETED AND VERIFIED / PARTIALLY COMPLETED / BROKEN /
 MISSING / BLOCKED BY OWNER / NOT VERIFIED.
 
-"Tests" means the automated suite in `tests/` (139 checks). "Browser" means
+"Tests" means the automated suite in `tests/` (144 checks). "Browser" means
 a real Chromium run at 390 px and at 1280 px through the public link.
 
 | ID | Requirement | Status | Evidence |
@@ -59,10 +59,10 @@ a real Chromium run at 390 px and at 1280 px through the public link.
 | R-044 | All designs database-backed | COMPLETED AND VERIFIED | `custom_designs`, `design_versions` |
 | R-045 | Flat label reference kept separate from bottle preview | COMPLETED AND VERIFIED | `public/media/label/KRYOFALCON-LABEL-DESIGN-01.png` |
 | R-046 | SAVE LABEL stores artwork, text, colours, version history | COMPLETED AND VERIFIED | `design_versions`, tests 05/15 |
-| R-047 | PRINT LABEL produces a real label-only file | PARTIALLY COMPLETED | Route and PDF exist (tests 15); physical mm sizes BLOCKED BY OWNER |
+| R-047 | PRINT LABEL produces a real label-only file | COMPLETED AND VERIFIED | Trim + bleed page, crop marks, safe-area guides, 300 dpi PNG (`780 × 1252 px` for 60 × 100 mm + 3 mm bleed) downloaded in Chromium; PDF at the same size, tests 15 |
 | R-048 | No screenshot passed off as print-ready artwork | COMPLETED AND VERIFIED | Print route builds from the design spec |
 | R-049 | No invented bleed, CMYK or legal declarations | COMPLETED AND VERIFIED | Blank fields stay pending |
-| R-050 | Production approval blocked until print data is verified | PARTIALLY COMPLETED | Blocked by missing owner print data |
+| R-050 | Production approval blocked until print data is verified | COMPLETED AND VERIFIED | Gate needs width, height, bleed, safe area, verified print spec, legal lines and the locked design; refused then passed in Chromium and tests 15. Owner values listed in `docs/OWNER_INPUT_SHEET.md` |
 | R-051 | Registration fields as specified | COMPLETED AND VERIFIED | Browser registration, tests 02 |
 | R-052 | ~190 country codes, searchable, India first | COMPLETED AND VERIFIED | Selector in `views/site/register.ejs`, tests 02 |
 | R-053 | Email OTP only, test mode, expiry, attempts, cooldown | COMPLETED AND VERIFIED | Browser code 286846 accepted; tests 02 |
@@ -107,13 +107,13 @@ a real Chromium run at 390 px and at 1280 px through the public link.
 | R-092 | Mobile copy of the intro, original unchanged | COMPLETED AND VERIFIED | 0.98 MB copy used at ≤640 px, master untouched |
 | R-093 | No layout shift on load (CLS) | COMPLETED AND VERIFIED | Layout-shift observer reported 0.000 on the home page |
 | R-094 | Admin performance on a phone | COMPLETED AND VERIFIED | Dashboard 550 ms first, 241 ms second |
-| R-095 | Public preview in Chrome without Freebuff sign-in | PARTIALLY COMPLETED | Temporary tunnel URL only, no permanent free public host |
+| R-095 | Public preview in Chrome without Freebuff sign-in | PARTIALLY COMPLETED | Temporary tunnel only. Hosting recommendation and exact requirements in the final report; no purchase or deploy made |
 | R-096 | Admin never public without login | COMPLETED AND VERIFIED | `/admin` → `/admin/login`, live check |
 | R-097 | Customer data isolation and private files | COMPLETED AND VERIFIED | Tests 11/08 |
 | R-098 | CSRF, XSS, SQL injection, rate limits, upload checks | COMPLETED AND VERIFIED | Tests 08/09 |
 | R-099 | Security headers and session handling | COMPLETED AND VERIFIED | Helmet headers, `SECURITY.md` |
 | R-100 | Commit work with clear messages | COMPLETED AND VERIFIED | `280fbee` on the working branch |
-| R-101 | GitHub push with existing history | BLOCKED BY OWNER | No write credential in this environment |
+| R-101 | GitHub push with existing history | BLOCKED BY OWNER | `git ls-remote` works read-only; no credential helper or token is present, so push cannot be authenticated. Owner must add the `GITHUB_TOKEN` project secret |
 | R-102 | No paid service, hosting purchase, DNS change or deploy | COMPLETED AND VERIFIED | None performed |
 | R-103 | Payment gateway and paid APIs kept disabled | COMPLETED AND VERIFIED | Settings show not connected |
-| R-104 | One final report with evidence | COMPLETED AND VERIFIED | This register and the chat report |
+| R-104 | One final report with evidence | COMPLETED AND VERIFIED | This register, `docs/OWNER_INPUT_SHEET.md` and the final chat report |

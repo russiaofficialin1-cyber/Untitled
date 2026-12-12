@@ -239,17 +239,52 @@ router.post('/bottle-sizes/save', requirePermission('products.edit'), async (req
       badge_text: (v) => str(v, { max: 20 }),
       label_width_mm: vDec({ fallback: null, dp: 2, min: 0 }),
       label_height_mm: vDec({ fallback: null, dp: 2, min: 0 }),
+      label_bleed_mm: vDec({ fallback: null, dp: 2, min: 0, max: 10 }),
+      label_safe_mm: vDec({ fallback: null, dp: 2, min: 0, max: 50 }),
+      print_spec_status: oneOf(['pending', 'verified'], { fallback: 'pending' }),
+      print_spec_note: (v) => str(v, { max: 255 }),
       bottles_per_carton: vInt({ fallback: null, min: 1, max: 10000 }),
       sort_order: vInt({ fallback: 0 }),
       is_active: (v) => ({ value: v === 'on' || v === '1' ? 1 : 0 }),
     });
+    // Physical print data is checked as a set: a size by itself is not enough.
+    const geometry = require('../../lib/label').validateGeometry({
+      widthMm: data.label_width_mm, heightMm: data.label_height_mm,
+      bleedMm: data.label_bleed_mm, safeMm: data.label_safe_mm,
+    });
+    const hasAnyPrintData = data.label_width_mm != null || data.label_height_mm != null
+      || data.label_bleed_mm != null || data.label_safe_mm != null;
+    if (hasAnyPrintData && !geometry.ok) {
+      const err = new Error(geometry.errors.join(' '));
+      err.status = 422;
+      throw err;
+    }
+    if (data.print_spec_status === 'verified' && (!data.label_width_mm || !data.label_height_mm
+      || data.label_bleed_mm == null || data.label_safe_mm == null)) {
+      const err = new Error('Enter the label width, height, bleed and safe area before marking the print specification verified.');
+      err.status = 422;
+      throw err;
+    }
     const id = req.body.id ? parseInt(req.body.id, 10) : null;
+    const verifyStamp = data.print_spec_status === 'verified';
     if (id) {
-      await db.query('UPDATE bottle_sizes SET name=?, slug=?, volume_ml=?, badge_text=?, label_width_mm=?, label_height_mm=?, bottles_per_carton=?, sort_order=?, is_active=? WHERE id=?',
-        [data.name, data.slug, data.volume_ml, data.badge_text, data.label_width_mm, data.label_height_mm, data.bottles_per_carton, data.sort_order, data.is_active, id]);
+      await db.query(
+        `UPDATE bottle_sizes SET name=?, slug=?, volume_ml=?, badge_text=?, label_width_mm=?, label_height_mm=?,
+                label_bleed_mm=?, label_safe_mm=?, print_spec_status=?, print_spec_note=?,
+                print_spec_verified_at = IF(?, UTC_TIMESTAMP(), NULL),
+                bottles_per_carton=?, sort_order=?, is_active=? WHERE id=?`,
+        [data.name, data.slug, data.volume_ml, data.badge_text, data.label_width_mm, data.label_height_mm,
+          data.label_bleed_mm, data.label_safe_mm, data.print_spec_status, data.print_spec_note,
+          verifyStamp, data.bottles_per_carton, data.sort_order, data.is_active, id]);
     } else {
-      await db.query('INSERT INTO bottle_sizes (name, slug, volume_ml, badge_text, label_width_mm, label_height_mm, bottles_per_carton, sort_order, is_active) VALUES (?,?,?,?,?,?,?,?,?)',
-        [data.name, data.slug, data.volume_ml, data.badge_text, data.label_width_mm, data.label_height_mm, data.bottles_per_carton, data.sort_order, data.is_active]);
+      await db.query(
+        `INSERT INTO bottle_sizes (name, slug, volume_ml, badge_text, label_width_mm, label_height_mm,
+                label_bleed_mm, label_safe_mm, print_spec_status, print_spec_note, print_spec_verified_at,
+                bottles_per_carton, sort_order, is_active)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        [data.name, data.slug, data.volume_ml, data.badge_text, data.label_width_mm, data.label_height_mm,
+          data.label_bleed_mm, data.label_safe_mm, data.print_spec_status, data.print_spec_note,
+          null, data.bottles_per_carton, data.sort_order, data.is_active]);
     }
     await adminLog(req.session.admin, 'bottle_size_save', 'bottle_size', id, data.name, req);
     flash(req, 'Bottle size saved — it is immediately available in the Studio (no code changes needed).');

@@ -37,7 +37,9 @@
     <div>
       <dl class="kv">
         <dt>Bottle size</dt><dd><%= design.size_name || '—' %></dd>
-        <dt>Label size</dt><dd><%= design.label_width_mm && design.label_height_mm ? design.label_width_mm + ' × ' + design.label_height_mm + ' mm' : 'not configured' %></dd>
+        <dt>Label size (trim)</dt><dd><%= design.label_width_mm && design.label_height_mm ? design.label_width_mm + ' × ' + design.label_height_mm + ' mm' : 'not configured' %></dd>
+        <dt>Bleed / safe area</dt><dd><%= design.label_bleed_mm != null ? design.label_bleed_mm + ' mm' : 'not set' %> / <%= design.label_safe_mm != null ? design.label_safe_mm + ' mm' : 'not set' %></dd>
+        <dt>Print specification</dt><dd><span class="pill <%= design.print_spec_status === 'verified' ? 'pill-green' : 'pill-gold' %>"><%= (design.print_spec_status || 'pending').replace(/_/g, ' ') %></span></dd>
         <dt>Saved versions</dt><dd><%= labelVersions.length %></dd>
         <dt>Latest</dt><dd><%= labelVersions.length ? 'v' + labelVersions[0].version_no + ' · ' + fmtDate(labelVersions[0].created_at) : 'none yet' %></dd>
       </dl>
@@ -86,9 +88,59 @@
           </tbody>
         </table>
       </div>
-      <p class="form-note">Print settings: exact label size, no scaling. The PDF is vector text at the configured millimetre size.</p>
+      <p class="form-note">Print settings: exact label size, no scaling. The PDF is vector text at the configured millimetre size with crop marks in the bleed. The print sheet also exports a 300 dpi PNG of the same artwork.</p>
     </div>
   </div>
+</div>
+
+<div class="admin-form-card" id="production" style="border:2px solid var(--gold)">
+  <div class="admin-page-head" style="margin-bottom:0.6rem">
+    <div>
+      <h2 style="margin:0;font-size:1.3rem">PRODUCTION APPROVAL</h2>
+      <p class="muted" style="margin:0.2rem 0 0">A separate gate from design review. It opens only when the print data and the legal lines are real and the customer has locked the artwork.</p>
+    </div>
+    <div class="admin-head-actions">
+      <% if (design.production_approved_at) { %>
+        <span class="pill pill-green">approved <%= fmtDate(design.production_approved_at) %></span>
+      <% } else if (productionReady) { %>
+        <span class="pill pill-ice">ready to approve</span>
+      <% } else { %>
+        <span class="pill pill-gold">blocked</span>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (productionTechnical.length) { %>
+    <div class="alert alert-warning">
+      <strong>Technical checks to fix in the Admin Panel:</strong>
+      <ul style="margin:0.4rem 0 0 1rem">
+        <% productionTechnical.forEach(function (t) { %><li><%= t %></li><% }) %>
+      </ul>
+    </div>
+  <% } %>
+  <% if (productionOwner.length) { %>
+    <div class="alert alert-warning">
+      <strong>Needs owner or print-vendor confirmation:</strong>
+      <ul style="margin:0.4rem 0 0 1rem">
+        <% productionOwner.forEach(function (o) { %><li><%= o %></li><% }) %>
+      </ul>
+      <p class="form-note" style="margin-bottom:0">Enter these facts in Admin → Bottle Sizes and Admin → Company &amp; Label. Nothing is filled in automatically.</p>
+    </div>
+  <% } %>
+  <% if (productionReady && !design.production_approved_at) { %>
+    <div class="alert alert-success">All technical and owner checks have data. Confirm the run below.</div>
+  <% } %>
+
+  <% if (!design.production_approved_at) { %>
+    <form method="POST" action="/admin/designs/<%= design.id %>/production-approve">
+      <label>Approval note (optional)</label>
+      <input name="note" maxlength="400" placeholder="e.g. print vendor confirmed 70 × 110 mm with 3 mm bleed">
+      <button class="btn btn-gold" style="margin-top:0.6rem" <%= productionReady ? '' : 'disabled' %>>Approve for production</button>
+      <% if (!productionReady) { %><p class="form-note">The button opens automatically when every check above has data.</p><% } %>
+    </form>
+  <% } else { %>
+    <p class="form-note" style="margin:0">Approved on <%= fmtDate(design.production_approved_at) %>. The checks recorded at approval time are stored with the design.</p>
+  <% } %>
 </div>
 
 <div class="grid grid-2" style="gap:1.2rem;align-items:start">

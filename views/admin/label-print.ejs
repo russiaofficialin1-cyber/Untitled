@@ -7,7 +7,7 @@
   <title><%= title %> · KRYOFALCON</title>
   <style>
     /* The print sheet is the label only: exact size, no site chrome. */
-    @page { size: <%= dims.widthMm %>mm <%= dims.heightMm %>mm; margin: 0; }
+    @page { size: <%= sheet.widthMm %>mm <%= sheet.heightMm %>mm; margin: 0; }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; background: #e9eef4; font-family: Arial, Helvetica, sans-serif; }
     .toolbar {
@@ -22,11 +22,12 @@
       background: transparent; color: #f2dca0; text-decoration: none;
     }
     .toolbar button.primary { background: #d6ad55; color: #061426; font-weight: 700; }
-    .hint { font-size: 12px; color: #aab8c8; padding: 10px 18px; }
+    .toolbar label { font-size: 11px; color: #aab8c8; display: flex; align-items: center; gap: 6px; }
+    .hint { font-size: 12px; color: #4d5b6b; padding: 10px 18px; }
     .sheet-wrap { padding: 24px; display: flex; justify-content: center; }
     .label {
       position: relative; overflow: hidden;
-      width: <%= dims.widthMm %>mm; height: <%= dims.heightMm %>mm;
+      width: <%= sheet.widthMm %>mm; height: <%= sheet.heightMm %>mm;
       background: <%= label.background.colors[0] %>;
       <% if (label.background.colors.length > 1) { %>
       background-image: linear-gradient(
@@ -36,8 +37,8 @@
       box-shadow: 0 10px 30px rgba(6,20,38,.25);
     }
     .label-border {
-      position: absolute; left: <%= label.border.inset %>mm; top: <%= label.border.inset %>mm;
-      right: <%= label.border.inset %>mm; bottom: <%= label.border.inset %>mm;
+      position: absolute; left: <%= label.border.inset + label.bleedMm %>mm; top: <%= label.border.inset + label.bleedMm %>mm;
+      width: <%= label.widthMm - label.border.inset * 2 %>mm; height: <%= label.heightMm - label.border.inset * 2 %>mm;
       border: <%= Math.max(0.3, label.border.width) %>mm solid <%= label.border.colour %>;
     }
     .t {
@@ -47,7 +48,8 @@
     .t.left { transform: translate(0, -50%); text-align: left; }
     .t.right { transform: translate(-100%, -50%); text-align: right; }
     .brand-band {
-      position: absolute; left: 0; right: 0; top: <%= label.brand.topMm %>mm;
+      position: absolute; left: <%= label.bleedMm %>mm; right: <%= label.bleedMm %>mm;
+      top: <%= label.brand.topMm + label.bleedMm %>mm;
       height: <%= label.brand.heightMm %>mm; background: #08172b;
       border-top: .2mm solid #d6ad55; color: #f2dca0;
       padding: 1.4mm 3mm 2mm; display: flex; flex-direction: column; justify-content: center; gap: .6mm;
@@ -57,8 +59,20 @@
     .brand-presented { font-size: 1.9mm; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
     .brand-contact { font-size: 1.5mm; color: #cfdae6; }
     .brand-legal { font-size: 1.35mm; color: #aab8c8; line-height: 1.25; }
+
+    /* Screen guides only — never printed. */
+    .guides { position: absolute; inset: 0; pointer-events: none; }
+    .guides .trim { position: absolute; left: <%= label.bleedMm %>mm; top: <%= label.bleedMm %>mm;
+      width: <%= label.widthMm %>mm; height: <%= label.heightMm %>mm; outline: .25mm dashed #ff3b6b; }
+    .guides .safe { position: absolute; left: <%= label.bleedMm + label.safeMm %>mm; top: <%= label.bleedMm + label.safeMm %>mm;
+      width: <%= label.widthMm - label.safeMm * 2 %>mm; height: <%= label.heightMm - label.safeMm * 2 %>mm;
+      outline: .25mm dashed #2fd1a7; }
+    .guides span { position: absolute; font-size: 2.4mm; letter-spacing: .06em; text-transform: uppercase; }
+    .guides .trim span { color: #ff3b6b; top: -3.4mm; left: 0; }
+    .guides .safe span { color: #2fd1a7; bottom: -3.4mm; left: 0; }
+    body.no-guides .guides { display: none; }
     @media print {
-      .toolbar, .hint { display: none !important; }
+      .toolbar, .hint, .guides { display: none !important; }
       html, body { background: #fff; }
       .sheet-wrap { padding: 0; display: block; }
       .label { box-shadow: none; margin: 0; }
@@ -68,24 +82,33 @@
 <body>
   <div class="toolbar">
     <strong>PRINT LABEL</strong>
-    <span style="font-size:12px;color:#aab8c8">Design #<%= design.id %> · <%= dims.widthMm %> × <%= dims.heightMm %> mm · v<%= version.version_no %></span>
+    <span style="font-size:12px;color:#aab8c8">Design #<%= design.id %> · trim <%= dims.widthMm %> × <%= dims.heightMm %> mm · bleed <%= label.bleedMm %> mm · safe <%= label.safeMm %> mm · v<%= version.version_no %></span>
+    <label><input type="checkbox" id="toggle-guides" checked> Show trim and safe-area guides</label>
     <span class="spacer"></span>
     <a href="/admin/designs/<%= design.id %>">Back to design</a>
     <a href="/admin/designs/<%= design.id %>/label.pdf?version=<%= version.version_no %>" target="_blank" rel="noopener">Download PDF</a>
-    <button class="primary" onclick="window.print()">Print</button>
+    <button type="button" id="png-export"
+            data-dpi="<%= raster.dpi %>"
+            data-design="<%= design.id %>"
+            data-version="<%= version.version_no %>">Download PNG (<%= raster.dpi %> dpi)</button>
+    <button type="button" class="primary" id="print-button">Print</button>
     <form method="POST" action="/admin/designs/<%= design.id %>/label/printed" style="display:inline">
       <input type="hidden" name="version" value="<%= version.version_no %>">
       <button type="submit">Record printing</button>
     </form>
   </div>
-  <p class="hint">Set your printer to the label size above with no scaling ("Actual size" / 100%). Screen colours are a preview; the printed result depends on material and press.</p>
+  <p class="hint">
+    Set your printer to <%= sheet.widthMm %> × <%= sheet.heightMm %> mm (trim plus bleed) with no scaling ("Actual size" / 100%).
+    The dashed lines are screen guides and do not print. Screen colours are a preview; the printed result depends on material and press.
+    The PNG is a <%= raster.dpi %> dpi raster proof (<%= raster.widthPx %> × <%= raster.heightPx %> px) of the same artwork; the PDF stays the print file.
+  </p>
 
   <div class="sheet-wrap">
     <div class="label">
       <div class="label-border"></div>
       <% label.texts.forEach(function (t) { %>
         <div class="t <%= t.align %>"
-             style="left:<%= t.xMm.toFixed(3) %>mm; top:<%= t.yMm.toFixed(3) %>mm; width:<%= t.maxWidthMm.toFixed(3) %>mm;
+             style="left:<%= (t.xMm + label.bleedMm).toFixed(3) %>mm; top:<%= (t.yMm + label.bleedMm).toFixed(3) %>mm; width:<%= t.maxWidthMm.toFixed(3) %>mm;
                     font-size:<%= t.sizePt.toFixed(2) %>pt; color:<%= t.colour %>;
                     font-family:<%= t.family === 'times' ? 'Georgia, &quot;Times New Roman&quot;, serif' : 'Arial, Helvetica, sans-serif' %>;
                     font-weight:<%= t.bold ? 700 : 400 %>; font-style:<%= t.italic ? 'italic' : 'normal' %>;
@@ -93,7 +116,7 @@
       <% }) %>
       <% label.images.forEach(function (im) { %>
         <img src="<%= im.src %>" alt=""
-             style="position:absolute; left:<%= (im.xMm - im.wMm / 2).toFixed(3) %>mm; top:<%= (im.yMm - im.hMm / 2).toFixed(3) %>mm;
+             style="position:absolute; left:<%= (im.xMm + label.bleedMm - im.wMm / 2).toFixed(3) %>mm; top:<%= (im.yMm + label.bleedMm - im.hMm / 2).toFixed(3) %>mm;
                     width:<%= im.wMm.toFixed(3) %>mm; height:<%= im.hMm.toFixed(3) %>mm; object-fit:<%= im.fit %>;">
       <% }) %>
 
@@ -106,7 +129,30 @@
         <% var legal = [label.brand.legalLine, label.brand.licenceLine, label.brand.netQuantity].filter(Boolean).join('  ·  '); %>
         <% if (legal) { %><div class="brand-legal"><%= legal %></div><% } %>
       </div>
+
+      <div class="guides">
+        <div class="trim"><span>trim <%= dims.widthMm %> × <%= dims.heightMm %> mm</span></div>
+        <div class="safe"><span>safe area <%= label.safeMm %> mm</span></div>
+      </div>
     </div>
   </div>
+
+  <script type="application/json" id="label-model"><%- JSON.stringify({
+    pageWidthMm: label.pageWidthMm, pageHeightMm: label.pageHeightMm,
+    trimWidthMm: label.widthMm, trimHeightMm: label.heightMm,
+    bleedMm: label.bleedMm, safeMm: label.safeMm,
+    background: { colors: label.background.colors, direction: label.background.direction },
+    border: { inset: label.border.inset, width: label.border.width, colour: label.border.colour, style: label.border.style },
+    texts: label.texts.map(function (t) {
+      return { text: t.text, xMm: t.xMm, yMm: t.yMm, sizePt: t.sizePt, colour: t.colour, align: t.align,
+        bold: t.bold, italic: t.italic, family: t.family, maxWidthMm: t.maxWidthMm,
+        letterSpacing: t.letterSpacing, lineHeight: t.lineHeight };
+    }),
+    images: label.images.map(function (im) { return { src: im.src, xMm: im.xMm, yMm: im.yMm, wMm: im.wMm, hMm: im.hMm, fit: im.fit }; }),
+    brand: { topMm: label.brand.topMm, heightMm: label.brand.heightMm, presentedBy: label.brand.presentedBy,
+      contact: [label.brand.website, label.brand.email, label.brand.phone].filter(Boolean).join('  ·  '),
+      legal: [label.brand.legalLine, label.brand.licenceLine, label.brand.netQuantity].filter(Boolean).join('  ·  ') },
+  }).replace(/</g, '\\u003c') %></script>
+  <script src="/js/admin/label-print.js?v=1" defer></script>
 </body>
 </html>
