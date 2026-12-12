@@ -68,7 +68,12 @@
 
   function startPolling() {
     if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(loadThread, 5000);
+    // Poll only while the tab is visible: a phone left on another app or a
+    // locked screen must not keep asking the server for a conversation.
+    pollTimer = setInterval(function () {
+      if (document.hidden) return;
+      loadThread();
+    }, 8000);
   }
 
   function openPanel() {

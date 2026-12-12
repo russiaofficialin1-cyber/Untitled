@@ -99,9 +99,20 @@ function createApp() {
       res.setHeader('Cache-Control', 'private, max-age=3600');
     },
   }));
+  // Static files (CSS, JS, images, films) rarely change between deploys and the
+  // page links bump their ?v= query when they do. Caching them for a day stops
+  // the browser from re-downloading the 2 MB intro film and the CSS on every
+  // page view, which was the main cause of slow mobile navigation.
   app.use(express.static(path.join(config.root, 'public'), {
-    maxAge: config.isProd ? '1d' : 0,
+    maxAge: config.isProd ? '7d' : '1d',
     etag: true,
+    setHeaders(res, filePath) {
+      if (/\.(mp4|webm|jpg|jpeg|png|webp|svg|woff2|css|js)$/i.test(filePath)) {
+        res.setHeader('Cache-Control', config.isProd
+          ? 'public, max-age=604800'
+          : 'public, max-age=86400');
+      }
+    },
   }));
 
   app.use(csrfIssue);
