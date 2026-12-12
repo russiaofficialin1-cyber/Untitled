@@ -35,7 +35,7 @@ test('the uploaded owner files keep their original double extension in the repos
 test('the 1 litre size uses the real product photo and 12 bottles per carton', async () => {
   const row = await db.one('SELECT * FROM bottle_sizes WHERE volume_ml = 1000');
   assert.equal(row.image_path, '/media/carousel/KRYOFALCON-PRODUCT-BOTTLE-1L.png.jpeg');
-  assert.equal(row.image_status, 'uploaded');
+  assert.equal(row.image_status, 'verified');
   assert.equal(Number(row.bottles_per_carton), 12);
   assert.ok(fs.existsSync('public' + row.image_path), 'photo file exists');
 });
