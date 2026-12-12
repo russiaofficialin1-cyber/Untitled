@@ -181,6 +181,18 @@
   .stat-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }
 
+/* Phones: the top bar and the wide tables must not push the page sideways. */
+@media (max-width: 720px) {
+  .admin-topbar { flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem 0.75rem; }
+  .admin-top-actions { margin-left: 0; width: 100%; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; }
+  .admin-main table { display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-x: auto; white-space: nowrap; }
+  .admin-main .table-wrap { overflow-x: auto; }
+  .admin-main .grid-2, .admin-main .grid-3, .admin-main .grid-4 { grid-template-columns: minmax(0, 1fr); }
+  .admin-main .btn { white-space: normal; max-width: 100%; }
+  .admin-main code, .admin-main pre, .admin-main .mono { white-space: pre-wrap; word-break: break-word; max-width: 100%; }
+  .admin-main form { flex-wrap: wrap; max-width: 100%; }
+}
+
 /* ---------- module views (delivery, production, CRM, dealers, customers) ---------- */
 .kv-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .kv-table th { text-align: left; color: #61748c; font-weight: 600; padding: 0.4rem 0.6rem 0.4rem 0; width: 38%; vertical-align: top; }

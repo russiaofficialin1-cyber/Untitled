@@ -6,25 +6,30 @@ const fs = require('fs');
 const h = require('./helpers');
 const db = h.db;
 
-test('all five bottle sizes exist and 200/750 use the owner photographs', async () => {
+test('all five bottle sizes use their own verified owner photograph', async () => {
   const rows = await db.all('SELECT * FROM bottle_sizes WHERE deleted_at IS NULL ORDER BY volume_ml');
   const volumes = rows.map((r) => Number(r.volume_ml));
   for (const v of [200, 250, 500, 750, 1000]) assert.ok(volumes.includes(v), `missing ${v} ml size`);
 
-  const small = rows.find((r) => Number(r.volume_ml) === 200 && r.name === '200 ml');
-  const large = rows.find((r) => Number(r.volume_ml) === 750 && r.name === '750 ml');
-  assert.equal(small.image_status, 'verified');
-  assert.equal(large.image_status, 'verified');
-  assert.equal(small.image_path, '/media/products/KRYOFALCON-PRODUCT-BOTTLE-200ML.jpg');
-  assert.equal(large.image_path, '/media/products/KRYOFALCON-PRODUCT-BOTTLE-750ML.jpg');
-  assert.ok(small.image_verified_at, 'verification date recorded');
-  assert.ok(large.image_verified_at, 'verification date recorded');
-  assert.ok(fs.existsSync('public' + small.image_path), '200 ml photo file exists');
-  assert.ok(fs.existsSync('public' + large.image_path), '750 ml photo file exists');
+  const expected = {
+    200: '/media/products/KRYOFALCON-PRODUCT-BOTTLE-200ML.jpg',
+    250: '/media/products/KRYOFALCON-PRODUCT-BOTTLE-250ML.jpg',
+    500: '/media/products/KRYOFALCON-PRODUCT-BOTTLE-500ML.jpg',
+    750: '/media/products/KRYOFALCON-PRODUCT-BOTTLE-750ML.jpg',
+    1000: '/media/carousel/KRYOFALCON-PRODUCT-BOTTLE-1L.png.jpeg',
+  };
+  for (const [volume, path] of Object.entries(expected)) {
+    const row = rows.find((r) => Number(r.volume_ml) === Number(volume));
+    assert.equal(row.image_status, 'verified', `${volume} ml is verified`);
+    assert.equal(row.image_path, path, `${volume} ml points at its own photo`);
+    assert.ok(row.image_verified_at, `${volume} ml has a verification date`);
+    assert.ok(fs.existsSync('public' + row.image_path), `${volume} ml photo file exists`);
+  }
 });
 
 test('the uploaded owner files keep their original double extension in the repository', () => {
-  for (const f of ['KRYOFALCON-PRODUCT-BOTTLE-200ML.png.jpeg', 'KRYOFALCON-PRODUCT-BOTTLE-750ML.png.jpeg']) {
+  for (const f of ['KRYOFALCON-PRODUCT-BOTTLE-200ML.png.jpeg', 'KRYOFALCON-PRODUCT-BOTTLE-250ML.png.jpeg',
+    'KRYOFALCON-PRODUCT-BOTTLE-500ML.png.jpeg', 'KRYOFALCON-PRODUCT-BOTTLE-750ML.png.jpeg']) {
     assert.ok(fs.existsSync(f), `${f} is preserved unchanged`);
     const head = fs.readFileSync(f).subarray(0, 2);
     assert.equal(head[0], 0xff);
@@ -88,12 +93,13 @@ test('admin can upload, verify and remove a bottle photograph', async () => {
 test('a non-image upload is rejected for a bottle photograph', async () => {
   const admin = h.newClient();
   await h.adminLogin(admin);
-  const size = await db.one('SELECT * FROM bottle_sizes WHERE volume_ml = 750');
+  // Use the real catalogue size, not one of the "QA 750 ml" rows other tests create.
+  const size = await db.one("SELECT * FROM bottle_sizes WHERE volume_ml = 750 AND name = '750 ml' AND deleted_at IS NULL");
   const res = await admin.request('POST', `/admin/bottle-sizes/${size.id}/image`, {
     fields: { image_status: 'uploaded' },
     attach: [{ field: 'image', data: Buffer.from('%PDF-1.4 fake'), filename: 'fake.png' }],
   });
   assert.equal(res.status, 422);
   const row = await db.one('SELECT image_status FROM bottle_sizes WHERE id = ?', [size.id]);
-  assert.equal(row.image_status, 'awaiting_image');
+  assert.equal(row.image_status, 'verified', 'a rejected upload leaves the verified photo in place');
 });

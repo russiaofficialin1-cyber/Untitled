@@ -108,6 +108,13 @@
 
   document.documentElement.classList.add('kfy-intro-lock');
 
+  // Phones take the lighter copy of the same film: the frames are identical,
+  // but a 0.9 MB file starts far quicker on mobile data than the 2.2 MB master.
+  if (video && video.getAttribute('data-mobile-src') && window.matchMedia
+      && window.matchMedia('(max-width: 640px)').matches) {
+    video.setAttribute('src', video.getAttribute('data-mobile-src'));
+  }
+
   if (mode === 'video' && video) {
     video.addEventListener('ended', finish);
     video.addEventListener('error', fallback);

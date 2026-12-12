@@ -10,6 +10,10 @@
   var defaultVideo = '/media/video/kryofalcon-cinematic-intro-10s.mp4';
   var defaultPoster = '/media/video/kryofalcon-intro-poster.jpg';
   var introVideoPath = ib.introVideoPath || defaultVideo;
+  // A lighter copy of the same film for narrow screens (same frames, smaller
+  // file). Only the owner's own replacement video skips it.
+  var mobileVideoPath = '/media/video/kryofalcon-cinematic-intro-10s-mobile.mp4';
+  var introMobileVideo = introVideoPath === defaultVideo ? mobileVideoPath : '';
   var introPosterPath = ib.introPosterPath || defaultPoster;
   var introVideo = ib.introVideoEnabled !== false && !!introVideoPath;
   var introPlayback = ['session', 'always', 'browser'].indexOf(ib.introPlayback) >= 0 ? ib.introPlayback : 'session';
@@ -36,7 +40,9 @@
   <!-- the approved cinematic film: sharp portrait copy over a blurred fill -->
   <div class="kfy-intro-video-layer" aria-hidden="true">
     <img class="kfy-intro-video-fill" src="<%= introPosterPath %>" alt="" width="478" height="850" aria-hidden="true">
-    <video class="kfy-intro-video" data-intro-video src="<%= introVideoPath %>" poster="<%= introPosterPath %>"
+    <video class="kfy-intro-video" data-intro-video src="<%= introVideoPath %>"
+           <% if (introMobileVideo) { %>data-mobile-src="<%= introMobileVideo %>"<% } %>
+           poster="<%= introPosterPath %>"
            muted playsinline autoplay preload="auto" tabindex="-1" disablepictureinpicture></video>
   </div>
   <% } %>
@@ -168,4 +174,4 @@
 
   <noscript><style>#kfy-intro{display:none!important}html.kfy-intro-lock,html.kfy-intro-lock body{overflow:auto!important}</style></noscript>
 </div>
-<script src="/js/intro.js?v=3"></script>
+<script src="/js/intro.js?v=4"></script>
