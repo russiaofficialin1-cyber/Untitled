@@ -37,10 +37,16 @@ test('the homepage renders the carousel from the database', async () => {
   assert.equal(res.status, 200);
   assert.match(res.text, /id="photo-carousel"/);
   assert.match(res.text, /data-carousel-track/);
-  assert.match(res.text, /data-interval="2000"/);
+  // Five seconds per photograph, and only one photograph visible at a time.
+  assert.match(res.text, /data-interval="5000"/);
+  assert.ok(!/data-visible-desktop/.test(res.text), 'the slider is not a multi-image strip');
   assert.match(res.text, /js\/carousel\.js/);
   const rows = await db.all('SELECT file_path FROM carousel_items WHERE is_active = 1 AND deleted_at IS NULL LIMIT 3');
   for (const row of rows) assert.ok(sliderHtml(res.text).includes(row.file_path), `slider includes ${row.file_path}`);
+
+  const figures = sliderHtml(res.text).match(/class="carousel-item( is-active)?"/g) || [];
+  assert.ok(figures.length >= 5, `expected at least five slides, got ${figures.length}`);
+  assert.equal(figures.filter((f) => f.includes('is-active')).length, 1, 'exactly one photograph is active');
 });
 
 test('hiding a carousel image removes it from the homepage', async () => {
@@ -71,17 +77,17 @@ test('carousel rotation settings save and reach the homepage', async () => {
   const admin = h.newClient();
   await h.adminLogin(admin);
   const save = await admin.request('POST', '/admin/carousel/config', {
-    form: { autoplay: '0', interval: '7000', visible_desktop: '4', visible_tablet: '2' },
+    form: { autoplay: '0', interval: '7000' },
   });
   assert.equal(save.status, 302);
   const home = await h.newClient().get('/');
   assert.match(home.text, /data-autoplay="0"/);
   assert.match(home.text, /data-interval="7000"/);
-  assert.match(home.text, /data-visible-desktop="4"/);
+  assert.match(home.text, /class="carousel-item is-active"/);
 
-  // Restore the owner's two-second rotation.
+  // Restore the owner's five-second rotation.
   await admin.request('POST', '/admin/carousel/config', {
-    form: { autoplay: '1', interval: '2000', visible_desktop: '5', visible_tablet: '3' },
+    form: { autoplay: '1', interval: '5000' },
   });
 });
 

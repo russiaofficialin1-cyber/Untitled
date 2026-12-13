@@ -20,7 +20,7 @@ router.get('/', async (req, res, next) => {
   try {
     const [banners, products, featuredTemplates, founders, testimonials, offers, categories, films, carouselItems, carouselRow] = await Promise.all([
       db.all("SELECT * FROM banners WHERE location = 'home_hero' AND status = 'published' AND (publish_at IS NULL OR publish_at <= UTC_TIMESTAMP()) AND (expire_at IS NULL OR expire_at >= UTC_TIMESTAMP()) ORDER BY sort_order LIMIT 5"),
-      db.all('SELECT p.*, bs.name AS size_name, bs.badge_text, bs.image_path AS size_image, bs.image_status AS size_image_status FROM products p LEFT JOIN bottle_sizes bs ON bs.id = p.bottle_size_id WHERE p.is_available = 1 AND p.deleted_at IS NULL ORDER BY p.is_featured DESC, p.sort_order LIMIT 6'),
+      db.all('SELECT p.*, bs.name AS size_name, bs.badge_text, bs.image_path AS size_image, bs.image_status AS size_image_status FROM products p LEFT JOIN bottle_sizes bs ON bs.id = p.bottle_size_id WHERE p.is_available = 1 AND p.deleted_at IS NULL ORDER BY p.sort_order, p.id LIMIT 6'),
       db.all("SELECT id, name, slug, category_id, thumbnail_svg, is_featured FROM design_templates WHERE status = 'published' ORDER BY is_featured DESC, usage_count DESC, id LIMIT 8"),
       // Placeholder rows stay unpublished until the owner supplies real people
       // and photographs — a public "Founder Name — placeholder" card is not honest.
@@ -36,15 +36,14 @@ router.get('/', async (req, res, next) => {
       (acc[v.section_key] = acc[v.section_key] || []).push(v);
       return acc;
     }, {});
-    let carouselConfig = { autoplay: true, interval: 2000, visible_desktop: 5, visible_tablet: 3 };
+    // One photograph at a time; 5 s per photo unless the owner changes it.
+    let carouselConfig = { autoplay: true, interval: 5000 };
     if (carouselRow && carouselRow.setting_value) {
       try {
         const c = JSON.parse(carouselRow.setting_value);
         carouselConfig = {
           autoplay: c.autoplay !== false,
-          interval: Math.min(60000, Math.max(2000, Number(c.interval) || 2000)),
-          visible_desktop: Math.min(6, Math.max(1, Number(c.visible_desktop) || 5)),
-          visible_tablet: Math.min(6, Math.max(1, Number(c.visible_tablet) || 3)),
+          interval: Math.min(60000, Math.max(3000, Number(c.interval) || 5000)),
         };
       } catch (_) { /* keep defaults */ }
     }
@@ -71,7 +70,7 @@ router.get('/products', async (req, res, next) => {
        LEFT JOIN product_categories c ON c.id = p.category_id
        LEFT JOIN bottle_sizes bs ON bs.id = p.bottle_size_id
        WHERE ${where.join(' AND ')}
-       ORDER BY p.is_featured DESC, p.sort_order, p.id
+       ORDER BY p.sort_order, p.is_featured DESC, p.id
        LIMIT ? OFFSET ?`,
       [...params, limit, (pg - 1) * limit]
     );

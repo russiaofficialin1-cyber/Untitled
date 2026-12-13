@@ -4,7 +4,8 @@
 <%
   var sizetext = String(product.slug || '') + ' ' + String(product.size_name || '');
   var sizePhoto = product.size_image || null;
-  var mainArt = sizePhoto ? sizePhoto : /250/.test(sizetext) ? '/img/products/bottle-250ml.svg'
+  var mainArt = sizePhoto ? sizePhoto : /customised/.test(String(product.slug)) ? '/media/label/KRYOFALCON-LABEL-DESIGN-01.png'
+    : /250/.test(sizetext) ? '/img/products/bottle-250ml.svg'
     : /1\s*(l|litre|liter|000)/i.test(sizetext) ? '/img/products/bottle-1litre.svg'
     : '/img/products/bottle-500ml.svg';
   // Real owner photographs only: the bottle itself, the other sizes and the

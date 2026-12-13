@@ -4,6 +4,9 @@
 <%
   function artFor(p) {
     if (p && p.size_image) return p.size_image;
+    // The custom-label product shows the owner's label artwork, not a bottle
+    // drawing: the label is what that product is about.
+    if (p && /customised/.test(String(p.slug))) return '/media/label/KRYOFALCON-LABEL-DESIGN-01.png';
     var s = String((p && p.slug) || '') + ' ' + String((p && p.size_name) || '');
     if (/250/.test(s)) return '/img/products/bottle-250ml.svg';
     if (/1\s*(l|litre|liter|000)/i.test(s)) return '/img/products/bottle-1litre.svg';
@@ -63,7 +66,7 @@
             <% } %>
             <a class="btn btn-outline btn-sm" href="/products/<%= p.slug %>">View bottle</a>
           </div>
-          <p class="form-note">MOQ <%= p.moq_units %> bottles · Carton of <%= p.carton_qty %><%= p.sku ? ' · SKU ' + p.sku : '' %></p>
+          <p class="form-note"><% if (p.moq_units && p.carton_qty) { %>MOQ <%= p.moq_units %> bottles · Carton of <%= p.carton_qty %><% } else if (p.moq_units) { %>MOQ <%= p.moq_units %> bottles · carton quantity confirmed in your quotation<% } else { %>MOQ and carton quantity confirmed in your quotation<% } %><%= p.sku ? ' · SKU ' + p.sku : '' %></p>
         </div>
       </article>
       <% }) %>

@@ -75,7 +75,7 @@
             <% } %>
             <a class="btn btn-outline btn-sm" href="/products/<%= p.slug %>">Details</a>
           </div>
-          <p class="form-note">MOQ <%= p.moq_units %> · carton of <%= p.carton_qty %></p>
+          <p class="form-note"><% if (p.moq_units && p.carton_qty) { %>MOQ <%= p.moq_units %> · carton of <%= p.carton_qty %><% } else { %>MOQ and carton size confirmed in your quotation<% } %></p>
         </div>
       </article>
       <% }) %>

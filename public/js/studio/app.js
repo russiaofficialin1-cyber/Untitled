@@ -216,7 +216,14 @@
       .catch(function () { /* built-in geometry stays in use */ });
   }
 
-  function sizeKey(ml) { return ml <= 250 ? '250' : (ml < 1000 ? '500' : '1000'); }
+  /* A size uses its own published drawing when one exists. The 200 ml and
+     750 ml bottles fall back to the nearest shell until the owner supplies
+     their print dimensions; the panel says so on screen rather than pretending
+     the proportions are exact. */
+  function ownKey(ml) { return GEO[String(ml)] ? String(ml) : null; }
+  function sizeKey(ml) {
+    return ownKey(ml) || (ml <= 250 ? '250' : (ml < 1000 ? '500' : '1000'));
+  }
 
   // Asset filenames and the geometry keys are not identical: 1000 -> "1litre".
   function shellFile(key) {
@@ -229,7 +236,7 @@
     var size = S.sizes.find(function (x) { return x.id === state.bottleSizeId; }) || S.sizes[0] || {};
     var ml = size.volume_ml || 500;
     var key = sizeKey(ml);
-    return { size: size, ml: ml, key: key, geo: GEO[key] || GEO['500'] };
+    return { size: size, ml: ml, key: key, geo: GEO[key] || GEO['500'], exact: !!ownKey(ml) };
   }
 
   function backLabelSvg(g) {
@@ -607,13 +614,18 @@
   }
 
   function syncPanels() {
-    var size = S.sizes.find(function (x) { return x.id === state.bottleSizeId; });
+    var d = bottleDims();
+    var size = d.size;
     var info = $('size-info');
-    if (info && size) {
+    if (info && size && size.name) {
       info.innerHTML = '<strong>' + size.name + '</strong>' +
         (size.label_width_mm && size.label_height_mm
           ? ' — label ' + size.label_width_mm + ' × ' + size.label_height_mm + ' mm (manufacturer supplied)'
-          : ' — label dimensions pending from manufacturer');
+          : ' — label dimensions pending from manufacturer') +
+        (!d.exact
+          ? '<br><span class="muted">Bottle mockup uses the nearest published drawing until the ' +
+            size.name + ' print dimensions are supplied.</span>'
+          : '');
     }
     var bg = state.spec.background || {};
     var bgc1 = $('bg-color-1'), bgc2 = $('bg-color-2');
@@ -663,7 +675,7 @@
     document.querySelectorAll('[data-size-switch]').forEach(function (b) {
       on(b, 'click', function () {
         state.bottleSizeId = Number(b.getAttribute('data-size-switch'));
-        buildBottle(); renderLabel(); updateStage(); scheduleSave();
+        buildBottle(); renderLabel(); updateStage(); syncPanels(); scheduleSave();
       });
     });
     on($('zoom-in'), 'click', function () { state.zoom = Math.min(2.2, state.zoom + 0.15); applyTransform(); });
@@ -683,7 +695,11 @@
     // bottle panel
     on($('size-select'), 'change', function (e) {
       state.bottleSizeId = Number(e.target.value);
-      buildBottle(); renderLabel(); updateStage(); scheduleSave();
+      var sel = e.target;
+      buildBottle(); renderLabel(); updateStage(); syncPanels(); scheduleSave();
+      // The bottle photograph script reads the select directly, so keep the
+      // label and the photograph on the same size.
+      if (sel && sel.value) sel.setAttribute('data-current-size', sel.value);
     });
     on($('shape-select'), 'change', function (e) {
       state.shapeKey = e.target.value; buildBottle(); scheduleSave();
