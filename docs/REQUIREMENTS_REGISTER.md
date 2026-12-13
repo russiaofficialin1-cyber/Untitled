@@ -107,7 +107,7 @@ a real Chromium run at 390 px and at 1280 px through the public link.
 | R-092 | Mobile copy of the intro, original unchanged | COMPLETED AND VERIFIED | 0.98 MB copy used at ≤640 px, master untouched |
 | R-093 | No layout shift on load (CLS) | COMPLETED AND VERIFIED | Layout-shift observer reported 0.000 on the home page |
 | R-094 | Admin performance on a phone | COMPLETED AND VERIFIED | Dashboard 550 ms first, 241 ms second |
-| R-095 | Public preview in Chrome without Freebuff sign-in | PARTIALLY COMPLETED | App and MySQL are running again after the sandbox restart and the public pages answer over HTTPS. Cloudflare quick tunnels returned `429 Tunnelstore request failed` today, so a localtunnel URL was used instead: `https://lemon-keys-move.loca.lt`. It is temporary and dies when the sandbox sleeps. No purchase or deploy made |
+| R-095 | Public preview in Chrome without Freebuff sign-in | PARTIALLY COMPLETED | App and MySQL are running again after the sandbox restart and the public pages answer over HTTPS. Cloudflare quick tunnels returned `429 Tunnelstore request failed` today, so a localtunnel URL was used instead; the live one at hand-over is `https://shiny-mammals-refuse.loca.lt` (Chrome asks for one click on the localtunnel reminder page the first time). It is temporary and dies when the sandbox sleeps. No purchase or deploy made |
 | R-096 | Admin never public without login | COMPLETED AND VERIFIED | `/admin` → `/admin/login`, live check |
 | R-097 | Customer data isolation and private files | COMPLETED AND VERIFIED | Tests 11/08 |
 | R-098 | CSRF, XSS, SQL injection, rate limits, upload checks | COMPLETED AND VERIFIED | Tests 08/09 |
