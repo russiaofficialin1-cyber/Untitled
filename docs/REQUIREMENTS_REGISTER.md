@@ -107,7 +107,7 @@ a real Chromium run at 390 px and at 1280 px through the public link.
 | R-092 | Mobile copy of the intro, original unchanged | COMPLETED AND VERIFIED | 0.98 MB copy used at ≤640 px, master untouched |
 | R-093 | No layout shift on load (CLS) | COMPLETED AND VERIFIED | Layout-shift observer reported 0.000 on the home page |
 | R-094 | Admin performance on a phone | COMPLETED AND VERIFIED | Dashboard 550 ms first, 241 ms second |
-| R-095 | Public preview in Chrome without Freebuff sign-in | PARTIALLY COMPLETED | Temporary tunnel only. Hosting recommendation and exact requirements in the final report; no purchase or deploy made |
+| R-095 | Public preview in Chrome without Freebuff sign-in | PARTIALLY COMPLETED | App and MySQL are running again after the sandbox restart and the public pages answer over HTTPS. Cloudflare quick tunnels returned `429 Tunnelstore request failed` today, so a localtunnel URL was used instead: `https://lemon-keys-move.loca.lt`. It is temporary and dies when the sandbox sleeps. No purchase or deploy made |
 | R-096 | Admin never public without login | COMPLETED AND VERIFIED | `/admin` → `/admin/login`, live check |
 | R-097 | Customer data isolation and private files | COMPLETED AND VERIFIED | Tests 11/08 |
 | R-098 | CSRF, XSS, SQL injection, rate limits, upload checks | COMPLETED AND VERIFIED | Tests 08/09 |
@@ -117,3 +117,5 @@ a real Chromium run at 390 px and at 1280 px through the public link.
 | R-102 | No paid service, hosting purchase, DNS change or deploy | COMPLETED AND VERIFIED | None performed |
 | R-103 | Payment gateway and paid APIs kept disabled | COMPLETED AND VERIFIED | Settings show not connected |
 | R-104 | One final report with evidence | COMPLETED AND VERIFIED | This register, `docs/OWNER_INPUT_SHEET.md` and the final chat report |
+| R-105 | Every public surface shows the five official sizes, never three | COMPLETED AND VERIFIED | Migration `030_five_size_copy.sql` (guarded) fixed the About, Products, Bottle Sizes and Packaged Drinking Water pages in both databases; templates `home.ejs`, `products.ejs`, `category.ejs`, Admin default hero text and the seed copy updated. Checked in Chrome at 1280 px and 390 px: five real bottle photographs load in the products strip, no sideways overflow, home reads "One supplier, five sizes" |
+| R-106 | New official logo `KRYOFALCON-OFFICIAL-LOGO.png` in header, footer and login screens | BLOCKED BY OWNER | The file is not in the repository or in any owner upload, so no logo was replaced or invented. The approved SVG lockup stays in place. Owner must add `KRYOFALCON-OFFICIAL-LOGO.png` to the project; then it is wired through `site_brand.logoPrimaryPath` and the footer logo setting. Listed in `docs/OWNER_INPUT_SHEET.md` |

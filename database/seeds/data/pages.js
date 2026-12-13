@@ -32,7 +32,7 @@ const PAGES = [
 <p>KRYOFALCON is a premium packaged drinking water brand built around a simple promise: <em>Pure by Nature. Safe for You.</em> Our identity — the falcon, the mountains, the ice-blue clarity — reflects that promise on every bottle we produce.</p>
 <h2>What we do</h2>
 <ul>
-<li>Premium packaged drinking water in 250 ml, 500 ml and 1 litre sizes.</li>
+<li>Premium packaged drinking water in five sizes: 200 ml, 250 ml, 500 ml, 750 ml and 1 litre.</li>
 <li>Custom bottle branding and private label solutions for businesses.</li>
 <li>A complete Custom Bottle Design Studio where customers design their own labels.</li>
 <li>B2B supply for hotels, hospitals, schools, colleges, corporate offices, dealerships and events.</li>
@@ -43,12 +43,14 @@ const PAGES = [
 <p>Deep navy, metallic gold and ice blue. The falcon emblem. Snow-capped mountains and water splash. Consistent across every bottle, label, document and page — because presentation matters as much as purity.</p>`),
 
   P('Our Products', 'products', 'Our Products', 'Packaged drinking water engineered for every occasion.',
-    'Explore KRYOFALCON packaged drinking water — 250 ml, 500 ml and 1 litre bottles for retail, corporate supply and events.',
+    'Explore KRYOFALCON packaged drinking water — 200 ml, 250 ml, 500 ml, 750 ml and 1 litre bottles for retail, corporate supply and events.',
     `<h2>Packaged drinking water</h2>
-<p>Three launch sizes, each with its own proportionate label design and bottle mockup in the Design Studio:</p>
+<p>Five sizes, each with its own proportionate label design and bottle mockup in the Design Studio:</p>
 <ul>
-<li><strong>250 ml</strong> — compact single-serve bottle for events, schools and welcome trays.</li>
+<li><strong>200 ml</strong> — the smallest serve, for welcome trays, conference water stations and gift packs.</li>
+<li><strong>250 ml</strong> — compact single-serve bottle for events, schools and short meetings.</li>
 <li><strong>500 ml</strong> — the everyday size for meetings, dining and daily hydration.</li>
+<li><strong>750 ml</strong> — a mid-size serve for desks, dining tables and longer sessions.</li>
 <li><strong>1 litre</strong> — larger serve for tables, desks and longer journeys.</li>
 </ul>
 <h2>Plain or personalised</h2>
@@ -57,14 +59,16 @@ const PAGES = [
 <p>Orders are placed in cartons. The carton calculator shows how many bottles a carton holds for each size and the minimum order quantity. Pricing, carton configuration and freight are always confirmed in a written quotation before production.</p>
 <p><a href="/bottle-sizes">See bottle sizes</a> · <a href="/studio">Open the Design Studio</a></p>`, { keywords: 'packaged drinking water, bottled water Aligarh' }),
 
-  P('Bottle Sizes', 'bottle-sizes', 'Bottle Sizes', '250 ml • 500 ml • 1 litre — each with its own label proportions.',
-    'KRYOFALCON bottle sizes: 250 ml, 500 ml and 1 litre packaged drinking water with proportionate label designs.',
-    `<h2>Launch sizes</h2>
-<p>We launch with three sizes. Additional sizes can be added by the admin at any time — no code changes required.</p>
+  P('Bottle Sizes', 'bottle-sizes', 'Bottle Sizes', '200 ml • 250 ml • 500 ml • 750 ml • 1 litre — each with its own label proportions.',
+    'KRYOFALCON bottle sizes: 200 ml, 250 ml, 500 ml, 750 ml and 1 litre packaged drinking water with proportionate label designs.',
+    `<h2>Official sizes</h2>
+<p>We launch with five sizes. Additional sizes can be added by the admin at any time — no code changes required.</p>
 <h2>Which size to choose</h2>
 <ul>
-<li><strong>250 ml</strong> — welcome trays, conference tables, school events and gift packs.</li>
+<li><strong>200 ml</strong> — the smallest serve: welcome trays, conference water stations and gift packs.</li>
+<li><strong>250 ml</strong> — compact single-serve bottle for events, schools and short meetings.</li>
 <li><strong>500 ml</strong> — restaurant tables, office desks, meetings and travel.</li>
+<li><strong>750 ml</strong> — mid-size serve for desks, dining tables and longer sessions.</li>
 <li><strong>1 litre</strong> — hotel rooms, reception areas, long meetings and shared spaces.</li>
 </ul>
 <h2>Label proportions</h2>
@@ -443,10 +447,10 @@ const PAGES = [
 <p>Payments are verified manually by our team. Uploading a payment screenshot does not, by itself, mark a payment as received — it is confirmed against our records first.</p>`, { footer: true }),
 
   /* ---------------- SEO landing pages ---------------- */
-  P('Packaged Drinking Water', 'packaged-drinking-water', 'Packaged Drinking Water', 'Premium drinking water in 250 ml, 500 ml and 1 litre.',
-    'KRYOFALCON packaged drinking water — RO and UV treated drinking water in 250 ml, 500 ml and 1 litre bottles from Aligarh.',
+  P('Packaged Drinking Water', 'packaged-drinking-water', 'Packaged Drinking Water', 'Premium drinking water in 200 ml, 250 ml, 500 ml, 750 ml and 1 litre.',
+    'KRYOFALCON packaged drinking water — RO and UV treated drinking water in 200 ml, 250 ml, 500 ml, 750 ml and 1 litre bottles from Aligarh.',
     `<h2>Packaged drinking water, done properly</h2>
-<p>KRYOFALCON packaged drinking water is produced with a multi-stage treatment approach and documented batch records. Available in 250 ml, 500 ml and 1 litre bottles for retail, institutional and event supply.</p>
+<p>KRYOFALCON packaged drinking water is produced with a multi-stage treatment approach and documented batch records. Available in 200 ml, 250 ml, 500 ml, 750 ml and 1 litre bottles for retail, institutional and event supply.</p>
 <h2>How the water is treated</h2>
 <p>Source water is assessed before processing. The treatment train then removes suspended solids, reduces dissolved impurities through membrane treatment, and applies ultraviolet treatment as a microbiological safety step before filling. Each stage is recorded against the production batch.</p>
 <h2>Where the bottles go</h2>

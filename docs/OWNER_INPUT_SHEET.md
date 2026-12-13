@@ -105,6 +105,16 @@ PDF and printed as a proof, but it cannot be approved for production.
 
 ---
 
+## Brand logo file
+
+Admin screen: **Settings → Brand**. The official logo file
+`KRYOFALCON-OFFICIAL-LOGO.png` is not in the project yet. Send the file itself;
+the team will place it in `public/img/brand/` at its real size and point the
+header, footer, login pages and customer dashboard at it. It is not stretched
+or redrawn. Until the file arrives the approved SVG lockup stays in place.
+
+---
+
 ## What happens after you send this
 
 1. The team enters the values in the Admin Panel screens named above.

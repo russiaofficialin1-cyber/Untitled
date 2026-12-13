@@ -338,6 +338,10 @@ strong { font-weight: 650; }
 /* ------------------------------- Feature split ------------------------------- */
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.6rem, 4vw, 3.6rem); align-items: center; }
 @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+.bottle-strip { display: flex; align-items: flex-end; justify-content: center; gap: 0.6rem; padding: 1rem; background: linear-gradient(160deg, #ffffff, #eef6fb); border-radius: var(--radius); border: 1px solid rgba(11,35,64,.08); }
+.bottle-strip img { flex: 1 1 0; min-width: 0; width: 100%; max-width: 150px; height: auto; object-fit: contain; }
+@media (max-width: 639px) { .bottle-strip { gap: 0.3rem; padding: 0.6rem; } }
+
 .split-media { position: relative; }
 .split-media img { border-radius: var(--radius); width: 100%; }
 .split-media.frame::after {
