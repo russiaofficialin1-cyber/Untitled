@@ -32,29 +32,29 @@
         <a class="btn btn-ghost" href="/studio">Create Custom Bottle</a>
       </div>
       <div class="hero-stats">
-        <div><strong>3 sizes</strong><span>250 · 500 · 1000 ml</span></div>
+        <div><strong>5 sizes</strong><span>200 · 250 · 500 ·<br>750 · 1000 ml</span></div>
         <div><strong>168</strong><span>Label templates</span></div>
         <div><strong>50%</strong><span>Advance, verified</span></div>
         <div><strong>Aligarh</strong><span>Supply &amp; delivery</span></div>
       </div>
     </div>
     <div class="hero-figure">
-      <img src="<%= brand.heroImagePath || '/img/brand/hero-bottle-lineup.jpg' %>" alt="<%= brand.heroImageAlt || 'KRYOFALCON 1 litre, 500 ml, 250 ml and 200 ml clear PET bottles' %>" width="800" height="662" fetchpriority="high">
-      <span class="hero-caption">250 ml · 500 ml · 1 litre</span>
+      <img src="<%= brand.heroImagePath || '/media/carousel/KRYOFALCON-STUDIO-PRODUCT-SHOOT-02.png.jpeg' %>" alt="<%= brand.heroImageAlt || 'KRYOFALCON 200 ml, 250 ml, 500 ml, 750 ml and 1 litre clear PET bottles' %>" width="1360" height="766" fetchpriority="high">
+      <span class="hero-caption">200 · 250 · 500 · 750 ml · 1 litre</span>
     </div>
   </div>
 </section>
 
-<!-- 2 · THREE SIZES -->
+<!-- 2 · FIVE SIZES -->
 <section class="section" id="sizes">
   <div class="container">
     <div class="section-head center">
       <span class="eyebrow">Our Bottles</span>
-      <h2>Three sizes. One standard.</h2>
-      <p class="lede">Each size is drawn to its own proportions — a compact 250 ml service bottle, the everyday 500 ml, and a 1 litre bottle for tables, meeting rooms and long events. Every label is fitted to the bottle, never stretched.</p>
+      <h2>Five sizes. One standard.</h2>
+      <p class="lede">Every size is photographed and fitted on its own — a compact 200 ml or 250 ml service bottle, the everyday 500 ml, a 750 ml for longer sittings, and a 1 litre bottle for tables, meeting rooms and events. Every label is fitted to the bottle, never stretched.</p>
     </div>
-    <div class="grid grid-3">
-      <% products.forEach(function(p) { %>
+    <div class="grid grid-5">
+      <% products.filter(function(p) { return !!p.size_name; }).forEach(function(p) { %>
       <article class="card product-card">
         <div class="card-media">
           <img src="<%= bottleImg(p) %>" alt="<%= p.name %> — clear PET bottle" loading="lazy" width="240" height="520">
@@ -80,6 +80,7 @@
       </article>
       <% }) %>
     </div>
+    <p class="center" style="margin-top:2rem"><a class="btn btn-outline" href="/products">See all bottles and label options</a></p>
   </div>
 </section>
 
@@ -111,7 +112,7 @@
         </ul>
       </div>
       <div class="split-media frame">
-        <img src="/img/products/bottle-hero-dark.svg" alt="KRYOFALCON bottles photographed on a dark background" loading="lazy" width="900" height="640">
+        <img src="/media/carousel/KRYOFALCON-WATERFALL-REVEAL-09.png.jpeg" alt="KRYOFALCON bottle revealed in a waterfall campaign photograph" loading="lazy" width="1344" height="756">
       </div>
     </div>
   </div>
@@ -121,7 +122,7 @@
 <section class="section section-dark">
   <div class="container split">
     <div class="split-media">
-      <img src="/img/products/label-detail.svg" alt="Close detail of a KRYOFALCON bottle label" loading="lazy" width="720" height="420">
+      <img src="/media/label/KRYOFALCON-LABEL-DESIGN-01.png" alt="KRYOFALCON label artwork supplied by the owner" loading="lazy" width="720" height="420">
     </div>
     <div>
       <span class="eyebrow">Custom Bottle Branding</span>
@@ -188,7 +189,7 @@
       <a class="btn btn-navy" href="/enquiry?type=hospitality" style="margin-top:1.8rem">Request a hospitality quote</a>
     </div>
     <div class="split-media frame">
-      <img src="/img/products/bottle-500ml.svg" alt="KRYOFALCON 500 ml bottle with a fitted label" loading="lazy" width="240" height="520" style="max-width:320px;margin-inline:auto">
+      <img src="/media/carousel/KRYOFALCON-FALCON-FLIGHT-WATER-LEGACY-10.png.jpeg" alt="KRYOFALCON falcon flight campaign photograph" loading="lazy" width="1344" height="756">
     </div>
   </div>
 </section>
@@ -230,7 +231,7 @@
 <section class="section section-alt">
   <div class="container split">
     <div class="split-media frame">
-      <img src="/img/products/bottle-250ml.svg" alt="KRYOFALCON 250 ml bottle for celebrations" loading="lazy" width="220" height="400" style="max-width:260px;margin-inline:auto">
+      <img src="/media/carousel/KRYOFALCON-CRYSTAL-WATER-BLOOM-11.png.jpeg" alt="KRYOFALCON crystal water bloom campaign photograph" loading="lazy" width="1344" height="756">
     </div>
     <div>
       <span class="eyebrow">Weddings &amp; Celebrations</span>
@@ -299,8 +300,9 @@
       </div>
     </div>
     <div class="split-media">
+      <img src="/media/carousel/KRYOFALCON-CRYSTAL-WATER-BLOOM-12.png.jpeg" alt="KRYOFALCON crystal water bloom campaign photograph" loading="lazy" width="1344" height="756" style="margin-bottom:1.2rem">
       <div class="stat-strip" style="grid-template-columns:1fr 1fr">
-        <div class="stat"><strong>3</strong><span>Bottle sizes</span></div>
+        <div class="stat"><strong>5</strong><span>Bottle sizes</span></div>
         <div class="stat"><strong>168</strong><span>Label templates</span></div>
         <div class="stat"><strong>Batch</strong><span>Level traceability</span></div>
         <div class="stat"><strong>50%</strong><span>Advance, verified</span></div>
@@ -327,7 +329,7 @@
         <dl class="kv" style="margin-top:.6rem">
           <dt>Quantity</dt><dd>Cartons per delivery</dd>
           <dt>Distance</dt><dd>Zone from Aligarh</dd>
-          <dt>Format</dt><dd>250 ml / 500 ml / 1 L mix</dd>
+          <dt>Format</dt><dd>200 ml / 250 ml / 500 ml / 750 ml / 1 L mix</dd>
           <dt>Label</dt><dd>Standard or custom print</dd>
         </dl>
         <p class="form-note">Nothing is charged online. Orders move to production only after the 50% advance is received and verified by our team.</p>

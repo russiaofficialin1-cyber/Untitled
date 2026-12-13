@@ -259,8 +259,15 @@ strong { font-weight: 650; }
 .hero-figure { position: relative; display: flex; justify-content: center; align-items: flex-end; }
 .hero-figure img { width: 100%; max-width: 560px; height: auto; filter: drop-shadow(0 40px 50px rgba(0,0,0,.5)); }
 .hero-caption {
-  position: absolute; right: 2%; bottom: -0.4rem; text-align: right;
-  font-size: 0.64rem; letter-spacing: 0.26em; text-transform: uppercase; color: rgba(255,255,255,.45);
+  position: absolute; right: 2%; bottom: 0.8rem; text-align: right;
+  font-size: 0.64rem; letter-spacing: 0.26em; text-transform: uppercase;
+  color: #f3f7fb; background: rgba(7, 20, 38, 0.72);
+  padding: 0.4rem 0.7rem; border-radius: 2px; border: 1px solid rgba(214,173,85,.35);
+}
+/* On a phone the five-size list in the hero stats already says it, so the
+   overlaid caption is hidden instead of covering the bottle. */
+@media (max-width: 640px) {
+  .hero-caption { display: none; }
 }
 .hero-stats {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -288,8 +295,10 @@ strong { font-weight: 650; }
 .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 1020px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); } }
+/* Five official bottle sizes sit on one row on desktop. */
+.grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1020px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: minmax(0, 1fr); } }
 
 .card {
   position: relative; display: flex; flex-direction: column; overflow: hidden;
@@ -305,7 +314,7 @@ strong { font-weight: 650; }
   padding: 1.2rem; background: linear-gradient(165deg, #eef5fa 0%, #dce9f2 100%);
   border-bottom: 1px solid var(--line); overflow: hidden;
 }
-.card-media img { max-height: 100%; width: auto; object-fit: contain; transition: transform .4s var(--ease); }
+.card-media img { max-height: 100%; max-width: 100%; width: auto; object-fit: contain; transition: transform .4s var(--ease); }
 .card:hover .card-media img { transform: scale(1.04); }
 .card-media.dark { background: radial-gradient(circle at 60% 20%, rgba(142,220,242,.18), transparent 60%), var(--navy-900); border-bottom-color: rgba(255,255,255,.08); }
 
@@ -1137,7 +1146,8 @@ input, select, textarea { background: var(--kfy-theme-surface, #ffffff); }
   display: block;
   width: 100%;
   aspect-ratio: 3 / 2;
-  object-fit: cover;
+  /* Owner campaign artwork keeps its full frame — nothing is cropped. */
+  object-fit: contain;
   background: #071426;
 }
 .carousel-item figcaption {

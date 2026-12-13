@@ -1,7 +1,8 @@
 /**
  * KRYOFALCON homepage photo carousel.
- * DB-driven images; responsive visible count; auto-rotation (5s default),
- * previous/next controls, pause on hover/focus/touch and native swipe.
+ * DB-driven images; responsive visible count; auto-rotation every 2 s (owner
+ * requirement), previous/next controls, pause on hover/focus/touch, pause when
+ * the section is offscreen and native swipe.
  */
 (function () {
   'use strict';
@@ -12,7 +13,7 @@
   if (!track) return;
 
   var autoplay = root.getAttribute('data-autoplay') === '1';
-  var interval = Math.max(2000, parseInt(root.getAttribute('data-interval'), 10) || 5000);
+  var interval = Math.max(2000, parseInt(root.getAttribute('data-interval'), 10) || 2000);
   var desktop = Math.max(1, parseInt(root.getAttribute('data-visible-desktop'), 10) || 5);
   var tablet = Math.max(1, parseInt(root.getAttribute('data-visible-tablet'), 10) || 3);
   var timer = null;
@@ -68,6 +69,17 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) paused = true; else paused = false;
   });
+
+  // Pause while the carousel is offscreen; resume when it comes back.
+  if ('IntersectionObserver' in window) {
+    var onscreen = true;
+    new IntersectionObserver(function (entries) {
+      onscreen = entries[0].isIntersecting;
+      if (onscreen) paused = false;
+    }, { threshold: 0.05 }).observe(root);
+    var baseAdvance = advance;
+    advance = function () { if (onscreen) baseAdvance(); };
+  }
 
   var resizeTimer = null;
   window.addEventListener('resize', function () {

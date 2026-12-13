@@ -23,16 +23,24 @@ test('the owner carousel images exist as distinct files', async () => {
   }
 });
 
+/** The homepage slider markup only, so a photo used in a page section does not confuse the check. */
+function sliderHtml(html) {
+  const start = html.indexOf('data-carousel-track');
+  if (start < 0) return '';
+  const end = html.indexOf('data-carousel-next', start);
+  return html.slice(start, end < 0 ? undefined : end);
+}
+
 test('the homepage renders the carousel from the database', async () => {
   const client = h.newClient();
   const res = await client.get('/');
   assert.equal(res.status, 200);
   assert.match(res.text, /id="photo-carousel"/);
   assert.match(res.text, /data-carousel-track/);
-  assert.match(res.text, /data-interval="5000"/);
+  assert.match(res.text, /data-interval="2000"/);
   assert.match(res.text, /js\/carousel\.js/);
   const rows = await db.all('SELECT file_path FROM carousel_items WHERE is_active = 1 AND deleted_at IS NULL LIMIT 3');
-  for (const row of rows) assert.ok(res.text.includes(row.file_path), `home includes ${row.file_path}`);
+  for (const row of rows) assert.ok(sliderHtml(res.text).includes(row.file_path), `slider includes ${row.file_path}`);
 });
 
 test('hiding a carousel image removes it from the homepage', async () => {
@@ -50,13 +58,13 @@ test('hiding a carousel image removes it from the homepage', async () => {
   assert.equal(hidden.is_active, 0);
 
   const home = await h.newClient().get('/');
-  assert.ok(!home.text.includes(item.file_path), 'hidden image is not rendered');
+  assert.ok(!sliderHtml(home.text).includes(item.file_path), 'hidden image is not in the slider');
 
   await admin.request('POST', `/admin/carousel/${item.id}/update`, {
     form: { title: item.title, alt_text: item.alt_text || '', link_url: item.link_url || '', sort_order: String(item.sort_order), is_active: '1' },
   });
   const back = await h.newClient().get('/');
-  assert.ok(back.text.includes(item.file_path), 'image returns when visible again');
+  assert.ok(sliderHtml(back.text).includes(item.file_path), 'image returns to the slider when visible again');
 });
 
 test('carousel rotation settings save and reach the homepage', async () => {
@@ -71,9 +79,9 @@ test('carousel rotation settings save and reach the homepage', async () => {
   assert.match(home.text, /data-interval="7000"/);
   assert.match(home.text, /data-visible-desktop="4"/);
 
-  // Restore the default five-second rotation.
+  // Restore the owner's two-second rotation.
   await admin.request('POST', '/admin/carousel/config', {
-    form: { autoplay: '1', interval: '5000', visible_desktop: '5', visible_tablet: '3' },
+    form: { autoplay: '1', interval: '2000', visible_desktop: '5', visible_tablet: '3' },
   });
 });
 

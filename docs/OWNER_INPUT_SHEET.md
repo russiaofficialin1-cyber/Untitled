@@ -107,11 +107,14 @@ PDF and printed as a proof, but it cannot be approved for production.
 
 ## Brand logo file
 
-Admin screen: **Settings → Brand**. The official logo file
-`KRYOFALCON-OFFICIAL-LOGO.png` is not in the project yet. Send the file itself;
-the team will place it in `public/img/brand/` at its real size and point the
-header, footer, login pages and customer dashboard at it. It is not stretched
-or redrawn. Until the file arrives the approved SVG lockup stays in place.
+Admin screen: **Settings → Brand**. The official logo file is not in the project
+yet. A search of the whole server finds neither `KRYOFALCON-OFFICIAL-LOGO.png`
+nor `KRYOFALCON-OFFICIAL-LOGO.png.jpeg`. Please upload the file to this project
+(upload it in chat, or add it to `public/img/brand/`). The team will then set
+`emblemPath` and `logoWhitePath` to it so the header, footer, Admin sign-in and
+customer dashboard all use the same real file. It is not stretched, cropped or
+redrawn, and no substitute logo is made. Until the file arrives the approved
+SVG lockup stays in place.
 
 ---
 

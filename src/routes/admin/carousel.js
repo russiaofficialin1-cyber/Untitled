@@ -16,7 +16,7 @@ async function getConfig() {
   try { cfg = row && row.setting_value ? JSON.parse(row.setting_value) : {}; } catch (_) { cfg = {}; }
   return {
     autoplay: cfg.autoplay !== false,
-    interval: Math.min(60000, Math.max(2000, Number(cfg.interval) || 5000)),
+    interval: Math.min(60000, Math.max(2000, Number(cfg.interval) || 2000)),
     visible_desktop: Math.min(6, Math.max(1, Number(cfg.visible_desktop) || 5)),
     visible_tablet: Math.min(6, Math.max(1, Number(cfg.visible_tablet) || 3)),
     visible_mobile: 1,
@@ -37,7 +37,7 @@ router.post('/config', requirePermission('media.edit'), async (req, res, next) =
   try {
     const cfg = {
       autoplay: req.body.autoplay === '1',
-      interval: Math.min(60000, Math.max(2000, Number(req.body.interval) || 5000)),
+      interval: Math.min(60000, Math.max(2000, Number(req.body.interval) || 2000)),
       visible_desktop: Math.min(6, Math.max(1, Number(req.body.visible_desktop) || 5)),
       visible_tablet: Math.min(6, Math.max(1, Number(req.body.visible_tablet) || 3)),
       visible_mobile: 1,

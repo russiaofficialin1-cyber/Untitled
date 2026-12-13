@@ -36,13 +36,13 @@ router.get('/', async (req, res, next) => {
       (acc[v.section_key] = acc[v.section_key] || []).push(v);
       return acc;
     }, {});
-    let carouselConfig = { autoplay: true, interval: 5000, visible_desktop: 5, visible_tablet: 3 };
+    let carouselConfig = { autoplay: true, interval: 2000, visible_desktop: 5, visible_tablet: 3 };
     if (carouselRow && carouselRow.setting_value) {
       try {
         const c = JSON.parse(carouselRow.setting_value);
         carouselConfig = {
           autoplay: c.autoplay !== false,
-          interval: Math.min(60000, Math.max(2000, Number(c.interval) || 5000)),
+          interval: Math.min(60000, Math.max(2000, Number(c.interval) || 2000)),
           visible_desktop: Math.min(6, Math.max(1, Number(c.visible_desktop) || 5)),
           visible_tablet: Math.min(6, Math.max(1, Number(c.visible_tablet) || 3)),
         };

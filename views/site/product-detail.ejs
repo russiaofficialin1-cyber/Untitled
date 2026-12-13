@@ -7,12 +7,20 @@
   var mainArt = sizePhoto ? sizePhoto : /250/.test(sizetext) ? '/img/products/bottle-250ml.svg'
     : /1\s*(l|litre|liter|000)/i.test(sizetext) ? '/img/products/bottle-1litre.svg'
     : '/img/products/bottle-500ml.svg';
-  var gallery = [
-    { src: mainArt, label: 'Front' },
-    { src: '/img/products/bottle-family.svg', label: 'All sizes' },
-    { src: '/img/products/label-detail.svg', label: 'Label detail' },
-    { src: '/img/products/bottle-hero-dark.svg', label: 'On dark' }
+  // Real owner photographs only: the bottle itself, the other sizes and the
+  // owner's own label artwork. No invented renders in the gallery.
+  var allSizePhotos = [
+    '/media/products/KRYOFALCON-PRODUCT-BOTTLE-200ML.jpg',
+    '/media/products/KRYOFALCON-PRODUCT-BOTTLE-250ML.jpg',
+    '/media/products/KRYOFALCON-PRODUCT-BOTTLE-500ML.jpg',
+    '/media/products/KRYOFALCON-PRODUCT-BOTTLE-750ML.jpg',
+    '/media/carousel/KRYOFALCON-PRODUCT-BOTTLE-1L.png.jpeg'
   ];
+  var gallery = [{ src: mainArt, label: 'This bottle' }]
+    .concat(allSizePhotos.filter(function (p) { return p !== mainArt; }).map(function (p) {
+      return { src: p, label: 'Bottle size' };
+    }))
+    .concat([{ src: '/media/label/KRYOFALCON-LABEL-DESIGN-01.png', label: 'Label artwork' }]);
 %>
 
 <div class="page-hero">
@@ -53,7 +61,7 @@
           <% }) %>
         <% } %>
       </div>
-      <p class="form-note center" style="margin-top:0.6rem"><%= sizePhoto ? 'Real KRYOFALCON product photograph.' : 'Product renders of the KRYOFALCON bottle.' %> Printed label artwork is approved by you before production.</p>
+      <p class="form-note center" style="margin-top:0.6rem"><%= sizePhoto ? 'Real KRYOFALCON product photograph.' : 'KRYOFALCON bottle artwork. Real product photographs are shown on the sizes and products pages.' %> Printed label artwork is approved by you before production.</p>
     </div>
 
     <div>

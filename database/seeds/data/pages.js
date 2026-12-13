@@ -118,7 +118,7 @@ const PAGES = [
     `<h2>A complete design studio in your browser</h2>
 <p>The Studio runs entirely in your browser — no paid AI services, no design skills required.</p>
 <ul>
-<li><strong>Bottles &amp; variants</strong> — 250 ml / 500 ml / 1 litre, shapes, cap colours, label formats.</li>
+<li><strong>Bottles &amp; variants</strong> — 200 ml / 250 ml / 500 ml / 750 ml / 1 litre, shapes, cap colours, label formats.</li>
 <li><strong>Branding</strong> — business name, personal name, event name, logo upload, optional photograph, tagline, custom text, date &amp; event details, brand colour.</li>
 <li><strong>Editing</strong> — front &amp; back labels, fonts, sizes, alignment, logo resize/position, background, borders, decorative motifs, QR and barcode placement, undo/redo, reset.</li>
 <li><strong>Preview</strong> — live label preview, realistic bottle mockup for every size, zoom, rotate, front/back.</li>
