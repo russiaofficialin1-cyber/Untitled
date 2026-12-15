@@ -363,7 +363,7 @@ async function seedCms() {
     if (!exists) await ins('contact_numbers', { label, number: null, whatsapp: null, sort_order: order, is_active: 1 });
   }
 
-  const socials = [['Instagram', ''], ['Facebook', ''], ['LinkedIn', ''], ['YouTube', '']];
+  const socials = [['Instagram', ''], ['Facebook', ''], ['LinkedIn', ''], ['YouTube', ''], ['X', '']];
   for (const [platform, url] of socials) {
     const exists = await db.one('SELECT id FROM social_links WHERE platform = ?', [platform]);
     if (!exists) await ins('social_links', { platform, url: url || '#', icon: platform.toLowerCase(), sort_order: 0, is_active: 0 });

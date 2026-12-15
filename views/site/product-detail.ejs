@@ -99,9 +99,9 @@
       <% } %>
 
       <div style="display:flex;gap:0.7rem;flex-wrap:wrap;align-items:flex-end" id="product-actions">
-        <label style="min-width:120px">Quantity
+        <div style="min-width:120px">Quantity
           <input type="number" id="qty" name="qty" value="<%= product.moq_units || 100 %>" min="1" step="1" data-preserve-auth>
-        </label>
+        </div>
         <% if (currentUser) { %>
           <button class="btn btn-gold" data-action="add-to-cart" data-product="<%= product.id %>">Add to cart</button>
         <% } else { %>

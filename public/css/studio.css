@@ -276,3 +276,34 @@
   .bottle-svg-wrap svg, #label-canvas { height: 52vh; }
   .tb-group { border-right: none; }
 }
+
+/* Horizontal design-tool toolbar */
+.studio-tool-tabs {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-bottom: 1px solid var(--line, #e3e9f0);
+  background: #fff;
+  scrollbar-width: thin;
+}
+.studio-tool-tabs .studio-tool {
+  flex: 0 0 auto;
+  border: 1px solid var(--line, #e3e9f0);
+  background: #f7f9fc;
+  color: var(--navy-700, #12314f);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.studio-tool-tabs .studio-tool:hover { transform: translateY(-1px); }
+.studio-tool-tabs .studio-tool.active {
+  background: linear-gradient(135deg, #0a1b33, #12314f);
+  color: #e6c65c;
+  border-color: #0a1b33;
+}

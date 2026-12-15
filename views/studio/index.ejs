@@ -207,6 +207,15 @@
 
   <!-- ============================== STAGE =============================== -->
   <main class="studio-main">
+    <div class="studio-tool-tabs" role="toolbar" aria-label="Design tools">
+      <button type="button" class="studio-tool active" data-studio-tool="content">Content</button>
+      <button type="button" class="studio-tool" data-studio-tool="text">Text</button>
+      <button type="button" class="studio-tool" data-studio-tool="logo">Logo</button>
+      <button type="button" class="studio-tool" data-studio-tool="colors">Colors</button>
+      <button type="button" class="studio-tool" data-studio-tool="background">Background</button>
+      <button type="button" class="studio-tool" data-studio-tool="position">Position</button>
+      <button type="button" class="studio-tool" data-studio-tool="preview">Preview</button>
+    </div>
     <div class="studio-toolbar">
       <div class="tb-group">
         <button type="button" class="tb" id="btn-undo" title="Undo (Ctrl+Z)">↩ Undo</button>
@@ -307,4 +316,15 @@
 <script src="/js/studio/engine.js?v=25" defer></script>
 <script src="/js/studio/app.js?v=25" defer></script>
 
+<script>
+  (function () {
+    var tabs = document.querySelectorAll('.studio-tool-tabs .studio-tool');
+    tabs.forEach(function (b) {
+      b.addEventListener('click', function () {
+        tabs.forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+      });
+    });
+  })();
+</script>
 <%- include('../partials/footer') %>
