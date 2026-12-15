@@ -44,9 +44,9 @@
       <article class="card product-card">
         <div class="card-media">
           <% if (p.primary_image) { %>
-            <img src="/<%= p.primary_image %>" alt="<%= p.name %>" loading="lazy" width="240" height="520">
+            <img src="/<%= p.primary_image %>" alt="<%= p.name %>" loading="lazy" width="896" height="1120">
           <% } else { %>
-            <img src="<%= artFor(p) %>" alt="<%= p.name %> — clear PET bottle" loading="lazy" width="240" height="520">
+            <img src="<%= artFor(p) %>" alt="<%= p.name %> — clear PET bottle" loading="lazy" width="896" height="1120">
           <% } %>
         </div>
         <div class="card-body">
@@ -64,7 +64,10 @@
             <% } else { %>
               <span class="price-on-request">Price on request</span>
             <% } %>
-            <a class="btn btn-outline btn-sm" href="/products/<%= p.slug %>">View bottle</a>
+            <span class="product-actions">
+              <a class="btn btn-outline btn-sm" href="/products/<%= p.slug %>">View bottle</a>
+              <a class="btn btn-gold btn-sm" href="/enquiry?type=bulk&amp;product=<%= p.slug %>">Quote</a>
+            </span>
           </div>
           <p class="form-note"><% if (p.moq_units && p.carton_qty) { %>MOQ <%= p.moq_units %> bottles · Carton of <%= p.carton_qty %><% } else if (p.moq_units) { %>MOQ <%= p.moq_units %> bottles · carton quantity confirmed in your quotation<% } else { %>MOQ and carton quantity confirmed in your quotation<% } %><%= p.sku ? ' · SKU ' + p.sku : '' %></p>
         </div>
@@ -88,11 +91,11 @@
       </div>
     </div>
     <div class="bottle-strip">
-      <img src="/media/products/KRYOFALCON-PRODUCT-BOTTLE-200ML.jpg" alt="KRYOFALCON 200 ml bottle" loading="lazy" width="240" height="360">
-      <img src="/media/products/KRYOFALCON-PRODUCT-BOTTLE-250ML.jpg" alt="KRYOFALCON 250 ml bottle" loading="lazy" width="240" height="360">
-      <img src="/media/products/KRYOFALCON-PRODUCT-BOTTLE-500ML.jpg" alt="KRYOFALCON 500 ml bottle" loading="lazy" width="240" height="360">
-      <img src="/media/products/KRYOFALCON-PRODUCT-BOTTLE-750ML.jpg" alt="KRYOFALCON 750 ml bottle" loading="lazy" width="240" height="360">
-      <img src="/media/carousel/KRYOFALCON-PRODUCT-BOTTLE-1L.png.jpeg" alt="KRYOFALCON 1 litre bottle" loading="lazy" width="240" height="360">
+      <img src="/media/products/KRYOFALCON-PRODUCT-BOTTLE-200ML.jpg" alt="KRYOFALCON 200 ml bottle" loading="lazy" width="896" height="1120">
+      <img src="/media/products/KRYOFALCON-PRODUCT-BOTTLE-250ML.jpg" alt="KRYOFALCON 250 ml bottle" loading="lazy" width="896" height="1120">
+      <img src="/media/products/KRYOFALCON-PRODUCT-BOTTLE-500ML.jpg" alt="KRYOFALCON 500 ml bottle" loading="lazy" width="896" height="1120">
+      <img src="/media/products/KRYOFALCON-PRODUCT-BOTTLE-750ML.jpg" alt="KRYOFALCON 750 ml bottle" loading="lazy" width="896" height="1120">
+      <img src="/media/carousel/KRYOFALCON-PRODUCT-BOTTLE-1L.png.jpeg" alt="KRYOFALCON 1 litre bottle" loading="lazy" width="1281" height="1600">
     </div>
   </div>
 </section>

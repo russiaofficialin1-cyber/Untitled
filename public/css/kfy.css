@@ -505,6 +505,10 @@ tbody tr:hover { background: #f8fbfd; }
 .page-hero a:hover { color: #fff; }
 .page-hero .breadcrumb { font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-ink); margin-bottom: 1rem; }
 .page-hero .breadcrumb a { color: var(--ice); }
+/* Outline buttons inside dark page hero blocks need light text, including
+   <button> controls such as the customer "Copy UID" action. */
+.page-hero .btn-outline { color: var(--gold-light); border-color: rgba(214, 173, 85, .7); background: transparent; }
+.page-hero .btn-outline:hover { color: #fff; background: rgba(255, 255, 255, .06); border-color: var(--gold); }
 
 .prose { max-width: 78ch; }
 .prose h2 { margin-top: 2.2rem; }
@@ -1148,13 +1152,13 @@ input, select, textarea { background: var(--kfy-theme-surface, #ffffff); }
   justify-content: center;
   opacity: 0;
   visibility: hidden;
-  transition: opacity .85s var(--ease, ease), visibility 0s linear .85s;
+  transition: opacity .55s var(--ease, ease), visibility 0s linear .55s;
   z-index: 0;
 }
 .carousel-item.is-active {
   opacity: 1;
   visibility: visible;
-  transition: opacity .85s var(--ease, ease), visibility 0s linear 0s;
+  transition: opacity .55s var(--ease, ease), visibility 0s linear 0s;
   z-index: 1;
 }
 .carousel-item img {
@@ -1258,3 +1262,58 @@ input, select, textarea { background: var(--kfy-theme-surface, #ffffff); }
 .film-frame { position: relative; }
 .film-sound { position: absolute; right: 12px; bottom: 12px; z-index: 2; background: rgba(7,20,38,.82); color: #fff; border: 1px solid rgba(201,162,39,.6); border-radius: 999px; padding: .4rem .8rem; font-size: .78rem; cursor: pointer; }
 .film-sound:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ------------------- Product grid and full-card link ------------------- */
+.product-meta { flex-wrap: wrap; align-items: center; row-gap: .65rem; }
+.product-actions { position: relative; z-index: 2; display: inline-flex; flex-wrap: wrap; gap: .45rem; }
+/* The title link stretches over the whole card, so the image, title and body
+   all open the same product page. The action buttons sit above the overlay. */
+.product-card .card-title a::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius); }
+.product-card:focus-within { outline: 2px solid var(--gold-500, #d6ad55); outline-offset: 3px; }
+.product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1020px) { .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .product-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ------------------ Keep owner artwork in its own shape ------------------ */
+.hero-figure img, .split-media img, .card-media img, .bottle-strip img { object-fit: contain; }
+.split-media img { height: auto; }
+.label-art { display: block; width: auto !important; max-width: 100%; max-height: 460px; height: auto; margin-inline: auto; object-fit: contain; }
+.auth-logo { display: block; width: 240px; max-width: 78%; height: auto; margin: 0 auto 1.2rem; }
+.process-step .pill { display: inline-block; margin-bottom: .45rem; }
+
+/* ---------------- Premium motion (native, motion-safe) ---------------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body.kfy-page-enter { animation: kfyPageIn .45s ease both; }
+@keyframes kfyPageIn { from { opacity: 0; } to { opacity: 1; } }
+.hero { position: relative; }
+.hero > .container { position: relative; z-index: 1; }
+.hero::after {
+  content: ''; position: absolute; inset: auto -20% -35% -20%; height: 70%;
+  background: radial-gradient(ellipse at 50% 100%, rgba(142,220,242,.16), transparent 62%);
+  animation: kfyWaterDrift 14s ease-in-out infinite alternate;
+  pointer-events: none; z-index: 0;
+}
+.kfy-water-ready .hero::after { will-change: transform, opacity; }
+@keyframes kfyWaterDrift {
+  from { transform: translate3d(-2%, 2%, 0) scale(1); opacity: .55; }
+  to { transform: translate3d(2%, -1%, 0) scale(1.06); opacity: .9; }
+}
+.kfy-reveal-pending { opacity: 0; transform: translate3d(0, 22px, 0); }
+.kfy-reveal-in {
+  opacity: 1; transform: none;
+  transition: opacity .72s cubic-bezier(.22,.61,.36,1), transform .72s cubic-bezier(.22,.61,.36,1);
+  transition-delay: var(--kfy-delay, 0ms);
+}
+.site-header { transition: box-shadow .3s ease, background-color .3s ease; }
+.site-header.is-scrolled { box-shadow: 0 12px 32px rgba(3, 10, 18, .28); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  body.kfy-page-enter { animation: none; }
+  .hero::after { animation: none; opacity: .45; }
+  .kfy-reveal-pending, .kfy-reveal-in { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .card, .card-media img, .product-card .card-media img, .btn, .tile { transition: none !important; }
+  .card:hover, .tile:hover { transform: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .01s; }
+}

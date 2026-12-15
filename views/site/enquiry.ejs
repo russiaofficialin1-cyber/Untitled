@@ -61,11 +61,11 @@
           </div>
           <div class="full">
             <label>Subject *</label>
-            <input name="subject" required maxlength="255">
+            <input name="subject" required maxlength="255" value="<%= typeof product !== 'undefined' && product ? 'Quotation request — ' + product.name : '' %>">
           </div>
           <div class="full">
             <label>Message *</label>
-            <textarea name="message" required maxlength="6000" placeholder="Tell us about your requirements — sizes, quantities, branding, delivery location, timeline."></textarea>
+            <textarea name="message" required maxlength="6000" placeholder="Tell us about your requirements — sizes, quantities, branding, delivery location, timeline."><%= typeof product !== 'undefined' && product ? 'Please send a quotation for ' + product.name + '. Quantity, delivery PIN code and branding requirements:' : '' %></textarea>
           </div>
           <div class="full">
             <button class="btn btn-gold" type="submit">Submit enquiry</button>

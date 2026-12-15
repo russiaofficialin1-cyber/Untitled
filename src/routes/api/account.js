@@ -435,39 +435,46 @@ router.get('/payments', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-router.post('/payments', (req, res, next) => {
-  upload.single('proof')(req, res, async (err) => {
+function paymentProofUpload(req, res, next) {
+  upload.single('proof')(req, res, (err) => {
     if (err) return res.status(422).json({ ok: false, error: err.message });
-    try {
-      const orderId = parseInt(req.body.orderId, 10);
-      const amount = Number(req.body.amount);
-      const method = ['bank_transfer', 'upi', 'cheque', 'cash', 'other'].includes(req.body.method) ? req.body.method : 'other';
-      const type = ['advance', 'balance', 'full'].includes(req.body.type) ? req.body.type : 'advance';
-      if (!orderId || !Number.isFinite(amount) || amount <= 0) {
-        return res.status(422).json({ ok: false, error: 'Valid order and amount are required.' });
-      }
-      const order = await db.one('SELECT * FROM orders WHERE id = ? AND user_id = ? AND deleted_at IS NULL', [orderId, uid(req)]);
-      if (!order) return res.status(404).json({ ok: false, error: 'Order not found.' });
-
-      const [r] = await db.query(
-        `INSERT INTO payments (order_id, user_id, type, amount, method, reference_no, paid_at, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 'proof_submitted')`,
-        [orderId, uid(req), type, amount, method, String(req.body.referenceNo || '').slice(0, 120) || null,
-          req.body.paidAt ? String(req.body.paidAt).slice(0, 10) : null]
-      );
-      if (req.file) {
-        await verifyUpload({ allowed: ['image', 'document'], purpose: 'payment_proof' })(req, res, async (e) => {
-          if (e) throw e;
-          const rel = path.relative(config.root, req.file.path).split(path.sep).join('/');
-          await db.query('INSERT INTO payment_proofs (payment_id, file_path, original_name) VALUES (?, ?, ?)',
-            [r.insertId, rel, String(req.file.originalname).slice(0, 255)]);
-        });
-      }
-      await audit({ actorType: 'customer', actorId: uid(req), action: 'payment_proof_submitted', entityId: r.insertId, summary: `Order ${order.order_number}`, ip: req.ip });
-      // NOTE: status remains proof_submitted — verification is manual by admin only.
-      res.json({ ok: true, message: 'Payment proof submitted. Our team verifies every payment manually — the status will update after verification.', paymentId: r.insertId });
-    } catch (e) { next(e); }
+    next();
   });
+}
+
+router.post('/payments',
+  paymentProofUpload,
+  // Verify the file signature and record the upload BEFORE the handler runs.
+  // Calling this middleware inside the handler without awaiting its callback
+  // let the response race the payment_proofs insert.
+  verifyUpload({ allowed: ['image', 'document'], purpose: 'payment_proof' }),
+  async (req, res, next) => {
+  try {
+    const orderId = parseInt(req.body.orderId, 10);
+    const amount = Number(req.body.amount);
+    const method = ['bank_transfer', 'upi', 'cheque', 'cash', 'other'].includes(req.body.method) ? req.body.method : 'other';
+    const type = ['advance', 'balance', 'full'].includes(req.body.type) ? req.body.type : 'advance';
+    if (!orderId || !Number.isFinite(amount) || amount <= 0) {
+      return res.status(422).json({ ok: false, error: 'Valid order and amount are required.' });
+    }
+    const order = await db.one('SELECT * FROM orders WHERE id = ? AND user_id = ? AND deleted_at IS NULL', [orderId, uid(req)]);
+    if (!order) return res.status(404).json({ ok: false, error: 'Order not found.' });
+
+    const [r] = await db.query(
+      `INSERT INTO payments (order_id, user_id, type, amount, method, reference_no, paid_at, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'proof_submitted')`,
+      [orderId, uid(req), type, amount, method, String(req.body.referenceNo || '').slice(0, 120) || null,
+        req.body.paidAt ? String(req.body.paidAt).slice(0, 10) : null]
+    );
+    if (req.file) {
+      const rel = req.file.relPath || path.relative(config.root, req.file.path).split(path.sep).join('/');
+      await db.query('INSERT INTO payment_proofs (payment_id, file_path, original_name) VALUES (?, ?, ?)',
+        [r.insertId, rel, String(req.file.originalname).slice(0, 255)]);
+    }
+    await audit({ actorType: 'customer', actorId: uid(req), action: 'payment_proof_submitted', entityId: r.insertId, summary: `Order ${order.order_number}`, ip: req.ip });
+    // NOTE: status remains proof_submitted — verification is manual by admin only.
+    res.json({ ok: true, message: 'Payment proof submitted. Our team verifies every payment manually — the status will update after verification.', paymentId: r.insertId });
+  } catch (e) { next(e); }
 });
 
 /* ------------------------------ Complaints & support ------------------------------ */

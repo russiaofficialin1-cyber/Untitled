@@ -36,14 +36,14 @@ router.get('/', async (req, res, next) => {
       (acc[v.section_key] = acc[v.section_key] || []).push(v);
       return acc;
     }, {});
-    // One photograph at a time; 5 s per photo unless the owner changes it.
-    let carouselConfig = { autoplay: true, interval: 5000 };
+    // One photograph at a time; 2 s per photo unless the owner changes it.
+    let carouselConfig = { autoplay: true, interval: 2000 };
     if (carouselRow && carouselRow.setting_value) {
       try {
         const c = JSON.parse(carouselRow.setting_value);
         carouselConfig = {
           autoplay: c.autoplay !== false,
-          interval: Math.min(60000, Math.max(3000, Number(c.interval) || 5000)),
+          interval: Math.min(60000, Math.max(1000, Number(c.interval) || 2000)),
         };
       } catch (_) { /* keep defaults */ }
     }

@@ -19,9 +19,9 @@
         </select>
       </div>
       <div>
-        <label>Seconds per photograph</label>
-        <input type="number" name="interval" min="3000" max="60000" step="500" value="<%= config.interval %>">
-        <small class="muted">In milliseconds. 5000 = one photograph shown for five seconds.</small>
+        <label>Milliseconds per photograph</label>
+        <input type="number" name="interval" min="1000" max="60000" step="500" value="<%= config.interval %>">
+        <small class="muted">In milliseconds. 2000 = one photograph shown for two seconds.</small>
       </div>
       <div>
         <label>Layout</label>

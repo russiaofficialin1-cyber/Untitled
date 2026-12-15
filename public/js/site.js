@@ -47,7 +47,10 @@
 
     if (action === 'nav-toggle') {
       var nav = document.getElementById('kfy-nav');
-      if (nav) nav.classList.toggle('open');
+      if (nav) {
+        var opened = nav.classList.toggle('open');
+        el.setAttribute('aria-expanded', String(opened));
+      }
       return;
     }
 

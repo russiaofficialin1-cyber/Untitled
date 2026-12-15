@@ -105,6 +105,28 @@ PDF and printed as a proof, but it cannot be approved for production.
 
 ---
 
+## Three cinematic films
+
+Admin screen: **Films & Videos**. The three files named in the latest brief
+are not in the project or its history yet:
+
+| Requested file | Intended placement | Your file |
+|---|---|---|
+| `KRYOFALCON-SIGNATURE-LUXURY-HERO-01.mp4.mp4` | Primary homepage hero film | |
+| `KRYOFALCON-FALCON-LEGACY-HOMEPAGE-02.mp4.mp4` | Separate homepage brand-story film | |
+| `KRYOFALCON-FALCON-WATERFALL-CINEMATIC-02.mp4.mp4` | Separate homepage purity/falcon film | |
+
+Upload them without renaming so the website can keep the exact filenames.
+The three existing promotional films and the intro film are preserved.
+
+## Verified treatment and quality facts
+
+The current website does not claim RO, UV, ozone, carbon filters, micron
+ratings, TDS, pH, mineral content, laboratory results, batch testing, FSSAI or
+BIS approval, or a facility until you confirm them in writing. Send the actual
+installed treatment stages, test reports, licence numbers and facility details
+to replace the "Pending owner confirmation" notes.
+
 ## Brand logo file
 
 Admin screen: **Settings → Brand**. The official logo file is not in the project

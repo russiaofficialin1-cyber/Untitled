@@ -16,7 +16,7 @@ async function getConfig() {
   try { cfg = row && row.setting_value ? JSON.parse(row.setting_value) : {}; } catch (_) { cfg = {}; }
   return {
     autoplay: cfg.autoplay !== false,
-    interval: Math.min(60000, Math.max(3000, Number(cfg.interval) || 5000)),
+    interval: Math.min(60000, Math.max(1000, Number(cfg.interval) || 2000)),
   };
 }
 
@@ -34,7 +34,7 @@ router.post('/config', requirePermission('media.edit'), async (req, res, next) =
   try {
     const cfg = {
       autoplay: req.body.autoplay === '1',
-      interval: Math.min(60000, Math.max(3000, Number(req.body.interval) || 5000)),
+      interval: Math.min(60000, Math.max(1000, Number(req.body.interval) || 2000)),
     };
     await db.query(
       `INSERT INTO system_settings (setting_key, setting_value, value_type, group_name, description)

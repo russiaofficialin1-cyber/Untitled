@@ -1,7 +1,7 @@
 <%#
   Homepage photo carousel. One complete photograph at a time, database-backed.
   Photos keep their own aspect ratio inside an "object-fit: contain" stage;
-  the script advances every carouselConfig.interval (5 s by default).
+  the script advances every carouselConfig.interval (2 s by default).
 %>
 <% if (typeof carouselItems !== 'undefined' && carouselItems && carouselItems.length) { %>
 <section class="section carousel-section" id="photo-carousel" aria-labelledby="carousel-title"
@@ -32,5 +32,5 @@
     <p class="carousel-status"><span data-carousel-counter>1 / <%= carouselItems.length %></span></p>
   </div>
 </section>
-<script src="/js/carousel.js?v=21" defer></script>
+<script src="/js/carousel.js?v=23" defer></script>
 <% } %>

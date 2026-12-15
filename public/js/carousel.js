@@ -2,7 +2,7 @@
  * KRYOFALCON homepage photo carousel.
  *
  * One complete campaign photograph is visible at a time. The first photograph
- * is shown for the full interval (5 s by default) before a smooth cross-fade to
+ * is shown for the full interval (2 s by default) before a smooth cross-fade to
  * the next one; the last photograph loops back to the first. No image strip, no
  * duplicated slides, no cropping — every photo keeps its own aspect ratio inside
  * an "object-fit: contain" stage that takes its shape from the active photo.
@@ -23,7 +23,7 @@
   if (!items.length) return;
 
   var autoplay = root.getAttribute('data-autoplay') === '1';
-  var interval = Math.max(3000, parseInt(root.getAttribute('data-interval'), 10) || 5000);
+  var interval = Math.max(1000, parseInt(root.getAttribute('data-interval'), 10) || 2000);
   var index = 0;
   var timer = null;
   var paused = false;

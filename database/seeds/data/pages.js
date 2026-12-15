@@ -127,46 +127,43 @@ const PAGES = [
 </ul>
 <p><a class="btn btn-gold" href="/studio">Open the Studio</a></p>`),
 
-  P('Manufacturing Facility', 'manufacturing-facility', 'Manufacturing Facility', 'A plant built for purity, traceability and consistency.',
-    'Inside the KRYOFALCON manufacturing facility — production lines, batch traceability and documented quality control.',
-    `<h2>Designed around traceability</h2>
-<p>Every production order links to a batch number, every batch links to dispatch, and every stage is recorded — filling, capping, quality check, packing. If a question ever arises about a bottle, we can trace it back.</p>
-<h2>Production management</h2>
+  P('Manufacturing Facility', 'manufacturing-facility', 'Manufacturing Facility', 'Manufacturing information is pending owner confirmation.',
+    'KRYOFALCON manufacturing information — facility and process details pending owner confirmation.',
+    `<h2>Manufacturing information — verification pending</h2>
+<p>The owner has not yet confirmed the facility address, installed machinery, production capacity or certification details for publication. This page does not present unconfirmed operational facts.</p>
+<h2>What the Admin Panel records</h2>
+<p>The website includes internal production, inventory and batch record fields in the Admin Panel. They are management tools and do not by themselves prove a facility, capacity or certification.</p>
 <ul>
 <li>Production planning per order with stage-wise history.</li>
 <li>Bottle, cap, label and packaging inventory with stock movements.</li>
-<li>Rejected stock and wastage recorded against each batch.</li>
-<li>Capacity and batch records maintained in the admin system.</li>
+<li>Rejected stock and wastage fields linked to production records.</li>
+<li>Batch record fields maintained in the admin system.</li>
 </ul>
-<p>Facility address and specific installed-machine details are published here once confirmed by the owner.</p>`),
+<p>Facility address, process details and installed-machine information are published here once confirmed by the owner.</p>`),
 
-  P('Purification Process', 'purification-process', 'Purification Process', 'Multi-stage treatment, documented at every step.',
-    'The KRYOFALCON purification process — source water testing, RO treatment, UV treatment and quality checks.',
-    `<h2>Our treatment approach</h2>
-<p>Packaged drinking water quality depends on the complete treatment train, not any single stage. Our process is designed around the stages below; the exact installed train is documented and kept current for every batch.</p>
-<ol>
-<li><strong>Source assessment &amp; raw water testing</strong> — parameters checked before processing.</li>
-<li><strong>Pre-treatment &amp; filtration</strong> — suspended solids and visible impurities removed.</li>
-<li><strong>RO (Reverse Osmosis) treatment</strong> — dissolved impurities reduced through membrane treatment.</li>
-<li><strong>UV (Ultraviolet) treatment</strong> — microbiological control as a final safety step.</li>
-<li><strong>Ozonation / polishing</strong> where installed, before filling.</li>
-<li><strong>Bottling in a controlled environment</strong> — cleaned, rinsed, filled, capped, sealed.</li>
-</ol>
-<p>We do not claim that RO and UV alone guarantee compliance or safety — that is why documented testing and batch records matter. See <a href="/quality-testing">Quality &amp; Testing</a>.</p>`, { keywords: 'RO UV water purification, packaged drinking water process' }),
-
-  P('Quality & Testing', 'quality-testing', 'Quality & Testing', 'Tested, recorded, traceable.',
-    'KRYOFALCON quality control — laboratory testing, batch traceability and documented complaint resolution.',
-    `<h2>Quality control framework</h2>
+  P('Purification Process', 'purification-process', 'Purification Process', 'Treatment details pending owner confirmation.',
+    'KRYOFALCON water treatment status — verified treatment stages pending owner confirmation.',
+    `<h2>Our treatment approach — verification pending</h2>
+<p>KRYOFALCON is positioned as premium packaged drinking water. The owner has not yet supplied the confirmed treatment stages, installed equipment, filter ratings or laboratory reports for publication, so this page does not name any filtration technology as a fact.</p>
 <ul>
-<li><strong>Raw water checks</strong> before processing.</li>
-<li><strong>In-process checks</strong> during production.</li>
-<li><strong>Finished product testing</strong> — including periodic microbiological testing as applicable.</li>
-<li><strong>Batch traceability</strong> from production order to dispatch.</li>
-<li><strong>Documented complaint handling</strong> with investigation and resolution records.</li>
+<li><strong>Source and intake</strong> — source details and raw-water test records are pending owner confirmation.</li>
+<li><strong>Filtration and treatment</strong> — the installed stages are published only after the owner confirms the actual process.</li>
+<li><strong>Quality checks</strong> — test parameters, laboratory names and batch records are published only from verified documents.</li>
+<li><strong>Bottling and packing</strong> — filling, sealing and carton details are confirmed per bottle size in the written quotation.</li>
 </ul>
-<h2>If something is wrong</h2>
-<p>Every complaint is recorded, investigated against the batch, and resolved with a written outcome. If a batch is ever found non-conforming, a recall workflow exists to withdraw it systematically.</p>
-<p>Laboratory names and reports are published as they are generated. We never publish test results we cannot verify.</p>`),
+<p>Read <a href="/quality-testing">Quality &amp; Testing</a> for the current evidence status. No unverified purity, mineral, pH or TDS claim is made on this website.</p>`),
+
+  P('Quality & Testing', 'quality-testing', 'Quality & Testing', 'Verified evidence only. Details pending owner confirmation.',
+    'KRYOFALCON quality and testing status — verified certificates, test results and treatment details pending owner confirmation.',
+    `<h2>Quality and testing status</h2>
+<p>No certificate, licence number, laboratory result, mineral composition, pH value, TDS value or medical claim is published here without verified owner documents.</p>
+<ul>
+<li><strong>Certifications</strong> — FSSAI, BIS or other licence details appear on the Certifications page only after valid documents are supplied.</li>
+<li><strong>Treatment process</strong> — installed filtration and disinfection stages are pending owner confirmation.</li>
+<li><strong>Batch records</strong> — the Admin Panel has fields for production and quality records. Public batch claims remain off until the owner confirms the operating process.</li>
+<li><strong>Complaints</strong> — customer complaints submitted through the website are stored in the Admin Panel for review and response.</li>
+</ul>
+<p>See <a href="/certifications">Certifications</a> and <a href="/purification-process">Purification Process</a>.</p>`),
 
   P('Certifications', 'certifications', 'Certifications & Compliance', 'Compliance first. Claims only when verified.',
     'KRYOFALCON compliance approach — FSSAI licensing, applicable standards, legal metrology declarations and editable compliance records.',
@@ -448,11 +445,11 @@ const PAGES = [
 
   /* ---------------- SEO landing pages ---------------- */
   P('Packaged Drinking Water', 'packaged-drinking-water', 'Packaged Drinking Water', 'Premium drinking water in 200 ml, 250 ml, 500 ml, 750 ml and 1 litre.',
-    'KRYOFALCON packaged drinking water — RO and UV treated drinking water in 200 ml, 250 ml, 500 ml, 750 ml and 1 litre bottles from Aligarh.',
-    `<h2>Packaged drinking water, done properly</h2>
-<p>KRYOFALCON packaged drinking water is produced with a multi-stage treatment approach and documented batch records. Available in 200 ml, 250 ml, 500 ml, 750 ml and 1 litre bottles for retail, institutional and event supply.</p>
+    'KRYOFALCON packaged drinking water in 200 ml, 250 ml, 500 ml, 750 ml and 1 litre bottles. Verified treatment details pending owner confirmation.',
+    `<h2>Packaged drinking water in five sizes</h2>
+<p>KRYOFALCON offers premium packaged drinking water in 200 ml, 250 ml, 500 ml, 750 ml and 1 litre bottles for retail, institutional and event supply. Prices, MOQ and carton quantities are confirmed in a written quotation.</p>
 <h2>How the water is treated</h2>
-<p>Source water is assessed before processing. The treatment train then removes suspended solids, reduces dissolved impurities through membrane treatment, and applies ultraviolet treatment as a microbiological safety step before filling. Each stage is recorded against the production batch.</p>
+<p>The owner has not yet supplied the verified treatment stages, filter specifications or test reports for publication. This website does not claim any specific filtration or disinfection technology until the owner confirms the actual process. See <a href="/purification-process">Purification Process</a> for the current status.</p>
 <h2>Where the bottles go</h2>
 <ul>
 <li><strong>Hospitality</strong> — tables, rooms, banquets and conferences.</li>

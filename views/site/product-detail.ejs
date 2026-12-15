@@ -8,20 +8,12 @@
     : /250/.test(sizetext) ? '/img/products/bottle-250ml.svg'
     : /1\s*(l|litre|liter|000)/i.test(sizetext) ? '/img/products/bottle-1litre.svg'
     : '/img/products/bottle-500ml.svg';
-  // Real owner photographs only: the bottle itself, the other sizes and the
-  // owner's own label artwork. No invented renders in the gallery.
-  var allSizePhotos = [
-    '/media/products/KRYOFALCON-PRODUCT-BOTTLE-200ML.jpg',
-    '/media/products/KRYOFALCON-PRODUCT-BOTTLE-250ML.jpg',
-    '/media/products/KRYOFALCON-PRODUCT-BOTTLE-500ML.jpg',
-    '/media/products/KRYOFALCON-PRODUCT-BOTTLE-750ML.jpg',
-    '/media/carousel/KRYOFALCON-PRODUCT-BOTTLE-1L.png.jpeg'
-  ];
-  var gallery = [{ src: mainArt, label: 'This bottle' }]
-    .concat(allSizePhotos.filter(function (p) { return p !== mainArt; }).map(function (p) {
-      return { src: p, label: 'Bottle size' };
-    }))
-    .concat([{ src: '/media/label/KRYOFALCON-LABEL-DESIGN-01.png', label: 'Label artwork' }]);
+  // The gallery shows this product's own bottle photograph and the owner's
+  // label artwork. Other sizes are linked in the related-products section,
+  // so a 200 ml page never shows a 1 litre bottle as its own photograph.
+  var labelArt = '/media/label/KRYOFALCON-LABEL-DESIGN-01.png';
+  var gallery = [{ src: mainArt, label: 'This bottle' }];
+  if (mainArt !== labelArt) gallery.push({ src: labelArt, label: 'Label artwork' });
 %>
 
 <div class="page-hero">
@@ -40,9 +32,9 @@
         <div class="card-media" style="aspect-ratio:1/1;max-height:560px;padding:1.6rem">
           <% if (media.find(function(m){return m.media_type==='image';})) { %>
             <% var mainMedia = media.find(function(m) { return m.media_type === 'image'; }); %>
-            <img src="/<%= mainMedia.file_path %>" alt="<%= product.name %>" width="480" height="600" fetchpriority="high">
+            <img src="/<%= mainMedia.file_path %>" alt="<%= product.name %>" width="896" height="1120" fetchpriority="high">
           <% } else { %>
-            <img id="main-product-art" src="<%= mainArt %>" alt="<%= product.name %> — clear PET bottle" width="240" height="520" fetchpriority="high">
+            <img id="main-product-art" src="<%= mainArt %>" alt="<%= product.name %> — clear PET bottle" width="896" height="1120" fetchpriority="high">
           <% } %>
         </div>
       </div>
@@ -157,7 +149,7 @@
         <% var rs = String(r.slug || '') + ' ' + String(r.size_name || ''); %>
         <a class="card" href="/products/<%= r.slug %>">
           <div class="card-media" style="aspect-ratio:4/5;padding:1rem">
-            <img src="<%= r.size_image || (/250/.test(rs) ? '/img/products/bottle-250ml.svg' : /1\s*(l|litre|liter|000)/i.test(rs) ? '/img/products/bottle-1litre.svg' : '/img/products/bottle-500ml.svg') %>" alt="<%= r.name %>" loading="lazy" width="200" height="420">
+            <img src="<%= r.size_image || (/250/.test(rs) ? '/img/products/bottle-250ml.svg' : /1\s*(l|litre|liter|000)/i.test(rs) ? '/img/products/bottle-1litre.svg' : '/img/products/bottle-500ml.svg') %>" alt="<%= r.name %>" loading="lazy" width="896" height="1120">
           </div>
           <div class="card-body">
             <h3 class="card-title" style="font-size:0.98rem"><%= r.name %></h3>

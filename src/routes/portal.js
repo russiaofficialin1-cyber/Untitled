@@ -108,11 +108,20 @@ router.get('/quotation', async (req, res, next) => {
 router.get('/enquiry', async (req, res, next) => {
   try {
     const cats = await db.all('SELECT id, name, slug FROM customer_categories WHERE is_active = 1 ORDER BY sort_order');
+    // A product card can open this form pre-filled with that bottle's name.
+    let product = null;
+    if (typeof req.query.product === 'string' && req.query.product) {
+      product = await db.one(
+        'SELECT name, slug FROM products WHERE slug = ? AND is_available = 1 AND deleted_at IS NULL',
+        [req.query.product.slice(0, 220)]
+      );
+    }
     res.render('site/enquiry', {
       title: 'Send an Enquiry',
       type: ['general', 'distributor', 'dealer', 'bulk', 'sample', 'support', 'callback'].includes(req.query.type)
         ? String(req.query.type) : 'general',
       categories: cats,
+      product,
     });
   } catch (err) { next(err); }
 });

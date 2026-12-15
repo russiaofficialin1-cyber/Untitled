@@ -53,11 +53,11 @@
       <h2>Five sizes. One standard.</h2>
       <p class="lede">Every size is photographed and fitted on its own — a compact 200 ml or 250 ml service bottle, the everyday 500 ml, a 750 ml for longer sittings, and a 1 litre bottle for tables, meeting rooms and events. Every label is fitted to the bottle, never stretched.</p>
     </div>
-    <div class="grid grid-5">
+    <div class="grid grid-3 product-grid">
       <% products.filter(function(p) { return !!p.size_name; }).forEach(function(p) { %>
       <article class="card product-card">
         <div class="card-media">
-          <img src="<%= bottleImg(p) %>" alt="<%= p.name %> — clear PET bottle" loading="lazy" width="240" height="520">
+          <img src="<%= bottleImg(p) %>" alt="<%= p.name %> — clear PET bottle" loading="lazy" width="896" height="1120">
         </div>
         <div class="card-body">
           <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
@@ -73,7 +73,10 @@
             <% } else { %>
               <span class="price-on-request">Price on request</span>
             <% } %>
-            <a class="btn btn-outline btn-sm" href="/products/<%= p.slug %>">Details</a>
+            <span class="product-actions">
+              <a class="btn btn-outline btn-sm" href="/products/<%= p.slug %>">Details</a>
+              <a class="btn btn-gold btn-sm" href="/enquiry?type=bulk&amp;product=<%= p.slug %>">Quote</a>
+            </span>
           </div>
           <p class="form-note"><% if (p.moq_units && p.carton_qty) { %>MOQ <%= p.moq_units %> · carton of <%= p.carton_qty %><% } else { %>MOQ and carton size confirmed in your quotation<% } %></p>
         </div>
@@ -122,7 +125,7 @@
 <section class="section section-dark">
   <div class="container split">
     <div class="split-media">
-      <img src="/media/label/KRYOFALCON-LABEL-DESIGN-01.png" alt="KRYOFALCON label artwork supplied by the owner" loading="lazy" width="720" height="420">
+      <img class="label-art" src="/media/label/KRYOFALCON-LABEL-DESIGN-01.png" alt="KRYOFALCON label artwork supplied by the owner" loading="lazy" width="450" height="1102">
     </div>
     <div>
       <span class="eyebrow">Custom Bottle Branding</span>
@@ -252,33 +255,37 @@
   <%- include('../partials/film', { video: film, filmEyebrow: 'Wedding Film', filmAnchor: 'wedding-film' + (i ? '-' + (i + 1) : '') }) %>
 <% }) %>
 
-<!-- 9 · MANUFACTURING & PURIFICATION -->
-<section class="section section-dark">
+<!-- 9 · WATER QUALITY & PURIFICATION -->
+<section class="section section-dark" id="quality">
   <div class="container">
     <div class="section-head center">
-      <span class="eyebrow">Manufacturing &amp; Purification</span>
-      <h2 style="color:var(--crystal)">From raw water to a sealed bottle.</h2>
-      <p class="lede">Every stage is documented and each batch is traceable. The steps below describe the process actually followed at our Aligarh facility — not a marketing diagram.</p>
+      <span class="eyebrow">Water Quality &amp; Purification</span>
+      <h2 style="color:var(--crystal)">Verified facts only. Nothing assumed.</h2>
+      <p class="lede">The owner has not yet supplied the confirmed treatment stages, filter specifications, laboratory reports or licence details for publication. We do not guess them. Each step below stays marked pending until the owner confirms it in writing.</p>
     </div>
     <div class="process">
       <div class="process-step">
-        <h3>Pre-treatment</h3>
-        <p>Raw water is filtered for sediment and chlorine before it reaches the purification train.</p>
+        <span class="pill pill-grey">Pending owner confirmation</span>
+        <h3>Source &amp; intake</h3>
+        <p>Water source, intake arrangements and raw-water testing records will be described here once confirmed.</p>
       </div>
       <div class="process-step">
-        <h3>Reverse osmosis</h3>
-        <p>Dissolved solids and impurities are removed through the RO membranes, with pressure and recovery logged.</p>
+        <span class="pill pill-grey">Pending owner confirmation</span>
+        <h3>Filtration &amp; treatment</h3>
+        <p>The installed filtration and disinfection stages are not named on this website until the owner confirms the actual equipment and process.</p>
       </div>
       <div class="process-step">
-        <h3>UV &amp; ozone</h3>
-        <p>The permeate passes through ultraviolet disinfection, and ozone provides a residual safeguard before filling.</p>
+        <span class="pill pill-grey">Pending owner confirmation</span>
+        <h3>Quality checks</h3>
+        <p>Test parameters, laboratory names and batch records will be published only from verified documents.</p>
       </div>
       <div class="process-step">
-        <h3>Filling &amp; sealing</h3>
-        <p>Bottles are rinsed, filled, capped and coded with the batch so a carton can be traced back to its run.</p>
+        <span class="pill pill-grey">Pending owner confirmation</span>
+        <h3>Bottling &amp; packing</h3>
+        <p>Filling, sealing and carton packing details are confirmed per bottle size in the written quotation.</p>
       </div>
     </div>
-    <p class="center" style="margin-top:2.4rem"><a class="btn btn-ghost" href="/purification-process">See the full process</a></p>
+    <p class="center" style="margin-top:2.4rem"><a class="btn btn-ghost" href="/purification-process">Read the current process status</a></p>
   </div>
 </section>
 
@@ -287,16 +294,16 @@
   <div class="container split">
     <div>
       <span class="eyebrow">Quality &amp; Testing</span>
-      <h2>Recorded, not assumed.</h2>
-      <p class="lede">Batch records capture what was tested and when. Licence numbers and certificates appear on this website only after they are issued and uploaded by us — we do not publish claims we cannot document.</p>
+      <h2>Claims wait for evidence.</h2>
+      <p class="lede">KRYOFALCON does not publish unconfirmed certificates, treatment technologies or test results. The Admin Panel has fields ready for the real records as soon as the owner supplies them.</p>
       <ul class="feature-list">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Batch-level traceability</strong>Every carton carries a batch code linked to its production and quality records.</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Documented checks</strong>Every batch is recorded and reviewed before dispatch.</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Compliance documents</strong>Published on the certifications page once issued.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>No invented certifications</strong>FSSAI, BIS or other licence numbers appear on this website only after valid documents are provided.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Treatment details pending</strong>RO, UV, ozone, filter ratings, TDS and pH values are not claimed until the owner confirms them.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Traceability record-keeping</strong>Batch records can be maintained in the Admin Panel. Public batch claims will be enabled once the owner confirms the process.</span></li>
       </ul>
       <div class="btn-row" style="margin-top:1.8rem">
-        <a class="btn btn-navy" href="/quality-testing">Quality &amp; testing</a>
-        <a class="btn btn-outline" href="/certifications">Certifications</a>
+        <a class="btn btn-navy" href="/quality-testing">Quality &amp; testing status</a>
+        <a class="btn btn-outline" href="/certifications">Certifications status</a>
       </div>
     </div>
     <div class="split-media">
@@ -304,8 +311,8 @@
       <div class="stat-strip" style="grid-template-columns:1fr 1fr">
         <div class="stat"><strong>5</strong><span>Bottle sizes</span></div>
         <div class="stat"><strong>168</strong><span>Label templates</span></div>
-        <div class="stat"><strong>Batch</strong><span>Level traceability</span></div>
-        <div class="stat"><strong>50%</strong><span>Advance, verified</span></div>
+        <div class="stat"><strong>Pending</strong><span>Treatment details</span></div>
+        <div class="stat"><strong>Pending</strong><span>Certifications</span></div>
       </div>
     </div>
   </div>

@@ -20,12 +20,21 @@
   top: 0;
 }
 
+.studio-brand {
+  padding: 0.9rem 1rem 0.2rem;
+}
+.studio-brand img {
+  display: block;
+  width: min(210px, 100%);
+  height: auto;
+}
+
 .studio-side-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  padding: 0.9rem 1rem 0.5rem;
+  padding: 0.5rem 1rem 0.5rem;
 }
 .studio-side-head h1 { font-size: 1.12rem; margin: 0; }
 

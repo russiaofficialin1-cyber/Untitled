@@ -38,7 +38,7 @@ const FAQS = [
   ['Payments & quotations', 'Can I pay online by card?', 'No online payment gateway is connected at present. Payments are made through the method stated on your quotation and verified manually by our team.'],
   ['Payments & quotations', 'Is GST included in the quoted price?', 'Your quotation states whether taxes are included and at what rate. Ask before you pay if anything is unclear.'],
 
-  ['Bottles & quality', 'How is the water treated?', 'Source water is assessed, then passed through filtration, membrane (RO) treatment and ultraviolet treatment before filling. Each stage is recorded against the production batch. Read the Purification Process page for the full sequence.'],
+  ['Bottles & quality', 'How is the water treated?', 'Source water assessment, filtration, disinfection and quality-testing details are pending owner confirmation. The exact treatment stages are published on the Purification Process page only after the owner confirms them. No specific technology or test result is claimed before that confirmation.'],
   ['Bottles & quality', 'Can I see test reports?', 'Test reports and licence documents are published only after they are issued and verified. The Certifications page lists the documents that are available. We do not publish results we cannot verify.'],
   ['Bottles & quality', 'Will the bottle image match what I receive?', 'The Studio shows the bottle image uploaded for the size you select. If no bottle image has been uploaded for a size, the page shows an image-pending message instead of a substitute bottle.'],
 

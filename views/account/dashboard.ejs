@@ -7,6 +7,7 @@
 
 <div class="page-hero" style="padding:2rem 0">
   <div class="container">
+    <img src="/img/brand/logo-white.svg" alt="KRYOFALCON — packaged drinking water" width="230" height="51" style="display:block;width:230px;max-width:70%;height:auto;margin-bottom:0.9rem">
     <span class="eyebrow" style="color:var(--ice-400)">Customer portal</span>
     <h1>My Dashboard</h1>
     <p><%= profile && profile.full_name ? profile.full_name : (currentUser ? currentUser.email : '') %>
@@ -266,6 +267,6 @@
 
 <link rel="stylesheet" href="/css/dashboard.css?v=1">
 <input type="hidden" id="dash-boot" value="<%= initialTab %>">
-<script src="/js/account.js?v=21" defer></script>
+<script src="/js/account.js?v=23" defer></script>
 
 <%- include('../partials/footer') %>
