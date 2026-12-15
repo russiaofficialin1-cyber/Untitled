@@ -57,13 +57,50 @@
 </div>
 
 <div class="admin-form-card" style="margin-top:1.2rem">
+  <h3>Quotation readiness</h3>
+  <p class="muted">The instant quotation only shows a request button when every required value below is configured. Missing values are never replaced with guessed prices, carton counts, taxes or freight.</p>
+  <% if (quoteIssues.length) { %>
+    <div class="alert alert-warning"><strong>Quotation settings still needed</strong><ul>
+      <% quoteIssues.forEach(function(issue) { %><li><%= issue %></li><% }) %>
+    </ul></div>
+  <% } %>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Bottle size</th><th>Bottles / carton</th><th>Published product</th><th>Price</th><th>Custom label cost</th><th>Gaps</th></tr></thead>
+      <tbody>
+        <% readiness.forEach(function(r) { %>
+          <tr>
+            <td><strong><%= r.name %></strong></td>
+            <td><%= r.cartons ? r.cartons : '<span class="pill pill-gold">missing</span>' %></td>
+            <td><%= r.product ? r.product.name : '<span class="pill pill-gold">missing</span>' %></td>
+            <td><%= r.product && (r.product.selling_price != null || r.product.carton_price != null) ? 'configured' : '<span class="pill pill-gold">missing</span>' %></td>
+            <td><%= r.product && r.product.customisation_price != null ? 'configured' : '<span class="pill pill-gold">missing</span>' %></td>
+            <td>
+              <% if (r.gaps.length) { %><small class="muted"><%= r.gaps.join(' · ') %></small><% } else { %><span class="pill pill-green">ready</span><% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <ul class="form-note" style="margin-top:0.8rem">
+    <li>Bottles per carton: <a href="/admin/bottle-sizes">Bottle Sizes &amp; Images</a></li>
+    <li>Product prices and custom-label charges: <a href="/admin/products">Catalogue</a> (edit each filled bottle)</li>
+    <li>Freight rates and PIN coverage: <a href="/admin/delivery">Delivery &amp; Dispatch</a> — <%= deliveryFlags.pinCount %> active PIN code(s), <%= deliveryFlags.rateCount %> active rate(s).</li>
+  </ul>
+  <% if (deliveryFlags.ratesArePlaceholder) { %>
+    <div class="alert alert-warning"><strong>Freight rates still need owner confirmation.</strong> The saved delivery rates are marked as placeholders in Delivery settings. Replace them with the real transporter rates before using automatic freight in customer quotations.</div>
+  <% } %>
+</div>
+
+<div class="admin-form-card" style="margin-top:1.2rem">
   <h3>Automatic quotation engine</h3>
   <p class="muted">The instant quotation uses these values plus published prices, bottles per carton and delivery rates. Leave tax at 0 when no tax rate is confirmed.</p>
   <form method="POST" action="/admin/pricing/quotation-settings" data-busy>
     <div class="form-grid" style="max-width:760px">
-      <div><label>Minimum order (cartons) *</label><input type="number" name="min_cartons" required min="1" max="100000" value="<%= quoteCfg.min_cartons %>"></div>
-      <div><label>Tax rate (%)</label><input type="number" name="tax_rate" step="0.01" min="0" max="100" value="<%= quoteCfg.tax_rate %>"></div>
-      <div><label>Quotation validity (days) *</label><input type="number" name="valid_days" required min="1" max="365" value="<%= quoteCfg.valid_days %>"></div>
+      <div><label>Minimum order (cartons) *</label><input type="number" name="min_cartons" required min="1" max="100000" value="<%= quoteCfg.min_cartons == null ? '' : quoteCfg.min_cartons %>"></div>
+      <div><label>Tax rate (%) *</label><input type="number" name="tax_rate" required step="0.01" min="0" max="100" value="<%= quoteCfg.tax_rate == null ? '' : quoteCfg.tax_rate %>"></div>
+      <div><label>Quotation validity (days) *</label><input type="number" name="valid_days" required min="1" max="365" value="<%= quoteCfg.valid_days == null ? '' : quoteCfg.valid_days %>"></div>
       <div class="full"><label>Tax note shown on quotes</label><input name="tax_note" maxlength="190" value="<%= quoteCfg.tax_note || '' %>"></div>
       <div class="full"><button class="btn btn-gold">Save quotation settings</button></div>
     </div>

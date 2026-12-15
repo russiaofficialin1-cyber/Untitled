@@ -147,15 +147,41 @@
       <div id="list-addresses" class="dash-list"><p class="muted">Loading…</p></div>
       <div class="card" style="margin-top:1.2rem"><div class="card-body">
         <h3 class="card-title">Add address</h3>
+        <% var addrCountries = typeof countries !== 'undefined' && countries ? countries : [{ code: 'IN', name: 'India' }]; %>
+        <% var addrStates = typeof indiaStates !== 'undefined' && indiaStates ? indiaStates : []; %>
         <form id="address-form" class="form-grid" method="POST" action="/api/account/addresses">
           <div><label>Label</label><select name="label"><option>Home</option><option>Office</option><option>Warehouse</option><option>Site</option><option>Other</option></select></div>
           <div><label>Contact name</label><input name="contact_name" maxlength="160"></div>
           <div><label>Phone</label><input name="phone" maxlength="25"></div>
-          <div><label>PIN code *</label><input name="pincode" pattern="\d{6}" required maxlength="6"></div>
-          <div class="full"><label>Address line 1 *</label><input name="address_line1" required maxlength="255"></div>
-          <div class="full"><label>Address line 2</label><input name="address_line2" maxlength="255"></div>
-          <div><label>City *</label><input name="city" required maxlength="120"></div>
-          <div><label>State</label><input name="state" value="Uttar Pradesh" maxlength="120"></div>
+          <div>
+            <label for="address-country">Country *</label>
+            <select id="address-country" name="country" required autocomplete="country-name" data-state-url="/api/geo/states">
+              <% addrCountries.forEach(function (c) { %>
+                <option value="<%= c.name %>" data-code="<%= c.code %>" <%= c.code === 'IN' ? 'selected' : '' %>><%= c.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div>
+            <label for="address-state-select">State / Province *</label>
+            <select id="address-state-select" name="state" autocomplete="address-level1" required>
+              <option value="">Select state / province</option>
+              <% addrStates.forEach(function (s) { %><option value="<%= s %>"><%= s %></option><% }) %>
+            </select>
+            <input id="address-state-manual" name="state" maxlength="120" autocomplete="address-level1" placeholder="Enter state, province or region" hidden disabled required>
+            <p class="form-note" id="address-state-help" aria-live="polite">States and union territories load for the selected country.</p>
+          </div>
+          <div class="full"><label>Address line 1 *</label><input name="address_line1" required maxlength="255" autocomplete="address-line1"></div>
+          <div class="full"><label>Address line 2</label><input name="address_line2" maxlength="255" autocomplete="address-line2"></div>
+          <div>
+            <label for="address-city">City / Town *</label>
+            <input id="address-city" name="city" required maxlength="120" autocomplete="address-level2" placeholder="Enter your city or town">
+            <p class="form-note">Enter your actual city or town. It is not chosen from the postal code.</p>
+          </div>
+          <div>
+            <label for="address-pincode" id="address-pincode-label">PIN Code *</label>
+            <input id="address-pincode" name="pincode" pattern="[1-9][0-9]{5}" required maxlength="6" inputmode="numeric" autocomplete="postal-code" placeholder="202001">
+            <p class="form-note" id="address-pincode-help">Enter the 6-digit Indian PIN Code for your delivery post office or locality.</p>
+          </div>
           <div class="full"><label><input type="checkbox" name="is_default" value="1" style="width:auto"> Make default</label></div>
           <div class="full"><button class="btn btn-gold">Save address</button> <span id="addr-result" class="form-note"></span></div>
         </form>
@@ -238,7 +264,14 @@
           <div class="full"><label>Address line 2</label><input name="address_line2" maxlength="255" value="<%= profile ? profile.address_line2 || '' : '' %>"></div>
           <div><label>City</label><input name="city" maxlength="120" value="<%= profile ? profile.city || '' : '' %>"></div>
           <div><label>State</label><input name="state" maxlength="120" value="<%= profile ? profile.state || '' : '' %>"></div>
-          <div><label>Country</label><input name="country" maxlength="120" value="<%= profile ? profile.country || 'India' : 'India' %>"></div>
+          <div>
+            <label for="profile-country">Country</label>
+            <select id="profile-country" name="country">
+              <% (typeof countries !== 'undefined' && countries ? countries : [{ code: 'IN', name: 'India' }]).forEach(function (c) { %>
+                <option value="<%= c.name %>" <%= (profile && profile.country ? profile.country : 'India') === c.name ? 'selected' : '' %>><%= c.name %></option>
+              <% }) %>
+            </select>
+          </div>
           <div><label id="profile-pincode-label">Postal Code</label><input name="pincode" maxlength="20" value="<%= profile ? profile.pincode || '' : '' %>"></div>
           <div class="full"><button class="btn btn-gold">Save profile</button> <span id="prof-result" class="form-note"></span></div>
         </form>
@@ -267,6 +300,6 @@
 
 <link rel="stylesheet" href="/css/dashboard.css?v=1">
 <input type="hidden" id="dash-boot" value="<%= initialTab %>">
-<script src="/js/account.js?v=23" defer></script>
+<script src="/js/account.js?v=24" defer></script>
 
 <%- include('../partials/footer') %>

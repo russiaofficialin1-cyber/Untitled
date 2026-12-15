@@ -369,13 +369,8 @@ async function seedCms() {
     if (!exists) await ins('social_links', { platform, url: url || '#', icon: platform.toLowerCase(), sort_order: 0, is_active: 0 });
   }
 
-  if (!(await count('announcements'))) {
-    await ins('announcements', {
-      title: 'Custom Bottle Design Studio — now live',
-      message: 'Design your own label, preview it on a real bottle and submit for approval.',
-      style: 'info', link_url: '/studio', status: 'published',
-    });
-  }
+  // The old white “Custom Bottle Design Studio — now live” promotional
+  // announcement was intentionally removed. Do not seed it again.
 
   if (!(await count('testimonials'))) {
     // Draft placeholders — never publicly shown until the owner publishes real ones.

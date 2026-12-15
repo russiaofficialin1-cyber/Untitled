@@ -61,8 +61,10 @@ router.post('/request', requireCustomer, async (req, res, next) => {
       `INSERT INTO quotations (quote_number, user_id, status, valid_until, subtotal, discount_type, discount_value,
          discount_amount, freight, other_charges, other_charges_label, tax_rate, tax_amount, total, notes, created_by)
        VALUES (?, ?, 'requested', ?, ?, 'percent', 0, ?, ?, ?, NULL, ?, ?, ?, ?, NULL)`,
+      // `goods` already includes the custom-label cost per bottle, so the
+      // separate other-charges column must stay zero to avoid counting it twice.
       [quoteNumber, req.session.userId, validUntil, result.goods, result.discount, result.freight,
-        result.customCost * result.bottles, result.taxRate, result.tax, result.total, notes]
+        0, result.taxRate, result.tax, result.total, notes]
     );
     await db.query(
       `INSERT INTO quotation_items (quotation_id, bottle_size_id, description, label_type, quantity, unit, unit_price, amount, sort_order)

@@ -10,19 +10,30 @@ const db = require('../db');
 const delivery = require('./delivery');
 const pricing = require('./pricing');
 
-const DEFAULTS = { min_cartons: 20, tax_rate: 0, valid_days: 7 };
+const DEFAULTS = { min_cartons: null, tax_rate: null, valid_days: null };
+
+function readNumber(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
 
 async function getConfig() {
   const row = await db.one("SELECT setting_value FROM system_settings WHERE setting_key = 'quotation_config'");
-  let cfg = {};
+  let cfg = null;
   if (row && row.setting_value) {
-    try { cfg = JSON.parse(row.setting_value); } catch (_) { cfg = {}; }
+    try { cfg = JSON.parse(row.setting_value); } catch (_) { cfg = null; }
   }
+  const has = !!(cfg && typeof cfg === 'object');
+  const minCartons = has ? readNumber(cfg.min_cartons) : null;
+  const taxRate = has ? readNumber(cfg.tax_rate) : null;
+  const validDays = has ? readNumber(cfg.valid_days) : null;
   return {
-    min_cartons: Number.isFinite(Number(cfg.min_cartons)) && Number(cfg.min_cartons) > 0 ? Number(cfg.min_cartons) : DEFAULTS.min_cartons,
-    tax_rate: Number.isFinite(Number(cfg.tax_rate)) ? Number(cfg.tax_rate) : DEFAULTS.tax_rate,
-    valid_days: Number.isFinite(Number(cfg.valid_days)) && Number(cfg.valid_days) > 0 ? Number(cfg.valid_days) : DEFAULTS.valid_days,
-    tax_note: cfg.tax_note || null,
+    configured: has,
+    min_cartons: minCartons != null && minCartons > 0 ? minCartons : null,
+    tax_rate: taxRate != null && taxRate >= 0 ? taxRate : null,
+    valid_days: validDays != null && validDays > 0 ? validDays : null,
+    tax_note: has && cfg.tax_note ? String(cfg.tax_note) : null,
   };
 }
 
@@ -51,6 +62,9 @@ async function build(input) {
   if (!Number.isInteger(cartons) || cartons < 1) {
     return { ok: false, ready: false, error: 'Enter a whole number of cartons (at least 1).' };
   }
+  if (cfg.min_cartons == null) missing.push('Minimum order in cartons (Admin → Pricing & Offers)');
+  if (cfg.tax_rate == null) missing.push('Tax rate, even when it is 0% (Admin → Pricing & Offers)');
+  if (cfg.valid_days == null) missing.push('Quotation validity in days (Admin → Pricing & Offers)');
   const size = await db.one('SELECT * FROM bottle_sizes WHERE id = ? AND is_active = 1 AND deleted_at IS NULL', [sizeId]);
   if (!size) return { ok: false, ready: false, error: 'Choose an active bottle size.' };
 
@@ -80,7 +94,7 @@ async function build(input) {
   }
 
   const minCartons = cfg.min_cartons;
-  const belowMinimum = cartons < minCartons;
+  const belowMinimum = minCartons != null && cartons < minCartons;
   const bottles = perCarton > 0 ? cartons * perCarton : null;
 
   let goods = null;
@@ -110,8 +124,8 @@ async function build(input) {
   }
 
   const taxable = afterDiscount == null ? null : afterDiscount + Number(freight || 0);
-  const tax = taxable == null ? null : money(taxable * (cfg.tax_rate / 100));
-  const total = taxable == null || freight == null ? null : money(taxable + tax);
+  const tax = taxable == null || cfg.tax_rate == null ? null : money(taxable * (cfg.tax_rate / 100));
+  const total = taxable == null || freight == null || tax == null ? null : money(taxable + tax);
 
   const ready = missing.length === 0 && !belowMinimum && total != null;
   return {

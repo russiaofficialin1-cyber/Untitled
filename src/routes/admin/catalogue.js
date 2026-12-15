@@ -427,15 +427,53 @@ router.post('/coupons/:id/delete', requirePermission('products.delete'), async (
 
 router.get('/pricing', requirePermission('products.view'), async (req, res, next) => {
   try {
-    const products = await db.all(
-      `SELECT id, name, slug, price_status, mrp, selling_price, customisation_price, carton_price,
-              discount_type, discount_value, offer_label, offer_valid_until, indicative_price, price_note
-       FROM products WHERE deleted_at IS NULL ORDER BY price_status, name`
-    );
-    const coupons = await db.all('SELECT * FROM coupons ORDER BY id DESC LIMIT 10');
+    const [products, coupons, sizes, quoteCfg, deliveryCfgRow, pinCount, rateCount] = await Promise.all([
+      db.all(
+        `SELECT id, name, slug, bottle_size_id, product_kind, price_status, mrp, selling_price,
+                customisation_price, carton_price, discount_type, discount_value, offer_label,
+                offer_valid_until, indicative_price, price_note
+         FROM products WHERE deleted_at IS NULL ORDER BY price_status, name`
+      ),
+      db.all('SELECT * FROM coupons ORDER BY id DESC LIMIT 10'),
+      db.all('SELECT id, name, volume_ml, bottles_per_carton FROM bottle_sizes WHERE is_active = 1 AND deleted_at IS NULL ORDER BY sort_order, id'),
+      require('../../lib/quotation').getConfig(),
+      db.one("SELECT setting_value FROM system_settings WHERE setting_key = 'delivery_config'"),
+      db.one('SELECT COUNT(*) AS c FROM delivery_pincodes WHERE is_active = 1'),
+      db.one('SELECT COUNT(*) AS c FROM delivery_rates WHERE is_active = 1'),
+    ]);
     const draftCount = products.filter((p) => p.price_status !== 'published').length;
-    const quoteCfg = await require('../../lib/quotation').getConfig();
-    res.render('admin/pricing', { title: 'Pricing & Offers', products, coupons, draftCount, quoteCfg, query: req.query });
+    const deliveryCfg = deliveryCfgRow && deliveryCfgRow.setting_value
+      ? (() => { try { return JSON.parse(deliveryCfgRow.setting_value); } catch (_) { return {}; } })()
+      : {};
+
+    // Honest readiness check for the instant quotation. It never fills gaps —
+    // it only tells the Admin exactly which commercial value is still missing.
+    const quoteIssues = [];
+    if (quoteCfg.min_cartons == null) quoteIssues.push('Minimum order in cartons is not configured.');
+    if (quoteCfg.tax_rate == null) quoteIssues.push('Tax rate is not configured (enter 0 if no tax applies).');
+    if (quoteCfg.valid_days == null) quoteIssues.push('Quotation validity in days is not configured.');
+    const readiness = sizes.map((s) => {
+      const filled = products.filter((p) => p.bottle_size_id === s.id && p.product_kind === 'filled');
+      const published = filled.filter((p) => p.price_status === 'published');
+      const product = published.find((p) => p.selling_price != null || p.carton_price != null) || published[0] || null;
+      const gaps = [];
+      if (!s.bottles_per_carton) gaps.push('Bottles per carton');
+      if (!product) gaps.push('Published filled product');
+      else {
+        if (product.selling_price == null && product.carton_price == null) gaps.push('Selling or carton price');
+        if (product.customisation_price == null) gaps.push('Custom label cost per bottle');
+      }
+      return { id: s.id, name: s.name, cartons: s.bottles_per_carton, product, gaps };
+    });
+    const deliveryFlags = {
+      ratesArePlaceholder: deliveryCfg.ratesArePlaceholder !== false,
+      pinCount: pinCount.c,
+      rateCount: rateCount.c,
+    };
+    if (!deliveryFlags.pinCount) quoteIssues.push('No delivery PIN codes are covered yet (Admin → Delivery).');
+    if (!deliveryFlags.rateCount) quoteIssues.push('No active freight rates are configured (Admin → Delivery).');
+
+    res.render('admin/pricing', { title: 'Pricing & Offers', products, coupons, draftCount, quoteCfg, readiness, deliveryFlags, quoteIssues, query: req.query });
   } catch (err) { next(err); }
 });
 
@@ -443,7 +481,7 @@ router.post('/pricing/quotation-settings', requirePermission('products.edit'), a
   try {
     const data = validate(req.body, {
       min_cartons: vInt({ required: true, min: 1, max: 100000 }),
-      tax_rate: vDec({ fallback: 0, min: 0, max: 100 }),
+      tax_rate: vDec({ required: true, min: 0, max: 100 }),
       valid_days: vInt({ required: true, min: 1, max: 365 }),
       tax_note: (v) => str(v, { max: 190 }),
     });

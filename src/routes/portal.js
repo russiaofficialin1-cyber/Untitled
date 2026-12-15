@@ -8,6 +8,7 @@ const express = require('express');
 const db = require('../db');
 const { requireCustomer } = require('../middleware/auth');
 const { pagination, pageMeta } = require('../lib/utils');
+const geo = require('../lib/geo');
 
 const router = express.Router();
 
@@ -74,6 +75,8 @@ router.get('/dashboard', requireCustomer, async (req, res, next) => {
     res.render('account/dashboard', {
       title: 'My Dashboard',
       user, profile, counts, recentNotices,
+      countries: geo.countries,
+      indiaStates: geo.statesForCountryCode('IN'),
       tab: null,
     });
   } catch (err) { next(err); }
@@ -86,6 +89,8 @@ router.get('/dashboard/:a/:b?', requireCustomer, (req, res) => {
   res.render('account/dashboard', {
     title: 'My Dashboard',
     user: null, profile: null, counts: {}, recentNotices: [],
+    countries: geo.countries,
+    indiaStates: geo.statesForCountryCode('IN'),
     tab: tab || null, tabId: id,
   });
 });

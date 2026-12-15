@@ -303,7 +303,7 @@
       box.innerHTML = j.items.map(function (a) {
         return '<div class="card" style="margin-bottom:0.7rem"><div class="card-body" style="display:flex;justify-content:space-between;gap:0.7rem;flex-wrap:wrap">' +
           '<div><strong>' + esc(a.label) + (a.is_default ? ' · default' : '') + '</strong><br>' +
-          '<span class="muted">' + esc(a.address_line1) + (a.address_line2 ? ', ' + esc(a.address_line2) : '') + ', ' + esc(a.city) + ', ' + esc(a.state) + ' — ' + esc(a.pincode) + '</span></div>' +
+          '<span class="muted">' + esc(a.address_line1) + (a.address_line2 ? ', ' + esc(a.address_line2) : '') + ', ' + esc(a.city) + ', ' + esc(a.state) + (a.country ? ', ' + esc(a.country) : '') + ' — ' + esc(a.pincode) + '</span></div>' +
           '<span><button class="btn btn-outline btn-sm" data-del-addr="' + a.id + '">Delete</button></span></div></div>';
       }).join('');
       box.querySelectorAll('[data-del-addr]').forEach(function (b) {
@@ -352,7 +352,7 @@
 
   /* -------------------------------- forms -------------------------------- */
 
-  function bindForm(formId, resultId, build, okMsg) {
+  function bindForm(formId, resultId, build, okMsg, done) {
     var form = $(formId);
     if (!form) return;
     form.addEventListener('submit', function (e) {
@@ -365,6 +365,7 @@
         .then(function (j) {
           if (res) { res.textContent = '✓ ' + (j.message || okMsg || 'Saved'); res.style.color = '#1c7a43'; res.style.fontWeight = '700'; }
           form.reset();
+          if (done) done(j);
         })
         .catch(function (err) {
           if (res) { res.textContent = '✗ ' + err.message; res.style.color = '#a12b2b'; res.style.fontWeight = '700'; }
@@ -377,7 +378,7 @@
     var d = {};
     new FormData(f).forEach(function (v, k) { d[k] = v; });
     return d;
-  }, 'Address saved.');
+  }, 'Address saved.', function () { loaders.addresses(); });
   bindForm('profile-form', 'prof-result', function (f) {
     var d = {};
     new FormData(f).forEach(function (v, k) { d[k] = v; });
@@ -507,8 +508,105 @@
       var name = country ? String(country.value || '').trim().toLowerCase() : '';
       label.textContent = name === 'india' || name === 'in' ? 'PIN Code' : 'Postal Code';
     }
-    if (country) country.addEventListener('input', syncPostalLabel);
+    if (country) {
+      country.addEventListener('input', syncPostalLabel);
+      country.addEventListener('change', syncPostalLabel);
+    }
     syncPostalLabel();
+  })();
+
+  /* ------------------- dependent address country/state/postal ------------------- */
+  (function () {
+    var form = $('address-form');
+    if (!form) return;
+    var country = $('address-country');
+    var stateSelect = $('address-state-select');
+    var stateManual = $('address-state-manual');
+    var stateHelp = $('address-state-help');
+    var pinLabel = $('address-pincode-label');
+    var pinInput = $('address-pincode');
+    var pinHelp = $('address-pincode-help');
+    if (!country || !stateSelect || !stateManual) return;
+
+    function applyPostal(rule, countryName) {
+      if (!rule) return;
+      if (pinLabel) pinLabel.textContent = rule.label + ' *';
+      if (pinInput) {
+        pinInput.setAttribute('maxlength', String(rule.maxLength || 20));
+        if (rule.pattern) pinInput.setAttribute('pattern', rule.pattern); else pinInput.removeAttribute('pattern');
+        if (rule.inputMode) pinInput.setAttribute('inputmode', rule.inputMode); else pinInput.removeAttribute('inputmode');
+        pinInput.setAttribute('placeholder', rule.example || '');
+      }
+      if (pinHelp) {
+        pinHelp.textContent = rule.label === 'PIN Code'
+          ? 'Enter the 6-digit Indian PIN Code for your delivery post office or locality.'
+          : 'Enter the postal code used for your delivery area in ' + (countryName || 'the selected country') + '.';
+      }
+    }
+
+    function showManual(message) {
+      stateSelect.innerHTML = '<option value="">Select state / province</option>';
+      stateSelect.hidden = true;
+      stateSelect.disabled = true;
+      stateSelect.required = false;
+      stateManual.hidden = false;
+      stateManual.disabled = false;
+      stateManual.required = true;
+      stateManual.value = '';
+      if (stateHelp) stateHelp.textContent = message;
+    }
+
+    function showList(states) {
+      stateSelect.innerHTML = '<option value="">Select state / province</option>';
+      states.forEach(function (name) {
+        var o = document.createElement('option');
+        o.value = name;
+        o.textContent = name;
+        stateSelect.appendChild(o);
+      });
+      stateSelect.value = '';
+      stateSelect.hidden = false;
+      stateSelect.disabled = false;
+      stateSelect.required = true;
+      stateManual.hidden = true;
+      stateManual.disabled = true;
+      stateManual.required = false;
+      stateManual.value = '';
+      if (stateHelp) stateHelp.textContent = 'States and provinces loaded for the selected country.';
+    }
+
+    var seq = 0;
+    function loadStates() {
+      var option = country.options[country.selectedIndex];
+      if (!option) return;
+      var code = option.getAttribute('data-code') || '';
+      var countryName = option.textContent || '';
+      var mine = ++seq;
+      // Changing country clears any previous state from the old country.
+      stateSelect.value = '';
+      stateManual.value = '';
+      stateSelect.disabled = true;
+      stateManual.disabled = true;
+      if (stateHelp) stateHelp.textContent = 'Loading states and provinces…';
+      fetch('/api/geo/states?country=' + encodeURIComponent(code), {
+        credentials: 'same-origin', headers: { Accept: 'application/json' },
+      }).then(function (r) {
+        if (!r.ok) throw new Error('State lookup failed');
+        return r.json();
+      }).then(function (data) {
+        if (mine !== seq) return;
+        applyPostal(data.postal, countryName);
+        if (data.states && data.states.length) showList(data.states);
+        else showManual('No state list is available for ' + countryName + '. Enter the state, province or region manually.');
+      }).catch(function () {
+        if (mine !== seq) return;
+        showManual('The state list could not be loaded. Enter the state, province or region manually.');
+      });
+    }
+
+    country.addEventListener('change', loadStates);
+    form.addEventListener('reset', function () { setTimeout(loadStates, 0); });
+    loadStates();
   })();
 
   /* -------------------------------- start -------------------------------- */

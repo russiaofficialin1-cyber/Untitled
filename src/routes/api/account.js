@@ -9,6 +9,7 @@ const { requireCustomer } = require('../../middleware/auth');
 const { validate, str, email: vEmail, phone: vPhone, pincode: vPin, int: vInt, sanitizeText } = require('../../middleware/validate');
 const { audit, inr, canTransition } = require('../../lib/utils');
 const { isValidUsername, isUsernameAvailable } = require('../../lib/uid');
+const geo = require('../../lib/geo');
 const { quotationPdf, invoicePdf } = require('../../lib/pdf');
 const { upload, verifyUpload } = require('../../middleware/uploads');
 const emailLib = require('../../lib/email');
@@ -41,6 +42,21 @@ router.get('/username-available', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+function normalizedAddress(input) {
+  const country = input.country ? (geo.countryByName(input.country) || geo.countryByCode(input.country)) : geo.countryByCode('IN');
+  if (!country) throw Object.assign(new Error('Select a valid country from the list.'), { status: 422 });
+  let state = input.state ? String(input.state).trim() : '';
+  const countryStates = geo.statesForCountryCode(country.code);
+  if (state && countryStates.length) {
+    const canonical = geo.canonicalState(country.code, state);
+    if (!canonical) throw Object.assign(new Error(`Select a valid state or province for ${country.name}.`), { status: 422 });
+    state = canonical;
+  }
+  const check = geo.validatePostalCode(country.code, input.pincode || '');
+  if (!check.ok) throw Object.assign(new Error(check.message), { status: 422 });
+  return { country: country.name, state, pincode: check.value };
+}
+
 router.put('/me', async (req, res, next) => {
   try {
     const data = validate(req.body, {
@@ -65,6 +81,8 @@ router.put('/me', async (req, res, next) => {
       pincode: (v) => str(v, { max: 20 }),
     });
 
+    const geoAddress = normalizedAddress({ country: data.country, state: data.state, pincode: data.pincode });
+
     if (data.username) {
       const candidate = data.username.toLowerCase();
       if (!isValidUsername(candidate)) {
@@ -86,8 +104,8 @@ router.put('/me', async (req, res, next) => {
          city = VALUES(city), state = VALUES(state), country = VALUES(country), pincode = VALUES(pincode)`,
       [uid(req), data.full_name, data.first_name || null, data.last_name || null, data.phone || null,
         data.country_code || '+91', data.company_name || null, data.website || null, data.category || null,
-        data.address_line1 || null, data.address_line2 || null, data.city || null, data.state || null,
-        data.country || null, data.pincode || null]
+        data.address_line1 || null, data.address_line2 || null, data.city || null,
+        geoAddress.state || null, geoAddress.country, geoAddress.pincode || null]
     );
     await audit({ actorType: 'customer', actorId: uid(req), action: 'profile_update', ip: req.ip });
     res.json({ ok: true });
@@ -138,18 +156,23 @@ router.post('/addresses', async (req, res, next) => {
       label: (v) => ({ value: ['Home', 'Office', 'Warehouse', 'Site', 'Other'].includes(v) ? v : 'Home' }),
       contact_name: (v) => str(v, { max: 160 }),
       phone: vPhone,
+      country: (v) => str(v, { max: 120 }),
       address_line1: (v) => str(v, { max: 255, required: true }),
       address_line2: (v) => str(v, { max: 255 }),
       city: (v) => str(v, { max: 120, required: true }),
-      state: (v) => str(v, { max: 120, fallback: 'Uttar Pradesh' }),
-      pincode: vPin({ required: true }),
+      state: (v) => str(v, { max: 120 }),
+      pincode: (v) => str(v, { max: 20, required: true }),
       is_default: (v) => ({ value: v === true || v === 'true' || v === '1' }),
     });
+    const geoAddress = normalizedAddress({ country: data.country, state: data.state, pincode: data.pincode });
+    if (!geoAddress.state) {
+      return res.status(422).json({ ok: false, error: 'Enter or select the state, province or region.' });
+    }
     if (data.is_default) await db.query('UPDATE user_addresses SET is_default = 0 WHERE user_id = ?', [uid(req)]);
     const [r] = await db.query(
-      'INSERT INTO user_addresses (user_id, label, contact_name, phone, address_line1, address_line2, city, state, pincode, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO user_addresses (user_id, label, contact_name, phone, address_line1, address_line2, city, state, country, pincode, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [uid(req), data.label, data.contact_name || null, data.phone || null, data.address_line1, data.address_line2 || null,
-        data.city, data.state, data.pincode, data.is_default ? 1 : 0]
+        data.city, geoAddress.state, geoAddress.country, geoAddress.pincode, data.is_default ? 1 : 0]
     );
     res.json({ ok: true, id: r.insertId });
   } catch (err) { next(err); }
@@ -163,18 +186,24 @@ router.put('/addresses/:id', async (req, res, next) => {
       label: (v) => ({ value: ['Home', 'Office', 'Warehouse', 'Site', 'Other'].includes(v) ? v : addr.label }),
       contact_name: (v) => str(v, { max: 160 }),
       phone: vPhone,
+      country: (v) => str(v, { max: 120 }),
       address_line1: (v) => str(v, { max: 255, required: true }),
       address_line2: (v) => str(v, { max: 255 }),
       city: (v) => str(v, { max: 120, required: true }),
-      state: (v) => str(v, { max: 120, fallback: 'Uttar Pradesh' }),
-      pincode: vPin({ required: true }),
+      state: (v) => str(v, { max: 120 }),
+      pincode: (v) => str(v, { max: 20, required: true }),
       is_default: (v) => ({ value: v === true || v === 'true' || v === '1' }),
+    });
+    const geoAddress = normalizedAddress({
+      country: data.country || addr.country || 'India',
+      state: data.state || addr.state,
+      pincode: data.pincode,
     });
     if (data.is_default) await db.query('UPDATE user_addresses SET is_default = 0 WHERE user_id = ?', [uid(req)]);
     await db.query(
-      `UPDATE user_addresses SET label=?, contact_name=?, phone=?, address_line1=?, address_line2=?, city=?, state=?, pincode=?, is_default=? WHERE id=? AND user_id=?`,
+      `UPDATE user_addresses SET label=?, contact_name=?, phone=?, address_line1=?, address_line2=?, city=?, state=?, country=?, pincode=?, is_default=? WHERE id=? AND user_id=?`,
       [data.label, data.contact_name || null, data.phone || null, data.address_line1, data.address_line2 || null,
-        data.city, data.state, data.pincode, data.is_default ? 1 : 0, req.params.id, uid(req)]
+        data.city, geoAddress.state, geoAddress.country, geoAddress.pincode, data.is_default ? 1 : 0, req.params.id, uid(req)]
     );
     res.json({ ok: true });
   } catch (err) { next(err); }

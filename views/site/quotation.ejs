@@ -21,7 +21,7 @@
             <% }) %>
           </select>
         </div>
-        <div><label>Cartons *</label><input id="q-cartons" type="number" min="1" step="1" value="<%= config.min_cartons %>"></div>
+        <div><label>Cartons *</label><input id="q-cartons" type="number" min="1" step="1" value="<%= config.min_cartons || '' %>"></div>
         <div><label>Delivery PIN code *</label><input id="q-pin" inputmode="numeric" maxlength="6" pattern="\d{6}" placeholder="e.g. 202001"></div>
         <div><label>Label</label>
           <select id="q-label"><option value="plain">Plain KRYOFALCON label</option><option value="custom">My custom label</option></select>
@@ -29,7 +29,7 @@
         <div class="full"><label>Notes (optional)</label><input id="q-notes" maxlength="1000"></div>
         <div class="full"><button type="button" class="btn btn-gold" id="q-estimate">Calculate quotation</button></div>
       </div>
-      <p class="form-note">Minimum order: <strong><%= config.min_cartons %> cartons</strong>. Tax: <%= config.tax_rate %>% (only when the Admin sets a rate).</p>
+      <p class="form-note">Minimum order: <strong><%= config.min_cartons != null ? config.min_cartons + ' cartons' : 'Not configured — the Admin must set it' %></strong>. Tax: <%= config.tax_rate != null ? config.tax_rate + '%' : 'Not configured' %> (only when the Admin sets a rate).</p>
       <div id="q-error" class="alert alert-error" hidden></div>
     </div></div>
 
