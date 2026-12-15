@@ -20,6 +20,7 @@ const db = h.db;
 
 const ROOT = path.resolve(__dirname, '..');
 const SCRATCH_DB = 'kryofalcon_restore_check';
+const LOCAL_SOCKET = '/tmp/kfy9.sock';
 const DUMP_RE = /^kryofalcon_test_db-\d{4}-\d{2}-\d{2}T[\w-]+\.sql$/;
 const APP_RE = /^app-\d{4}-\d{2}-\d{2}T[\w-]+\.tar\.gz$/;
 
@@ -27,7 +28,33 @@ const MYSQL = fs.existsSync(path.join(ROOT, 'tools', 'mysql', 'bin', 'mysql'))
   ? path.join(ROOT, 'tools', 'mysql', 'bin', 'mysql')
   : 'mysql';
 const SOCKET = path.join(ROOT, 'tools', 'mysql.sock');
+// A freshly extracted workspace has no mysql.sock at that path. If the
+// bundled server is running, use its socket for root operations.
+const ROOT_SOCKET = fs.existsSync(SOCKET) ? SOCKET : LOCAL_SOCKET;
 const LIB = path.join(ROOT, 'tools', 'lib');
+const BIN = path.join(ROOT, 'tools', 'mysql', 'bin');
+const MYSQL_LIB_ENV = { ...process.env, LD_LIBRARY_PATH: LIB };
+
+/** Admin SQL through the local MySQL root account (socket, no password). */
+function rootSql(sql) {
+  const args = ['--no-defaults', '-u', 'root', `--socket=${ROOT_SOCKET}`, '-e', sql];
+  const client = fs.existsSync(path.join(BIN, 'mysql')) ? path.join(BIN, 'mysql') : 'mysql';
+  const env = client !== 'mysql' ? MYSQL_LIB_ENV : { ...process.env };
+  return spawnSync(client, args, { encoding: 'utf8', env });
+}
+
+function provisionScratch() {
+  const r = rootSql(
+    `DROP DATABASE IF EXISTS ${SCRATCH_DB};
+     CREATE DATABASE ${SCRATCH_DB} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+     GRANT ALL PRIVILEGES ON \`${SCRATCH_DB}\`.* TO 'kryofalcon_user'@'127.0.0.1';`
+  );
+  return r.status === 0 ? null : (r.stderr || r.stdout || '').trim();
+}
+
+function dropScratch() {
+  rootSql(`DROP DATABASE IF EXISTS ${SCRATCH_DB}`);
+}
 
 /** Run scripts/backup.js as a child process with --json and parse its result. */
 function backup(args, expectFailure = false) {
@@ -42,26 +69,6 @@ function backup(args, expectFailure = false) {
   }
   assert.equal(r.status, 0, `backup.js ${args.join(' ')} failed:\n${r.stderr}`);
   return JSON.parse(r.stdout);
-}
-
-/** Admin SQL through the local MySQL root account (socket, no password). */
-function rootSql(sql) {
-  return spawnSync(MYSQL, ['--no-defaults', '-u', 'root', `--socket=${SOCKET}`, '-e', sql], {
-    encoding: 'utf8', env: { ...process.env, LD_LIBRARY_PATH: LIB },
-  });
-}
-
-function provisionScratch() {
-  const r = rootSql(
-    `DROP DATABASE IF EXISTS ${SCRATCH_DB};
-     CREATE DATABASE ${SCRATCH_DB} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-     GRANT ALL PRIVILEGES ON \`${SCRATCH_DB}\`.* TO 'kryofalcon_user'@'127.0.0.1';`
-  );
-  return r.status === 0 ? null : (r.stderr || r.stdout || '').trim();
-}
-
-function dropScratch() {
-  rootSql(`DROP DATABASE IF EXISTS ${SCRATCH_DB}`);
 }
 
 /** The dump produced (or reused) by the first test. */
