@@ -315,14 +315,19 @@ test('old logo files and temporary SVG logos are removed; text wordmark is used 
     'public/img/favicon.svg', 'public/img/brand/social-card.svg',
   ];
   for (const file of removed) assert.ok(!fs.existsSync(file), `${file} must be removed`);
-  assert.ok(!fs.existsSync('KRYOFALCON-OFFICIAL-LOGO.png.jpeg'), 'official logo file is still missing from this project');
+  // The owner's official logo was uploaded to GitHub and is now in the project.
+  assert.ok(fs.existsSync('public/img/brand/official-logo.png'), 'official logo file is present at public/img/brand/official-logo.png');
+  assert.ok(fs.existsSync('public/img/brand/official-logo.png'), 'official logo is copied into the public asset folder');
+  assert.match(fs.readFileSync('public/img/brand/official-logo.png').subarray(0, 4).toString('hex'), /^ffd8/, 'logo is a JPEG file');
+  assert.doesNotMatch(fs.readFileSync('views/partials/wordmark.ejs', 'utf8'), /<strong>KRYOFALCON<\/strong>/, 'the text wordmark is not the primary logo markup');;
 
   const c = h.newClient();
   const pages = ['/', '/register', '/login', '/studio', '/admin/login'];
   for (const p of pages) {
     const res = await c.get(p);
     assert.equal(res.status, 200, `${p} renders`);
-    assert.match(res.text, /brand-wordmark/, `${p} uses the plain text wordmark`);
+    assert.match(res.text, /brand-wordmark/, `${p} uses the brand wordmark`);
+    assert.match(res.text, /\/img\/brand\/official-logo\.png/, `${p} loads the official logo image`);
     assert.doesNotMatch(res.text, /\/img\/logo\.svg|logo-(dark|white)\.svg|emblem-solid|falcon-flight\.svg|favicon\.svg/,
       `${p} does not show an old or temporary logo`);
   }
@@ -331,13 +336,15 @@ test('old logo files and temporary SVG logos are removed; text wordmark is used 
   await dashClient.post('/login', { form: { email: EMAIL, password: PASSWORD } });
   const dash = await dashClient.get('/dashboard');
   assert.match(dash.text, /brand-wordmark/);
+  assert.match(dash.text, /\/img\/brand\/official-logo\.png/, 'dashboard uses the official logo image');
   assert.doesNotMatch(dash.text, /logo-white\.svg|\/img\/logo\.svg/);
 
   const admin = h.newClient();
   await h.adminLogin(admin);
   const adminHome = await admin.get('/admin');
   assert.equal(adminHome.status, 200);
-  assert.match(adminHome.text, /brand-wordmark/, 'Admin sidebar uses the text wordmark');
+  assert.match(adminHome.text, /brand-wordmark/, 'Admin sidebar uses the brand wordmark');
+  assert.match(adminHome.text, /\/img\/brand\/official-logo\.png/, 'Admin sidebar uses the official logo image');
   assert.doesNotMatch(adminHome.text, /\/img\/logo\.svg|emblem-solid/);
 });
 
@@ -360,7 +367,7 @@ test('premium motion is loaded on public, auth, Studio and dashboard pages and r
   for (const token of ['.auth-card', '.studio-side', '.studio-main', '.dash-main', '.product-card', 'prefers-reduced-motion: reduce', 'reducedMotion']) {
     assert.ok(js.text.includes(token), `animations.js includes ${token}`);
   }
-  const css = await c.get('/css/kfy.css?v=26');
+  const css = await c.get('/css/kfy.css?v=27');
   assert.equal(css.status, 200);
   assert.match(css.text, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css.text, /\.brand-wordmark/);

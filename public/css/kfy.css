@@ -1358,7 +1358,12 @@ input, select, textarea { background: var(--kfy-theme-surface, #ffffff); }
 body.kfy-page-enter { animation: kfyPageIn .45s ease both; }
 @keyframes kfyPageIn { from { opacity: 0; } to { opacity: 1; } }
 .hero { position: relative; }
+.hero-media { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.hero-media video.kfy-hero-film { width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .hero-media video.kfy-hero-film { display: none; } }
 .hero > .container { position: relative; z-index: 1; }
+.hero-content { position: relative; z-index: 2; }
+.hero-figure { position: relative; z-index: 2; }
 .hero::after {
   content: ''; position: absolute; inset: auto -20% -35% -20%; height: 70%;
   background: radial-gradient(ellipse at 50% 100%, rgba(142,220,242,.16), transparent 62%);
@@ -1389,4 +1394,22 @@ body.kfy-page-enter { animation: kfyPageIn .45s ease both; }
   .nav.open { animation: none !important; }
   .studio-side, .studio-main, .dash-main, .dash-nav, .kfy-reveal-pending, .kfy-reveal-in { opacity: 1 !important; transform: none !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .01s; }
+}
+
+/* Official logo image (owner asset, 1599x533). The text subtitle stays under it.
+   Bump the ?v=26 cache marker in views/partials/head.ejs when this file changes. */
+.brand-wordmark img {
+.brand-wordmark img {
+  height: 1.85rem;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+.brand-wordmark--sm img { height: 1.35rem; }
+.brand-wordmark--light img { filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.brand-wordmark > span { margin-top: 0.18rem; }
+.brand-wordmark--sm > span { font-size: .4rem; }
+@media (max-width: 575.98px) {
+  .brand-wordmark img { height: 1.45rem; }
+  .brand-wordmark > span { font-size: .4rem; }
 }

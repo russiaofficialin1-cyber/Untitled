@@ -13,9 +13,21 @@
   var sizeLabel = function (p) { return (p && (p.size_name || p.badge_text)) || 'Bottle'; };
 %>
 
+<!-- 1 · HERO. The Signature Luxury hero film runs behind the copy. -->
+<%
+  // The Signature Luxury hero film plays behind the hero copy. The path is
+  // fixed to the owner's file so a stale film row cannot take over the hero.
+  var heroFilmPath = '/media/video/KRYOFALCON-SIGNATURE-LUXURY-HERO-01.mp4';
+%>
+  <div class="hero-media" aria-hidden="true">
+    <video class="kfy-hero-film" muted loop playsinline preload="none" data-autoplay="1" data-site-film tabindex="-1">
+      <source src="<%= heroFilmPath %>" type="video/mp4">
+    </video>
+  </div>
+
 <!-- 1 · HERO -->
-<section class="hero">
-  <div class="container hero-grid">
+<section class="hero" id="top">
+  <div class="container hero-grid hero-content">
     <div>
       <span class="eyebrow"><%= brand.heroEyebrow || 'Premium Packaged Drinking Water' %></span>
       <%
