@@ -34,6 +34,7 @@ function registrationView(req, res, extra) {
   const formBody = locals.formBody || req.session.formBody || null;
   const formErrors = locals.formErrors || req.session.formErrors || null;
   const countries = geo.countries;
+  const callingCodes = require('../lib/countries');
   const selectedCountry = geo.countryByName(formBody && formBody.country)
     || geo.countryByCode(formBody && formBody.country_iso)
     || geo.countryByCode('IN');
@@ -43,6 +44,7 @@ function registrationView(req, res, extra) {
   res.render('site/register', {
     title: 'Create Account',
     countries,
+    callingCodes,
     selectedCountry,
     states,
     selectedState,
@@ -137,7 +139,7 @@ router.post('/register', otpLimiter, async (req, res, next) => {
       full_name: (v) => str(v, { max: 160 }),
       first_name: (v) => str(v, { max: 80 }),
       last_name: (v) => str(v, { max: 80 }),
-      phone: require('../middleware/validate').phone,
+      phone: (v) => str(v, { max: 30 }),
       phone_country_code: (v) => {
         const s = String(v || '+91').trim();
         if (!/^\+\d{1,4}$/.test(s)) return { error: 'valid country calling code' };
@@ -171,6 +173,24 @@ router.post('/register', otpLimiter, async (req, res, next) => {
 
     // Country, state and postal code validation. Unknown or missing country is
     // preserved for legacy clients; when supplied it must match the dataset.
+    // Phone validation against the selected country's numbering plan.
+    let phoneCountryIso = 'IN';
+    if (data.phone_country_code) {
+      const dial = data.phone_country_code;
+      const match = require('../lib/countries').find((c) => c.dial === dial);
+      if (match) phoneCountryIso = match.code;
+    }
+    if (data.country_iso) phoneCountryIso = data.country_iso.toUpperCase();
+    else if (data.country) {
+      const c = geo.countryByName(data.country);
+      if (c) phoneCountryIso = c.code;
+    }
+    if (data.phone) {
+      const phoneCheck = require('../lib/phone').validatePhone(data.phone, phoneCountryIso);
+      if (!phoneCheck.value) throw new ValidationError({ phone: phoneCheck.error });
+      data.phone = phoneCheck.value; // E.164
+    }
+
     let country = null;
     if (data.country || data.country_iso) {
       country = geo.countryByName(data.country) || geo.countryByCode(data.country_iso);

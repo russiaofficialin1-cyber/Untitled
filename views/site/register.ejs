@@ -59,6 +59,15 @@
         <% if (fe.email) { %><span class="field-error"><%= fe.email %></span><% } %>
       </div>
       <div>
+        <label for="reg-phone-code">Country calling code</label>
+        <select id="reg-phone-code" name="phone_country_code" autocomplete="tel-country-code" data-searchable="calling-code">
+          <% (callingCodes || []).forEach(function (c) { %>
+            <option value="<%= c.dial %>" <%= (fb.phone_country_code || '+91') === c.dial ? 'selected' : '' %>><%= c.name %> (<%= c.dial %>)</option>
+          <% }) %>
+        </select>
+        <input type="search" id="calling-code-search" placeholder="Search country or code" aria-label="Search calling code" style="margin-top:0.4rem">
+      </div>
+      <div>
         <label for="reg-phone">Mobile number <span class="form-note">optional</span></label>
         <input id="reg-phone" name="phone" maxlength="15" inputmode="numeric" autocomplete="tel-national" placeholder="98xxxxxxxx" value="<%= fb.phone || '' %>">
         <% if (fe.phone) { %><span class="field-error"><%= fe.phone %></span><% } %>
@@ -126,6 +135,7 @@
       </div>
       <div>
         <label for="reg-country">Country</label>
+        <input type="search" id="country-search" placeholder="Search country" aria-label="Search country" style="margin-bottom:0.4rem">
         <select id="reg-country" name="country" autocomplete="country-name" data-state-url="/api/geo/states">
           <% countries.forEach(function (c) { %>
             <option value="<%= c.name %>" data-code="<%= c.code %>" <%= c.code === country.code ? 'selected' : '' %>><%= c.name %></option>
@@ -135,6 +145,7 @@
       </div>
       <div>
         <label for="reg-state-select">State / Province</label>
+        <input type="search" id="state-search" placeholder="Search state or province" aria-label="Search state" style="margin-bottom:0.4rem">
         <select id="reg-state-select" name="state" autocomplete="address-level1" <%= hasStates ? '' : 'hidden disabled' %>>
           <option value="">Select state / province</option>
           <% countryStates.forEach(function (s) { %>

@@ -14,15 +14,17 @@
        <% if (profile && profile.category_name) { %> · <%= profile.category_name %><% } %></p>
     <% if (typeof user !== 'undefined' && user && user.uid) { %>
       <p style="margin-top:0.5rem">
-        <span class="muted">Customer ID</span>
+        <span class="muted">Customer ID</span><br>
         <strong style="letter-spacing:0.18em"><%= user.uid %></strong>
         <button type="button" class="btn btn-outline btn-sm" data-copy="<%= user.uid %>">Copy UID</button>
-        <% if (user.username) { %>
-          <span class="muted" style="margin-left:1rem">Username</span>
-          <strong>@<%= user.username %></strong>
-          <button type="button" class="btn btn-outline btn-sm" data-copy="<%= user.username %>">Copy</button>
-        <% } %>
       </p>
+      <% if (user.username) { %>
+      <p style="margin-top:0.25rem">
+        <span class="muted">Username</span><br>
+        <strong>@<%= user.username %></strong>
+        <button type="button" class="btn btn-outline btn-sm" data-copy="<%= user.username %>">Copy</button>
+      </p>
+      <% } %>
     <% } %>
   </div>
 </div>

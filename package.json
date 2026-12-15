@@ -30,6 +30,7 @@
     "express-session": "^1.18.1",
     "helmet": "^8.1.0",
     "jsbarcode": "^3.11.6",
+    "libphonenumber-js": "^1.13.18",
     "multer": "^2.0.0",
     "mysql2": "^3.14.1",
     "nodemailer": "^6.10.1",

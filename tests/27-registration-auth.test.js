@@ -40,8 +40,9 @@ test('registration page has independent eye buttons and removed confusing fields
 
   assert.match(html, /id="full-name-preview"/, 'full name is shown as a preview, not a redundant input');
   assert.doesNotMatch(html, /name="full_name"/, 'no Full Name input');
-  assert.doesNotMatch(html, /phone_country_code|country-search|country-code|Country calling code/i,
-    'country calling code field, search box and dropdown are removed');
+  assert.match(html, /id="reg-phone-code"/, 'country calling code selector exists');
+  assert.match(html, /id="country-search"/, 'country search box exists');
+  assert.match(html, /id="state-search"/, 'state search box exists');
   assert.doesNotMatch(html, /name="category"|Customer category/i, 'customer category is absent from registration');
   assert.doesNotMatch(html, /PIN \/ Postal code/i, 'combined PIN / Postal code label is not used');
 
@@ -163,7 +164,7 @@ test('different Indian cities keep their own PIN codes; personal company is not 
   const cc = h.newClient();
   const cres = await cc.post('/register', {
     form: registerForm({
-      first_name: 'Emily', last_name: 'Clark', email: CANADA_EMAIL, phone: '9812345681',
+      first_name: 'Emily', last_name: 'Clark', email: CANADA_EMAIL, phone: '4162345678',
       country: 'Canada', state: 'Ontario', city: 'Ottawa', pincode: 'K1A 0B1',
       address_line1: '1 Bank Street', address_line2: 'Suite 2',
     }),

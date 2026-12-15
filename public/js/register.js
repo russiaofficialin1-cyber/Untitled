@@ -160,4 +160,21 @@
   if (countrySelect && stateSelect) {
     countrySelect.addEventListener('change', loadStatesForCountry);
   }
+
+  // Searchable selectors: filter options by typed text.
+  function filterSelect(inputId, selectId) {
+    var input = document.getElementById(inputId);
+    var select = document.getElementById(selectId);
+    if (!input || !select) return;
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase();
+      Array.prototype.forEach.call(select.options, function (opt) {
+        if (opt.value === '') { opt.hidden = false; return; }
+        opt.hidden = q && opt.textContent.toLowerCase().indexOf(q) < 0;
+      });
+    });
+  }
+  filterSelect('country-search', 'reg-country');
+  filterSelect('state-search', 'reg-state-select');
+  filterSelect('calling-code-search', 'reg-phone-code');
 })();
