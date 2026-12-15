@@ -3,15 +3,32 @@
  * Authentication & authorisation guards.
  */
 const db = require('../db');
+const { safeLocalPath, refererPath, authLinks } = require('../lib/returnTo');
 
 /* --------------------------- Customer guards --------------------------- */
 
 function requireCustomer(req, res, next) {
   if (req.session && req.session.userId) return next();
-  if (req.accepts('json') && !req.accepts('html')) {
-    return res.status(401).json({ ok: false, error: 'Please sign in to continue.' });
+  const isApi = req.originalUrl.startsWith('/api/');
+  const wantsJson = isApi || req.xhr || (req.accepts('json') && !req.accepts('html'));
+  // An API endpoint is not a page the browser can return to after login.
+  // For API calls, use the page that sent the request (Referer); otherwise
+  // keep the requested page URL.
+  const nextPath = isApi
+    ? (refererPath(req) || '/dashboard')
+    : (safeLocalPath(req.originalUrl) || refererPath(req) || '/');
+  if (req.session) req.session.returnTo = nextPath;
+  if (wantsJson) {
+    const links = authLinks(nextPath);
+    return res.status(401).json({
+      ok: false,
+      requiresAuth: true,
+      error: 'Please login or register to continue.',
+      loginUrl: links.loginUrl,
+      registerUrl: links.registerUrl,
+      next: links.next,
+    });
   }
-  req.session.returnTo = req.originalUrl;
   return res.redirect('/login');
 }
 

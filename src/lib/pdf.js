@@ -2,7 +2,8 @@
 /**
  * PDF generation for KRYOFALCON using pdfkit (no external services).
  * Used for quotations, invoices and the branded documentation set.
- * Brand cover: deep navy + metallic gold + falcon emblem drawn as vectors.
+ * Brand cover: deep navy + metallic gold + plain KRYOFALCON text wordmark.
+ * No logo image is drawn until the official owner-provided file is supplied.
  */
 const PDFDocument = require('pdfkit');
 
@@ -18,19 +19,8 @@ const BRAND = {
   muted: '#66778a',
 };
 
-/** Draw the KRYOFALCON falcon emblem (original vector art) centred at (x, y). */
-function drawFalcon(doc, x, y, size, color = BRAND.gold) {
-  const s = size / 100;
-  doc.save();
-  doc.translate(x, y).scale(s).translate(-50, -50);
-  doc.fillColor(color).strokeColor(color).lineWidth(1.2);
-  // Stylised falcon in flight: body, spread wings, swept tail.
-  doc.path('M 50 30 L 58 40 L 74 26 L 66 44 L 86 40 L 68 52 L 84 62 L 62 58 L 58 74 L 50 62 L 42 74 L 38 58 L 16 62 L 32 52 L 14 40 L 34 44 L 26 26 L 42 40 Z').fillAndStroke();
-  // Head + beak
-  doc.circle(50, 24, 5).fill();
-  doc.path('M 54 22 L 60 24 L 54 27 Z').fill();
-  doc.restore();
-}
+/** Legacy export kept for callers; the old falcon emblem was removed. */
+function drawFalcon() { return; }
 
 function drawMountainBand(doc, x, y, w, h, color = BRAND.ice, opacity = 0.35) {
   doc.save().fillColor(color).opacity(opacity);
@@ -55,8 +45,6 @@ function drawCover(doc, title, subtitle, meta) {
   drawMountainBand(doc, 0, height * 0.52, width, height * 0.2, BRAND.ice, 0.12);
   doc.save().rect(40, 40, width - 80, height - 80).lineWidth(1.5).strokeColor(BRAND.gold).stroke();
   doc.rect(46, 46, width - 92, height - 92).lineWidth(0.5).strokeColor(BRAND.gold).stroke();
-
-  drawFalcon(doc, width / 2, height * 0.3, 96);
 
   doc.fillColor(BRAND.gold).font('Times-Bold').fontSize(34)
     .text('KRYOFALCON', 0, height * 0.42, { align: 'center', characterSpacing: 6 });
@@ -88,9 +76,8 @@ function inr(amount) {
 function quotationPdf(quote, items, opts = {}) {
   const doc = new PDFDocument({ size: 'A4', margin: 50, bufferPages: true });
   doc.rect(0, 0, doc.page.width, 120).fill(BRAND.navy);
-  drawFalcon(doc, 90, 62, 54);
-  doc.fillColor(BRAND.gold).font('Times-Bold').fontSize(22).text('KRYOFALCON', 140, 34, { characterSpacing: 4 });
-  doc.fillColor(BRAND.ice).font('Helvetica').fontSize(9).text('PACKAGED DRINKING WATER  •  PURE BY NATURE, SAFE FOR YOU', 140, 64);
+  doc.fillColor(BRAND.gold).font('Times-Bold').fontSize(22).text('KRYOFALCON', 50, 34, { characterSpacing: 4 });
+  doc.fillColor(BRAND.ice).font('Helvetica').fontSize(9).text('PACKAGED DRINKING WATER  •  PURE BY NATURE, SAFE FOR YOU', 50, 64);
   doc.fillColor(BRAND.white).font('Helvetica-Bold').fontSize(13).text('QUOTATION', doc.page.width - 200, 40, { width: 150, align: 'right' });
   doc.fillColor(BRAND.silver).font('Helvetica').fontSize(9)
     .text(`Quote No: ${quote.quote_number}`, doc.page.width - 200, 60, { width: 150, align: 'right' })
@@ -170,9 +157,8 @@ function quotationPdf(quote, items, opts = {}) {
 function invoicePdf(order, items, payments) {
   const doc = new PDFDocument({ size: 'A4', margin: 50 });
   doc.rect(0, 0, doc.page.width, 100).fill(BRAND.navy);
-  drawFalcon(doc, 80, 52, 44);
-  doc.fillColor(BRAND.gold).font('Times-Bold').fontSize(19).text('KRYOFALCON', 124, 30, { characterSpacing: 3 });
-  doc.fillColor(BRAND.ice).font('Helvetica').fontSize(8.5).text('PACKAGED DRINKING WATER', 124, 52);
+  doc.fillColor(BRAND.gold).font('Times-Bold').fontSize(19).text('KRYOFALCON', 50, 30, { characterSpacing: 3 });
+  doc.fillColor(BRAND.ice).font('Helvetica').fontSize(8.5).text('PACKAGED DRINKING WATER', 50, 52);
   doc.fillColor(BRAND.white).font('Helvetica-Bold').fontSize(12).text('INVOICE / ORDER SUMMARY', doc.page.width - 210, 36, { width: 160, align: 'right' });
   doc.fillColor(BRAND.silver).font('Helvetica').fontSize(9).text(order.order_number, doc.page.width - 210, 54, { width: 160, align: 'right' });
 

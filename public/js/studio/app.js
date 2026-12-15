@@ -53,7 +53,15 @@
     }
     return fetch(url, opts).then(function (r) {
       return r.json().then(function (j) {
-        if (!r.ok || j.ok === false) throw new Error(j.error || 'Request failed (' + r.status + ')');
+        if (!r.ok || j.ok === false) {
+          if (r.status === 401 && j.requiresAuth && !state.loggedIn) {
+            saveGuestDraft();
+            location.href = j.loginUrl || ('/login?next=' + encodeURIComponent('/studio') + '&protected=1');
+          }
+          var e = new Error(j.error || 'Request failed (' + r.status + ')');
+          e.data = j; e.status = r.status;
+          throw e;
+        }
         return j;
       });
     });
@@ -72,6 +80,29 @@
     t._h = setTimeout(function () { t.className = 'studio-toast'; }, 2800);
   }
   function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  var DRAFT_KEY = 'kfy_studio_draft';
+  function saveGuestDraft() {
+    if (state.loggedIn || !state.spec) return;
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+        spec: state.spec, title: state.title, bottleSizeId: state.bottleSizeId,
+        shapeKey: state.shapeKey, capColor: state.capColor, labelFormat: state.labelFormat,
+        templateId: state.templateId, values: state.values,
+      }));
+    } catch (_) { /* storage blocked: guest can still design and download */ }
+  }
+  function readGuestDraft() {
+    try {
+      var raw = sessionStorage.getItem(DRAFT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) { return null; }
+  }
+  function goToLogin(message) {
+    saveGuestDraft();
+    if (message) toast(message, 'info');
+    location.href = '/login?next=' + encodeURIComponent('/studio') + '&protected=1';
+  }
 
   /* --------------------------- history (undo/redo) ------------------------ */
 
@@ -461,7 +492,7 @@
   /* ------------------------------ uploads -------------------------------- */
 
   function uploadFile(file, kind) {
-    if (!state.loggedIn) { toast('Sign in to upload artwork.', 'err'); location.href = '/login?next=/studio'; return; }
+    if (!state.loggedIn) { goToLogin('Please login or register to upload artwork. Your design is kept for this browser.'); return; }
     var fd = new FormData();
     if (state.designId) {
       fd.append('file', file);
@@ -498,7 +529,7 @@
   function ensureDesign() {
     if (state.designId) return Promise.resolve(state.designId);
     if (!state.loggedIn) {
-      return Promise.reject(new Error('Sign in to save designs.'));
+      return Promise.reject(new Error('Please login or register to save designs.'));
     }
     return api('POST', '/api/studio/designs', {
       title: state.title,
@@ -533,6 +564,7 @@
     }).then(function () {
       state.dirty = false;
       state.lastSaved = new Date();
+      try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) { /* ignore */ }
       status('Saved ' + state.lastSaved.toLocaleTimeString(), 'ok');
     }).catch(function (e) { status('Save failed: ' + e.message, 'err'); });
   }
@@ -893,7 +925,7 @@
 
     // actions
     on($('btn-save'), 'click', function () {
-      if (!state.loggedIn) { location.href = '/login?next=/studio'; return; }
+      if (!state.loggedIn) { goToLogin('Please login or register to save your design. Your work is kept for this browser.'); return; }
       ensureDesign().then(function () { return saveNow(); }).then(function () {
         toast('Design saved.', 'ok');
         loadMyDesigns();
@@ -909,6 +941,7 @@
       }).catch(function (e) { toast(e.message, 'err'); });
     });
     on($('btn-submit'), 'click', function () {
+      if (!state.loggedIn) { goToLogin('Please login or register to submit your design. Your work is kept for this browser.'); return; }
       var comments = prompt('Note for our design team (optional):') || '';
       ensureDesign().then(function () { return saveNow(); })
         .then(function () { return api('POST', '/api/studio/designs/' + state.designId + '/submit', { comments: comments }); })
@@ -941,7 +974,11 @@
 
     // leaving with unsaved changes
     window.addEventListener('beforeunload', function (e) {
+      if (!state.loggedIn && state.spec) saveGuestDraft();
       if (state.dirty && state.loggedIn && state.designId) { e.preventDefault(); e.returnValue = ''; }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#guest-hint a'), function (a) {
+      a.addEventListener('click', saveGuestDraft);
     });
   }
 
@@ -983,7 +1020,7 @@
       canvas: { width: 600, height: 860 },
       background: { type: 'gradient', colors: ['#0a1b33', '#12314f'], direction: 'vertical' },
       border: { style: 'single', color: '#c9a227', width: 4, inset: 18 },
-      motifs: [{ id: 'falcon', type: 'falcon', x: 0.5, y: 0.16, color: '#c9a227', scale: 0.5, opacity: 0.95 }],
+      motifs: [],
       decorativeLines: [{ x1: 0.24, x2: 0.76, y1: 0.46, y2: 0.46, color: '#c9a227', width: 1.5 }],
       texts: [
         { id: 'brand', role: 'brand', text: '{{business_name}}', x: 0.5, y: 0.34, size: 54, font: 'Georgia', weight: 'bold', color: '#c9a227', align: 'center', maxWidth: 0.86, letterSpacing: 2 },
@@ -1043,7 +1080,7 @@
     }
     var motifSel = $('add-motif');
     if (motifSel) {
-      ['falcon', 'mountains', 'droplet', 'wave', 'star', 'snowflake', 'diamond', 'circle'].forEach(function (m) {
+      ['mountains', 'droplet', 'wave', 'star', 'snowflake', 'diamond', 'circle'].forEach(function (m) {
         var o = document.createElement('option');
         o.value = m; o.textContent = m.charAt(0).toUpperCase() + m.slice(1);
         motifSel.appendChild(o);
@@ -1058,6 +1095,25 @@
       loadDesign(state.designId);
     } else {
       state.spec = defaultSpec();
+      var draft = readGuestDraft();
+      if (draft && draft.spec) {
+        state.spec = draft.spec;
+        state.title = draft.title || state.title;
+        if (draft.bottleSizeId && S.sizes.some(function (s) { return s.id === draft.bottleSizeId; })) state.bottleSizeId = draft.bottleSizeId;
+        state.shapeKey = draft.shapeKey || '';
+        state.capColor = draft.capColor || '';
+        state.labelFormat = draft.labelFormat || '';
+        state.templateId = draft.templateId || null;
+        if (draft.values) Object.keys(draft.values).forEach(function (k) { state.values[k] = draft.values[k]; });
+        state.dirty = true;
+        if ($('design-title')) $('design-title').value = state.title;
+        if (sizeSel) sizeSel.value = String(state.bottleSizeId);
+        if (shapeSel) shapeSel.value = state.shapeKey;
+        if (capSel) capSel.value = state.capColor;
+        if (fmtSel) fmtSel.value = state.labelFormat;
+        Object.keys(state.values).forEach(function (k) { var input = $('val-' + k); if (input) input.value = state.values[k]; });
+        toast('Your unsaved design was restored for this browser.', 'ok');
+      }
       buildBottle();
       renderAll(true);
       updateStage();

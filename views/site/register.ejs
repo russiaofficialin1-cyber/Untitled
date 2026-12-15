@@ -1,109 +1,170 @@
 <%- include('../partials/head', { title: 'Create Account — KRYOFALCON' }) %>
 <%- include('../partials/header') %>
 
-<div class="auth-wrap">
-  <div class="auth-card fade-in">
-    <img class="auth-logo" src="/img/brand/logo-dark.svg" alt="KRYOFALCON — packaged drinking water" width="240" height="53">
+<%
+  var fb = formBody || {};
+  var fe = formErrors || {};
+  var country = selectedCountry || { code: 'IN', name: 'India' };
+  var countryStates = states || [];
+  var selectedStateValue = selectedState || '';
+  var postalInfo = postal || { label: 'Postal Code', pattern: '[A-Za-z0-9][A-Za-z0-9 -]{1,11}', maxLength: 12, inputMode: 'text', example: '' };
+  var hasStates = countryStates.length > 0;
+  var selectedStateMatch = countryStates.find(function (s) { return s.toLowerCase() === selectedStateValue.toLowerCase(); }) || '';
+  var isBusiness = fb.account_type === 'business';
+  var nextPath = (typeof next !== 'undefined' && next) ? next : '';
+  var nextQuery = nextPath ? '?next=' + encodeURIComponent(nextPath) : '';
+%>
+
+<div class="auth-wrap auth-wrap-wide">
+  <div class="auth-card auth-card-wide">
+    <div class="auth-brand">
+      <%- include('../partials/wordmark') %>
+      <span class="auth-brand-note">Premium packaged drinking water</span>
+    </div>
     <h1>Create Account</h1>
-    <p class="muted" style="margin-bottom:1.2rem">Save designs, receive quotations and track orders. Verified with a one-time email code — no SMS, no spam.</p>
-    <form method="POST" action="/register" class="form-grid" id="register-form">
+    <p class="muted" style="margin-bottom:1.2rem">Save designs, receive quotations and track orders. Your email is verified with a one-time code. No SMS is needed.</p>
+
+    <% if (typeof authRequired !== 'undefined' && authRequired) { %>
+      <div class="alert alert-info auth-required">
+        <strong>Registration or login is required for that action.</strong>
+        Create your account to continue, and we will bring you back to it.
+        Already have an account? <a href="/login<%= nextPath ? '?next=' + encodeURIComponent(nextPath) : '' %>">Login</a>.
+      </div>
+    <% } %>
+    <% if (notice) { %><div class="alert alert-<%= notice.type === 'success' ? 'success' : 'info' %>"><%= notice.text %></div><% } %>
+
+    <form method="POST" action="/register" class="form-grid register-form" id="register-form">
+      <input type="hidden" name="next" value="<%= nextPath %>">
+
+      <div class="full form-section-title">Personal details</div>
       <div>
-        <label>First name</label>
-        <input name="first_name" maxlength="80" autocomplete="given-name" value="<%= formBody && formBody.first_name ? formBody.first_name : '' %>">
-        <% if (formErrors && formErrors.first_name) { %><span class="field-error"><%= formErrors.first_name %></span><% } %>
+        <label for="reg-first-name">First name *</label>
+        <input id="reg-first-name" name="first_name" maxlength="80" autocomplete="given-name" required value="<%= fb.first_name || '' %>">
+        <% if (fe.first_name) { %><span class="field-error"><%= fe.first_name %></span><% } %>
       </div>
       <div>
-        <label>Last name</label>
-        <input name="last_name" maxlength="80" autocomplete="family-name" value="<%= formBody && formBody.last_name ? formBody.last_name : '' %>">
-        <% if (formErrors && formErrors.last_name) { %><span class="field-error"><%= formErrors.last_name %></span><% } %>
+        <label for="reg-last-name">Last name *</label>
+        <input id="reg-last-name" name="last_name" maxlength="80" autocomplete="family-name" required value="<%= fb.last_name || '' %>">
+        <% if (fe.last_name) { %><span class="field-error"><%= fe.last_name %></span><% } %>
       </div>
       <div class="full">
-        <label>Full name</label>
-        <input name="full_name" id="reg-full-name" maxlength="160" autocomplete="name" placeholder="Built from first and last name — edit if needed" value="<%= formBody && formBody.full_name ? formBody.full_name : '' %>">
-        <% if (formErrors && formErrors.full_name) { %><span class="field-error"><%= formErrors.full_name %></span><% } %>
+        <p class="form-note full-name-preview" id="full-name-preview" aria-live="polite">
+          <span>Full name:</span> <strong><%= [fb.first_name, fb.last_name].filter(Boolean).join(' ') || 'Built from your first and last name' %></strong>
+        </p>
+        <% if (fe.full_name) { %><span class="field-error"><%= fe.full_name %></span><% } %>
+      </div>
+      <div>
+        <label for="reg-email">Email address *</label>
+        <input type="email" id="reg-email" name="email" required autocomplete="email" value="<%= fb.email || '' %>">
+        <% if (fe.email) { %><span class="field-error"><%= fe.email %></span><% } %>
+      </div>
+      <div>
+        <label for="reg-phone">Mobile number <span class="form-note">optional</span></label>
+        <input id="reg-phone" name="phone" maxlength="15" inputmode="numeric" autocomplete="tel-national" placeholder="98xxxxxxxx" value="<%= fb.phone || '' %>">
+        <% if (fe.phone) { %><span class="field-error"><%= fe.phone %></span><% } %>
+        <p class="form-note">Used for delivery updates only. Account verification is by email OTP.</p>
+      </div>
+      <div>
+        <label for="reg-password">Password *</label>
+        <div class="password-wrap">
+          <input type="password" id="reg-password" name="password" required minlength="8" autocomplete="new-password" aria-describedby="password-help">
+          <button type="button" class="password-toggle" data-toggle-password="reg-password" aria-label="Show password" aria-pressed="false">
+            <svg class="eye-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span class="eye-text">Show</span>
+          </button>
+        </div>
+        <p class="form-note" id="password-help">At least 8 characters, with letters and numbers.</p>
+        <% if (fe.password) { %><span class="field-error"><%= fe.password %></span><% } %>
+      </div>
+      <div>
+        <label for="reg-confirm-password">Confirm password *</label>
+        <div class="password-wrap">
+          <input type="password" id="reg-confirm-password" name="confirm_password" required minlength="8" autocomplete="new-password" aria-describedby="confirm-password-help">
+          <button type="button" class="password-toggle" data-toggle-password="reg-confirm-password" aria-label="Show confirm password" aria-pressed="false">
+            <svg class="eye-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span class="eye-text">Show</span>
+          </button>
+        </div>
+        <p class="form-note" id="confirm-password-help">Re-enter the same password.</p>
+        <% if (fe.confirm_password) { %><span class="field-error"><%= fe.confirm_password %></span><% } %>
       </div>
       <div class="full">
-        <label>Email address *</label>
-        <input type="email" name="email" required autocomplete="email" value="<%= formBody && formBody.email ? formBody.email : '' %>">
-        <% if (formErrors && formErrors.email) { %><span class="field-error"><%= formErrors.email %></span><% } %>
+        <label for="reg-username">Username <span class="form-note">optional — 3–30 letters, numbers, dot, dash or underscore</span></label>
+        <input id="reg-username" name="username" maxlength="30" autocomplete="username" value="<%= fb.username || '' %>">
+        <% if (fe.username) { %><span class="field-error"><%= fe.username %></span><% } %>
+      </div>
+
+      <div class="full">
+        <fieldset class="account-type-fieldset">
+          <legend>Account type</legend>
+          <div class="radio-row">
+            <label class="radio-card">
+              <input type="radio" name="account_type" value="personal" <%= !isBusiness ? 'checked' : '' %>>
+              <span><strong>Personal</strong><small>For family, home and personal orders.</small></span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="account_type" value="business" <%= isBusiness ? 'checked' : '' %>>
+              <span><strong>Business</strong><small>For shops, offices, hotels and events.</small></span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="full" id="business-fields" <%= isBusiness ? '' : 'hidden' %>>
+        <label for="reg-company">Company / Organisation Name <span class="form-note">optional</span></label>
+        <input id="reg-company" name="company_name" maxlength="190" autocomplete="organization" value="<%= fb.company_name || '' %>" <%= isBusiness ? '' : 'disabled' %>>
+        <p class="form-note">Only shown for business accounts. Personal customers can leave this blank.</p>
+      </div>
+
+      <div class="full form-section-title">Address <span class="form-note">optional — add it now or later</span></div>
+      <div class="full">
+        <label for="reg-address1">Address Line 1</label>
+        <input id="reg-address1" name="address_line1" maxlength="255" autocomplete="address-line1" value="<%= fb.address_line1 || '' %>">
+      </div>
+      <div class="full">
+        <label for="reg-address2">Address Line 2 <span class="form-note">optional</span></label>
+        <input id="reg-address2" name="address_line2" maxlength="255" autocomplete="address-line2" value="<%= fb.address_line2 || '' %>">
       </div>
       <div>
-        <label>Password * <span class="form-note">min 8 characters, letters + numbers</span></label>
-        <input type="password" name="password" required autocomplete="new-password">
-        <% if (formErrors && formErrors.password) { %><span class="field-error"><%= formErrors.password %></span><% } %>
-      </div>
-      <div>
-        <label>Confirm password *</label>
-        <input type="password" name="confirm_password" required autocomplete="new-password">
-        <% if (formErrors && formErrors.confirm_password) { %><span class="field-error"><%= formErrors.confirm_password %></span><% } %>
-      </div>
-      <div>
-        <label>Country calling code</label>
-        <input type="search" id="country-search" placeholder="Search country or code…" autocomplete="off" aria-label="Search country calling code">
-        <select name="phone_country_code" id="country-code" size="1" autocomplete="tel-country-code">
+        <label for="reg-country">Country</label>
+        <select id="reg-country" name="country" autocomplete="country-name" data-state-url="/api/geo/states">
           <% countries.forEach(function (c) { %>
-            <option value="<%= c.dial %>" <%= (formBody && formBody.phone_country_code === c.dial) || (!formBody && c.code === 'IN') ? 'selected' : '' %>><%= c.name %> (<%= c.dial %>)</option>
+            <option value="<%= c.name %>" data-code="<%= c.code %>" <%= c.code === country.code ? 'selected' : '' %>><%= c.name %></option>
           <% }) %>
         </select>
+        <% if (fe.country) { %><span class="field-error"><%= fe.country %></span><% } %>
       </div>
       <div>
-        <label>Mobile number</label>
-        <input name="phone" maxlength="15" inputmode="numeric" autocomplete="tel-national" placeholder="98xxxxxxxx" value="<%= formBody && formBody.phone ? formBody.phone : '' %>">
-        <% if (formErrors && formErrors.phone) { %><span class="field-error"><%= formErrors.phone %></span><% } %>
-      </div>
-      <div class="full">
-        <label>Username <span class="form-note">optional — 3–30 letters, numbers, dot, dash or underscore</span></label>
-        <input name="username" maxlength="30" autocomplete="username" value="<%= formBody && formBody.username ? formBody.username : '' %>">
-        <% if (formErrors && formErrors.username) { %><span class="field-error"><%= formErrors.username %></span><% } %>
-      </div>
-      <div class="full">
-        <label>Address line 1</label>
-        <input name="address_line1" maxlength="255" autocomplete="address-line1" value="<%= formBody && formBody.address_line1 ? formBody.address_line1 : '' %>">
-      </div>
-      <div class="full">
-        <label>Address line 2 <span class="form-note">optional</span></label>
-        <input name="address_line2" maxlength="255" autocomplete="address-line2" value="<%= formBody && formBody.address_line2 ? formBody.address_line2 : '' %>">
-      </div>
-      <div>
-        <label>City</label>
-        <input name="city" maxlength="120" autocomplete="address-level2" value="<%= formBody && formBody.city ? formBody.city : '' %>">
-      </div>
-      <div>
-        <label>State / Province</label>
-        <input name="state" maxlength="120" autocomplete="address-level1" value="<%= formBody && formBody.state ? formBody.state : '' %>">
-      </div>
-      <div>
-        <label>Country</label>
-        <input name="country" maxlength="120" autocomplete="country-name" value="<%= formBody && formBody.country ? formBody.country : 'India' %>">
-      </div>
-      <div>
-        <label>PIN / Postal code</label>
-        <input name="pincode" maxlength="20" autocomplete="postal-code" value="<%= formBody && formBody.pincode ? formBody.pincode : '' %>">
-        <% if (formErrors && formErrors.pincode) { %><span class="field-error"><%= formErrors.pincode %></span><% } %>
-      </div>
-      <div>
-        <label>Company / organisation</label>
-        <input name="company_name" maxlength="190" value="<%= formBody && formBody.company_name ? formBody.company_name : '' %>">
-      </div>
-      <div>
-        <label>Customer category</label>
-        <select name="category">
-          <option value="">— select (optional) —</option>
-          <%
-            var cats = typeof categories !== 'undefined' && categories ? categories : [];
-          %>
-          <% cats.forEach(function(c) { %>
-            <option value="<%= c.slug %>" <%= formBody && formBody.category === c.slug ? 'selected' : '' %>><%= c.name %></option>
+        <label for="reg-state-select">State / Province</label>
+        <select id="reg-state-select" name="state" autocomplete="address-level1" <%= hasStates ? '' : 'hidden disabled' %>>
+          <option value="">Select state / province</option>
+          <% countryStates.forEach(function (s) { %>
+            <option value="<%= s %>" <%= selectedStateMatch === s ? 'selected' : '' %>><%= s %></option>
           <% }) %>
         </select>
+        <input id="reg-state-manual" name="state" maxlength="120" autocomplete="address-level1" placeholder="Enter state, province or region" value="<%= hasStates ? '' : selectedStateValue %>" <%= hasStates ? 'hidden disabled' : '' %>>
+        <p class="form-note" id="state-help" aria-live="polite"><%= hasStates ? 'States and union territories load from the selected country.' : 'No state list is available for this country. Enter the state, province or region manually.' %></p>
+        <% if (fe.state) { %><span class="field-error"><%= fe.state %></span><% } %>
       </div>
+      <div>
+        <label for="reg-city">City / Town</label>
+        <input id="reg-city" name="city" maxlength="120" autocomplete="address-level2" placeholder="Enter your city or town" value="<%= fb.city || '' %>">
+        <p class="form-note">Enter your actual city or town. It is not chosen from the postal code.</p>
+      </div>
+      <div>
+        <label for="reg-pincode" id="reg-pincode-label"><%= postalInfo.label %></label>
+        <input id="reg-pincode" name="pincode" maxlength="<%= postalInfo.maxLength %>" pattern="<%= postalInfo.pattern %>" inputmode="<%= postalInfo.inputMode %>" autocomplete="postal-code" placeholder="<%= postalInfo.example || '' %>" value="<%= fb.pincode || '' %>" title="<%= postalInfo.label %> for the selected country">
+        <p class="form-note" id="pincode-help">This code belongs to your delivery post office or postal area. It is not one common code for a city or state.</p>
+        <% if (fe.pincode) { %><span class="field-error"><%= fe.pincode %></span><% } %>
+      </div>
+
       <div class="full">
-        <button class="btn btn-gold btn-block" type="submit">Register &amp; send verification code</button>
+        <button class="btn btn-gold btn-block" type="submit">Create account &amp; send verification code</button>
       </div>
     </form>
-    <p class="form-note" style="margin-top:1rem">Already registered? <a href="/login">Sign in</a>.</p>
+    <p class="form-note" style="margin-top:1rem">Already have an account? <a href="/login<%= nextQuery %>">Login</a>.</p>
+    <p class="form-note">By registering you agree to our <a href="/privacy-policy">Privacy Policy</a> and <a href="/terms-conditions">Terms &amp; Conditions</a>.</p>
   </div>
 </div>
 
-<script src="/js/register.js?v=23" defer></script>
+<script src="/js/register.js?v=24" defer></script>
 <%- include('../partials/footer') %>

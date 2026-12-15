@@ -5,14 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title><%= title %> · KRYOFALCON</title>
-  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
-  <link rel="stylesheet" href="/css/kfy.css?v=24">
+  <link rel="stylesheet" href="/css/kfy.css?v=26">
 </head>
 <body class="admin-login-body">
   <div class="auth-wrap">
     <div class="auth-card fade-in" style="max-width:420px">
       <div class="center" style="margin-bottom:1rem">
-        <img src="/img/logo.svg" alt="KRYOFALCON" width="230">
+        <%- include('../partials/wordmark') %>
         <p class="form-note">Admin Panel · authorised staff only</p>
       </div>
 
@@ -29,7 +28,7 @@
           <div class="full"><button class="btn btn-gold btn-block">Verify</button></div>
         </form>
       <% } else { %>
-        <h1>Admin Sign In</h1>
+        <h1>Admin Login</h1>
         <% if (notice) { %><div class="alert alert-<%= notice.type === 'success' ? 'success' : 'info' %>"><%= notice.text %></div><% } %>
         <form method="POST" action="/admin/login" class="form-grid">
           <div class="full">
@@ -43,7 +42,7 @@
             <input type="password" name="password" required autocomplete="current-password">
             <% if (formErrors && formErrors.password) { %><span class="field-error"><%= formErrors.password %></span><% } %>
           </div>
-          <div class="full"><button class="btn btn-gold btn-block">Sign In</button></div>
+          <div class="full"><button class="btn btn-gold btn-block">Login</button></div>
         </form>
       <% } %>
       <p class="form-note center" style="margin-top:1rem"><a href="/">← Back to website</a></p>

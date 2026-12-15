@@ -15,7 +15,8 @@ const path = require('node:path');
 const h = require('./helpers');
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
-const ASSET_RE = /(?:src|href)="(\/(?:css|js|img)\/[^"?]+)"/g;
+// Capture the file path even when the page adds a cache-busting ?v= query.
+const ASSET_RE = /(?:src|href)="(\/(?:css|js|img)\/[^"?]+)(?:\?[^"]*)?"/g;
 
 function assetRefs(html) {
   const out = new Set();

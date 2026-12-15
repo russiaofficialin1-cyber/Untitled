@@ -497,6 +497,20 @@
   bindMultipart('payment-form', 'pay-result', '/api/account/payments', 'Payment proof submitted.', loaders.payments);
   bindMultipart('logo-form', 'logo-result', '/api/account/logos', 'Logo uploaded.', loaders.logos);
 
+  /* --------------------------- profile postal label --------------------------- */
+  (function () {
+    var form = $('profile-form');
+    var label = $('profile-pincode-label');
+    if (!form || !label) return;
+    var country = form.querySelector('[name="country"]');
+    function syncPostalLabel() {
+      var name = country ? String(country.value || '').trim().toLowerCase() : '';
+      label.textContent = name === 'india' || name === 'in' ? 'PIN Code' : 'Postal Code';
+    }
+    if (country) country.addEventListener('input', syncPostalLabel);
+    syncPostalLabel();
+  })();
+
   /* -------------------------------- start -------------------------------- */
 
   var start = (location.hash || '').slice(1) || ($('dash-boot') && $('dash-boot').value) || 'overview';

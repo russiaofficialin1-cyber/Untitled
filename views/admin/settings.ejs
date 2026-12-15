@@ -41,27 +41,9 @@
       <div><label>Website</label><input name="website" value="<%= gv('site_brand','website') %>"></div>
       <div><label>Currency</label><input name="currency" value="<%= gv('site_brand','currency','INR') %>"></div>
 
-      <div class="full"><h4 style="margin:0.6rem 0 0.2rem">Logo &amp; emblem files</h4>
-        <p class="form-note">These paths are used across the site header, footer, favicon and social preview. Upload replacements in
-          <a href="/admin/media">Media</a> and paste the stored path here.</p></div>
-      <div>
-        <label>Header emblem</label>
-        <input name="emblemPath" value="<%= gv('site_brand','emblemPath','/img/brand/emblem-solid.svg') %>" list="brand-assets">
-        <p class="form-note"><img src="<%= gv('site_brand','emblemPath','/img/brand/emblem-solid.svg') %>" alt="" style="height:42px;margin-top:6px;background:#0a1f38;padding:4px 8px;border-radius:4px"></p>
-      </div>
-      <div>
-        <label>Footer logo (white)</label>
-        <input name="logoWhitePath" value="<%= gv('site_brand','logoWhitePath','/img/brand/logo-white.svg') %>" list="brand-assets">
-        <p class="form-note"><img src="<%= gv('site_brand','logoWhitePath','/img/brand/logo-white.svg') %>" alt="" style="height:42px;margin-top:6px;background:#0a1f38;padding:4px 8px;border-radius:4px"></p>
-      </div>
-      <div>
-        <label>Favicon / mobile icon</label>
-        <input name="faviconPath" value="<%= gv('site_brand','faviconPath','/img/favicon.svg') %>" list="brand-assets">
-        <p class="form-note"><img src="<%= gv('site_brand','faviconPath','/img/favicon.svg') %>" alt="" style="height:32px;margin-top:6px"></p>
-      </div>
-      <div>
-        <label>Social preview image</label>
-        <input name="socialImagePath" value="<%= gv('site_brand','socialImagePath','/img/brand/social-card.svg') %>" list="brand-assets">
+      <div class="full"><h4 style="margin:0.6rem 0 0.2rem">Official logo</h4>
+        <p class="form-note">The official logo file <code>KRYOFALCON-OFFICIAL-LOGO.png.jpeg</code> has not been supplied in the project yet.
+          The site currently shows a plain text wordmark. The old falcon/rooster emblems and temporary SVG logos were removed.</p>
       </div>
 
       <div class="full"><h4 style="margin:0.9rem 0 0.2rem">Homepage hero</h4>
@@ -104,7 +86,7 @@
         <p class="form-note">Hinglish: Save karke preview link kholo.</p></div>
 
       <div class="full"><h4 style="margin:0.9rem 0 0.2rem">Fallback animation</h4>
-        <p class="form-note">Used when the video is switched off, blocked by the browser or cannot load: falcon flight, water ripple and bottle reveal.
+        <p class="form-note">Used when the video is switched off, blocked by the browser or cannot load: light trail, water ripple and bottle reveal.
           Hinglish: Video na chale to yeh animation chalti hai.</p></div>
       <div><label>Total time on screen (seconds)</label>
         <input type="number" name="introDuration" min="4" max="14" step="0.5"
@@ -118,11 +100,7 @@
           <option value="1.25" <%= Number(gv('site_brand','introSpeed', 1)) === 1.25 ? 'selected' : '' %>>1.25× — brisk</option>
           <option value="1.5" <%= Number(gv('site_brand','introSpeed', 1)) === 1.5 ? 'selected' : '' %>>1.5× — fastest</option>
         </select>
-        <p class="form-note">Scales the falcon flight, splash and reveal inside the time above. Hinglish: Animation ki speed.</p></div>
-      <div><label>Falcon artwork</label>
-        <input name="introFalconPath" value="<%= gv('site_brand','introFalconPath','/img/brand/falcon-flight.svg') %>" list="brand-assets">
-        <p class="form-note">Stored path to the falcon used in the intro. Upload replacements in <a href="/admin/media">Media</a>.
-          Hinglish: Intro mein dikhne wala falcon image.</p></div>
+        <p class="form-note">Scales the intro animation, splash and reveal inside the time above. Hinglish: Animation ki speed.</p></div>
       <div><label>Bottle artwork</label>
         <input name="introBottlePath" value="<%= gv('site_brand','introBottlePath','/img/products/bottle-500ml.svg') %>" list="brand-assets">
         <p class="form-note">Bottle that rises from the water. Hinglish: Paani se nikalne wali bottle ki image.</p></div>
@@ -138,17 +116,6 @@
         <p class="form-note">Uncheck for a falcon-only intro with no water effects. Hinglish: Paani ki lehrein band karne ke liye.</p></div>
 
       <datalist id="brand-assets">
-        <option value="/img/brand/emblem.svg"></option>
-        <option value="/img/brand/emblem-solid.svg"></option>
-        <option value="/img/brand/emblem-white.svg"></option>
-        <option value="/img/brand/emblem-solid-white.svg"></option>
-        <option value="/img/brand/emblem-dark.svg"></option>
-        <option value="/img/brand/logo-primary.svg"></option>
-        <option value="/img/brand/logo-white.svg"></option>
-        <option value="/img/brand/logo-dark.svg"></option>
-        <option value="/img/brand/logo-gold-lockup.svg"></option>
-        <option value="/img/brand/social-card.svg"></option>
-        <option value="/img/favicon.svg"></option>
         <option value="/media/carousel/KRYOFALCON-STUDIO-PRODUCT-SHOOT-02.png.jpeg"></option>
         <option value="/media/products/KRYOFALCON-PRODUCT-BOTTLE-200ML.jpg"></option>
         <option value="/media/products/KRYOFALCON-PRODUCT-BOTTLE-250ML.jpg"></option>

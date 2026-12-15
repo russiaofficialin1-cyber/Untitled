@@ -129,14 +129,16 @@ to replace the "Pending owner confirmation" notes.
 
 ## Brand logo file
 
-Admin screen: **Settings → Brand**. The official logo file is not in the project
-yet. A search of the whole server finds neither `KRYOFALCON-OFFICIAL-LOGO.png`
-nor `KRYOFALCON-OFFICIAL-LOGO.png.jpeg`. Please upload the file to this project
-(upload it in chat, or add it to `public/img/brand/`). The team will then set
-`emblemPath` and `logoWhitePath` to it so the header, footer, Admin sign-in and
-customer dashboard all use the same real file. It is not stretched, cropped or
-redrawn, and no substitute logo is made. Until the file arrives the approved
-SVG lockup stays in place.
+The official logo file is not in the project yet, even though the owner
+confirmed the exact filename `KRYOFALCON-OFFICIAL-LOGO.png.jpeg`. A search of
+the project, uploads, media/assets folders and Git history finds no such file.
+Please upload the original file (project root or `public/img/brand/`).
+
+All old falcon/rooster emblems and temporary SVG logos were removed. Until the
+official file arrives, the site uses only a plain typographic text wordmark in
+the header, footer, registration, login, customer dashboard, Design Studio and
+Admin screens. No substitute logo is drawn, recreated or stretched. The logo
+task stays blocked until the real file is integrated and visually verified.
 
 ---
 

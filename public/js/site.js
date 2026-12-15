@@ -17,7 +17,11 @@
       body: JSON.stringify(data || {}),
     }).then(function (r) {
       return r.json().then(function (j) {
-        if (!r.ok || j.ok === false) throw new Error(j.error || 'Request failed (' + r.status + ')');
+        if (!r.ok || j.ok === false) {
+          var err = new Error(j.error || 'Request failed (' + r.status + ')');
+          err.data = j; err.status = r.status;
+          throw err;
+        }
         return j;
       });
     });
@@ -70,8 +74,10 @@
         .then(function (j) { el.textContent = '✓ Added to cart'; el.disabled = false; alert(j.message || 'Added to your cart.'); })
         .catch(function (err) {
           el.disabled = false;
-          if (/sign in|log in|401/i.test(err.message)) location.href = '/login?next=' + encodeURIComponent(location.pathname);
-          else alert(err.message);
+          if ((err.data && err.data.requiresAuth) || /sign in|log in|login|401/i.test(err.message)) {
+            if (window.KFYAuthReturn) window.KFYAuthReturn.saveCurrentState();
+            location.href = (err.data && err.data.loginUrl) || '/login?next=' + encodeURIComponent(location.pathname + location.search) + '&protected=1';
+          } else alert(err.message);
         });
       return;
     }
@@ -82,8 +88,10 @@
       post('/api/favourites/' + fid, {})
         .then(function () { el.textContent = '♥ Saved'; })
         .catch(function (err) {
-          if (/sign in|log in|401/i.test(err.message)) location.href = '/login?next=' + encodeURIComponent(location.pathname);
-          else alert(err.message);
+          if ((err.data && err.data.requiresAuth) || /sign in|log in|login|401/i.test(err.message)) {
+            if (window.KFYAuthReturn) window.KFYAuthReturn.saveCurrentState();
+            location.href = (err.data && err.data.loginUrl) || '/login?next=' + encodeURIComponent(location.pathname + location.search) + '&protected=1';
+          } else alert(err.message);
         });
       return;
     }

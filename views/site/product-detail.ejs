@@ -99,13 +99,14 @@
       <% } %>
 
       <div style="display:flex;gap:0.7rem;flex-wrap:wrap;align-items:flex-end" id="product-actions">
+        <label style="min-width:120px">Quantity
+          <input type="number" id="qty" name="qty" value="<%= product.moq_units || 100 %>" min="1" step="1" data-preserve-auth>
+        </label>
         <% if (currentUser) { %>
-          <label style="min-width:120px">Quantity
-            <input type="number" id="qty" value="<%= product.moq_units || 100 %>" min="1" step="1">
-          </label>
           <button class="btn btn-gold" data-action="add-to-cart" data-product="<%= product.id %>">Add to cart</button>
         <% } else { %>
-          <a class="btn btn-gold" href="/login?next=/products/<%= product.slug %>">Sign in to order</a>
+          <a class="btn btn-gold" data-auth-link href="/login?next=<%= encodeURIComponent('/products/' + product.slug) %>&amp;protected=1">Login to order</a>
+          <a class="btn btn-outline" data-auth-link href="/register?next=<%= encodeURIComponent('/products/' + product.slug) %>&amp;protected=1">Register to order</a>
         <% } %>
         <a class="btn btn-outline" href="/studio?productId=<%= product.id %>">Customise this bottle</a>
         <a class="btn btn-outline" href="/enquiry?type=bulk">Bulk quote</a>

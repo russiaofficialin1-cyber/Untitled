@@ -47,39 +47,6 @@
 
   /* -------------------------------- motifs -------------------------------- */
 
-  function drawFalcon(ctx, cx, cy, size, color, opacity) {
-    // Stylised falcon with spread wings, facing right (brand emblem).
-    ctx.save();
-    ctx.globalAlpha = opacity == null ? 1 : opacity;
-    ctx.fillStyle = color;
-    ctx.translate(cx, cy);
-    var s = size / 100;
-    ctx.scale(s, s);
-    ctx.beginPath();
-    // body + wings silhouette
-    ctx.moveTo(0, -8);          // head top
-    ctx.quadraticCurveTo(9, -6, 11, 0);      // beak area
-    ctx.quadraticCurveTo(16, -4, 30, -16);   // right upper wing
-    ctx.quadraticCurveTo(44, -26, 52, -14);  // right wing tip
-    ctx.quadraticCurveTo(38, -8, 34, 0);
-    ctx.quadraticCurveTo(46, 2, 56, 10);     // right lower wing
-    ctx.quadraticCurveTo(40, 10, 30, 8);
-    ctx.quadraticCurveTo(18, 14, 8, 30);     // tail
-    ctx.quadraticCurveTo(4, 20, 6, 10);
-    ctx.quadraticCurveTo(-4, 8, -18, 14);    // left lower wing
-    ctx.quadraticCurveTo(-12, 4, -16, -2);
-    ctx.quadraticCurveTo(-30, -8, -44, -20); // left upper wing
-    ctx.quadraticCurveTo(-30, -22, -18, -14);
-    ctx.quadraticCurveTo(-8, -12, 0, -8);
-    ctx.closePath();
-    ctx.fill();
-    // head accent
-    ctx.beginPath();
-    ctx.arc(4, -7, 3.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
   function drawMountains(ctx, cx, cy, size, color, opacity) {
     ctx.save();
     ctx.globalAlpha = opacity == null ? 0.9 : opacity;
@@ -185,7 +152,9 @@
   }
 
   var MOTIFS = {
-    falcon: drawFalcon, mountains: drawMountains, droplet: drawDroplet,
+    // Legacy 'falcon' keys in already-saved designs/templates now render as a
+    // neutral mountain motif; the old bird emblem drawing was removed.
+    falcon: drawMountains, mountains: drawMountains, droplet: drawDroplet,
     wave: drawWave, star: drawStar, snowflake: drawSnowflake,
     diamond: function (ctx, cx, cy, size, color, opacity) {
       ctx.save();

@@ -23,10 +23,11 @@
 .studio-brand {
   padding: 0.9rem 1rem 0.2rem;
 }
-.studio-brand img {
-  display: block;
-  width: min(210px, 100%);
-  height: auto;
+.studio-brand .brand-wordmark { display: inline-flex; }
+.studio-brand .brand-wordmark strong { font-size: 1.35rem; }
+.studio-brand .brand-wordmark small { font-size: .46rem; }
+@media (prefers-reduced-motion: reduce) {
+  .studio-stage-inner, .studio-toast, .sel-box { transition: none !important; }
 }
 
 .studio-side-head {

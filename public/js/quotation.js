@@ -37,7 +37,7 @@
       body: JSON.stringify(body),
     }).then(function (r) {
       return r.json().catch(function () { return { ok: false, error: 'The server did not answer.' }; })
-        .then(function (j) { if (!r.ok || !j.ok) throw Object.assign(new Error(j.error || j.message || 'Request failed.'), { data: j }); return j; });
+        .then(function (j) { if (!r.ok || !j.ok) throw Object.assign(new Error(j.error || j.message || 'Request failed.'), { data: j, status: r.status }); return j; });
     });
   }
 
@@ -92,7 +92,11 @@
       requestNote.hidden = false;
       requestNote.textContent = 'Saved as ' + r.quoteNumber + ' — view it in My Dashboard → Quotations.';
     }).catch(function (e) {
-      if (/sign in/i.test(e.message)) { window.location.href = '/login?returnTo=' + encodeURIComponent('/quotation'); return; }
+      if ((e.data && e.data.requiresAuth) || /sign in|log in|login/i.test(e.message)) {
+        if (window.KFYAuthReturn) window.KFYAuthReturn.saveCurrentState();
+        window.location.href = (e.data && e.data.loginUrl) || '/login?next=' + encodeURIComponent('/quotation') + '&protected=1';
+        return;
+      }
       errorBox.textContent = e.message;
       errorBox.hidden = false;
     });

@@ -38,19 +38,22 @@ other six campaign rows remain in the database and are hidden, not deleted.
 |---|---|---|---|---|---|
 | `public/media/label/KRYOFALCON-LABEL-DESIGN-01.png` | 450 × 1102 | Portrait | Owner-supplied flat KRYOFALCON label artwork | Home Custom Bottle Branding panel; `/products` custom-label card; custom-label product page; Design Studio reference panel | `.label-art` / `.card-media` / Studio reference keep the true portrait ratio with `object-fit: contain`; home display capped at 460 px height |
 
-## 4. Brand assets (approved SVG lockup — official PNG logo is still missing)
+## 4. Brand assets (official logo still missing — text wordmark in use)
 
-| File | View box | Placement |
-|---|---|---|
-| `public/img/brand/emblem-solid.svg` | 132 × 112 | Default header emblem |
-| `public/img/brand/logo-white.svg` | 600 × 132 | Footer brand lockup; customer dashboard hero |
-| `public/img/brand/logo-dark.svg` | 600 × 132 | Customer login, registration and Design Studio side panel |
-| `public/img/brand/logo-primary.svg` | 600 × 132 | Available brand lockup / metadata source |
+The old falcon/rooster SVG logos and temporary lockups were removed from the
+project (`public/img/logo.svg`, `public/img/brand/logo-*.svg`,
+`public/img/brand/emblem*.svg`, `falcon-flight.svg`, `favicon.svg`,
+`social-card.svg`). No substitute logo image is drawn or redrawn.
 
-`KRYOFALCON-OFFICIAL-LOGO.png` was searched for in the project, uploads,
-repository history and all media folders. It is not present. No substitute
-logo was drawn. The approved SVG lockup is used consistently until the owner
-supplies the official file.
+`KRYOFALCON-OFFICIAL-LOGO.png.jpeg` (the exact owner filename) was searched
+for across the project, uploads, media folders and Git history. It is not
+present. Until the owner supplies it, a plain typographic text label
+(`views/partials/wordmark.ejs`) is used in the header, footer, registration,
+login, customer dashboard, Design Studio and Admin screens.
+
+Expected upload location: `public/img/brand/KRYOFALCON-OFFICIAL-LOGO.png.jpeg`
+(or project root / uploads folder). The original artwork must be preserved
+with its own proportions and colours. No substitute or recreated logo is used.
 
 ## 5. Video assets
 

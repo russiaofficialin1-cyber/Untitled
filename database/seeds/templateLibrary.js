@@ -73,8 +73,8 @@ const PALETTES = {
 
 // Motif families the engine can draw vector-only (no image files needed).
 const MOTIFS = {
-  'gold-noir': ['falcon', 'mountains', 'laurel'],
-  'navy-steel': ['falcon', 'wave', 'lines'],
+  'gold-noir': ['mountains', 'laurel', 'diamond'],
+  'navy-steel': ['mountains', 'wave', 'lines'],
   'royal-ivory': ['laurel', 'rosette', 'frame'],
   'charcoal-amber': ['wave', 'lines', 'rosette'],
   'clinical-teal': ['droplet', 'lines', 'shield'],

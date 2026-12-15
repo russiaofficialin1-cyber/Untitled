@@ -18,11 +18,10 @@
   var introVideo = ib.introVideoEnabled !== false && !!introVideoPath;
   var introPlayback = ['session', 'always', 'browser'].indexOf(ib.introPlayback) >= 0 ? ib.introPlayback : 'session';
   var introMode = introVideo ? 'video' : 'animation';
-  var defaultFalcon = '/img/brand/falcon-flight.svg';
+  // The old falcon/rooster logo icon was removed. The intro uses the existing
+  // owner film; if the film cannot play, the text-only intro panel remains.
   var defaultBottle = '/img/products/bottle-500ml.svg';
-  var introFalconPath = ib.introFalconPath || defaultFalcon;
   var introBottlePath = ib.introBottlePath || defaultBottle;
-  var customFalcon = introFalconPath !== defaultFalcon;
   var introTheme = ['navy', 'ink', 'gold'].indexOf(ib.introTheme) >= 0 ? ib.introTheme : 'navy';
   var introWater = ib.introWater !== false;
   var introDuration = Math.min(14, Math.max(4, Number(ib.introDuration) || 6.6));
@@ -62,7 +61,7 @@
   </div>
 
   <div class="kfy-intro-stage" aria-hidden="true">
-    <!-- golden light trail the falcon carves through the air -->
+    <!-- golden light trail across the intro stage -->
     <svg class="kfy-intro-trail" viewBox="0 0 1200 420" preserveAspectRatio="none" focusable="false">
       <defs>
         <linearGradient id="kfyTrailGrad" x1="0" y1="0" x2="1" y2="0">
@@ -84,13 +83,12 @@
             fill="none" stroke="url(#kfyTrailGrad)" stroke-width="2.6" stroke-linecap="round"/>
     </svg>
 
-    <!-- the falcon: inline animated artwork, or the admin's own artwork -->
-    <div class="kfy-intro-falcon">
-      <% if (customFalcon) { %>
-        <img src="<%= introFalconPath %>" alt="" width="400" height="260" style="width:100%;height:auto;display:block">
-      <% } else { %>
-        <%- include('intro-falcon') %>
-      <% } %>
+    <!-- Text-only fallback while the official logo file is unavailable. -->
+    <div class="kfy-intro-falcon kfy-intro-wordmark">
+      <span class="brand-wordmark brand-wordmark--light" role="img" aria-label="KRYOFALCON — packaged drinking water">
+        <strong>KRYOFALCON</strong>
+        <small>Drinking Water</small>
+      </span>
     </div>
 
     <!-- water: splash crown, droplets, mist -->

@@ -24,7 +24,7 @@
   <!-- ============================ SIDE PANEL ============================ -->
   <aside class="studio-side">
     <div class="studio-brand">
-      <img src="/img/brand/logo-dark.svg" alt="KRYOFALCON — packaged drinking water" width="240" height="53">
+      <%- include('../partials/wordmark') %>
     </div>
     <div class="studio-side-head">
       <h1>Design Studio</h1>
@@ -71,7 +71,8 @@
         </div>
         <div id="guest-hint" class="alert alert-info" hidden>
           You are browsing as a guest — you can design and download a preview.
-          <a href="/login?next=/studio">Sign in</a> to save versions and submit for review.
+          <a href="/login?next=%2Fstudio&amp;protected=1">Login</a> or
+          <a href="/register?next=%2Fstudio&amp;protected=1">Register</a> to save versions and submit for review. Your design is kept for this browser.
         </div>
         <p class="form-note">Label print dimensions come from the manufacturer's bottle size records — they are never invented.</p>
       </div>
@@ -300,10 +301,10 @@
   </div>
 </section>
 
-<link rel="stylesheet" href="/css/studio.css?v=23">
+<link rel="stylesheet" href="/css/studio.css?v=24">
 <script src="/js/vendor/JsBarcode.all.min.js" defer></script>
-<script src="/js/studio/bottle-image.js?v=23" defer></script>
-<script src="/js/studio/engine.js?v=23" defer></script>
-<script src="/js/studio/app.js?v=23" defer></script>
+<script src="/js/studio/bottle-image.js?v=24" defer></script>
+<script src="/js/studio/engine.js?v=25" defer></script>
+<script src="/js/studio/app.js?v=25" defer></script>
 
 <%- include('../partials/footer') %>

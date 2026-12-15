@@ -13,13 +13,10 @@
   <meta property="og:title" content="<%= typeof title !== 'undefined' && title ? title : 'KRYOFALCON' %>">
   <meta property="og:description" content="<%= (typeof meta !== 'undefined' && meta && meta.description) ? meta.description : 'Pure by Nature. Safe for You. Premium packaged drinking water with custom bottle branding.' %>">
   <meta property="og:url" content="<%= 'https://kryofalcon.com' + path %>">
-  <meta property="og:image" content="<%= 'https://kryofalcon.com' + (brand.socialImagePath || '/img/brand/social-card.svg') %>">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="<%= brand.faviconPath || '/img/favicon.svg' %>">
   <meta name="format-detection" content="telephone=no">
-  <link rel="apple-touch-icon" href="<%= brand.faviconPath || '/img/favicon.svg' %>">
   <link rel="preload" href="/fonts/cormorant-garamond-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/kfy.css?v=24">
+  <link rel="stylesheet" href="/css/kfy.css?v=26">
   <% if (typeof themeStyle !== 'undefined' && themeStyle) { %><style id="kfy-theme-tokens"><%- themeStyle %></style><% } %>
   <style>/* critical inline bits */ .fade-in{animation:fi .5s ease both}@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}</style>
 </head>

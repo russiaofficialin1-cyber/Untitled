@@ -272,13 +272,12 @@ function buildLabel(spec, { widthMm, heightMm, bleedMm, safeMm, profile, values 
 
 /* ----------------------------------- PDF ---------------------------------- */
 
-function falconPath(doc, cx, cy, size, colour) {
-  const s = size / 100;
-  doc.save().translate(cx - 50 * s, cy - 50 * s).scale(s);
-  doc.fillColor(colour).strokeColor(colour).lineWidth(1.2);
-  doc.path('M 50 30 L 58 40 L 74 26 L 66 44 L 86 40 L 68 52 L 84 62 L 62 58 L 58 74 L 50 62 L 42 74 L 38 58 L 16 62 L 32 52 L 14 40 L 34 44 L 26 26 L 42 40 Z').fill();
-  doc.circle(50, 24, 5).fill();
-  doc.path('M 54 22 L 60 24 L 54 27 Z').fill();
+/* Neutral diamond brand mark. The old bird/rooster emblem drawing was removed
+   while the official logo file is unavailable. */
+function brandMark(doc, cx, cy, size, colour) {
+  const r = size / 2;
+  doc.save().fillColor(colour);
+  doc.moveTo(cx, cy - r).lineTo(cx + r * 0.72, cy).lineTo(cx, cy + r).lineTo(cx - r * 0.72, cy).closePath().fill();
   doc.restore();
 }
 
@@ -354,7 +353,7 @@ function renderPdf(label) {
 
       // motifs
       for (const m of label.motifs) {
-        if (m.type === 'falcon') falconPath(doc, off + m.xMm * MM2PT, off + m.yMm * MM2PT, m.sizeMm * MM2PT, m.colour);
+        if (m.type === 'falcon') brandMark(doc, off + m.xMm * MM2PT, off + m.yMm * MM2PT, m.sizeMm * MM2PT, m.colour);
         else if (m.type === 'diamond') {
           const r = (m.sizeMm * MM2PT) / 2;
           const cx = off + m.xMm * MM2PT; const cy = off + m.yMm * MM2PT;
@@ -397,7 +396,7 @@ function renderPdf(label) {
       doc.rect(off, bandTop, trimW, bandH).fill('#08172b');
       doc.strokeColor('#d6ad55').lineWidth(0.6).moveTo(off + trimW * 0.06, bandTop + 1.2).lineTo(off + trimW * 0.94, bandTop + 1.2).stroke();
       const iconSize = Math.min(brand.heightMm * 0.34, label.widthMm * 0.08) * MM2PT;
-      falconPath(doc, off + trimW * 0.12, bandTop + bandH * 0.3, iconSize, '#d6ad55');
+      brandMark(doc, off + trimW * 0.12, bandTop + bandH * 0.3, iconSize, '#d6ad55');
       doc.fillColor('#f2dca0').font('Helvetica-Bold').fontSize(Math.max(5.5, bandH * 0.12))
         .text(brand.presentedBy, off + trimW * 0.18, bandTop + bandH * 0.2, { width: trimW * 0.76, align: 'left' });
       const small = Math.max(4.2, bandH * 0.075);

@@ -21,7 +21,10 @@
     var selectors = [
       '.hero .eyebrow', '.hero h1', '.hero .slogan', '.hero .lead',
       '.hero-cta', '.hero-stats', '.hero-figure',
-      '.page-hero .container > *'
+      '.page-hero .container > *',
+      '.auth-brand', '.auth-card h1', '.auth-card > .muted',
+      '.auth-card .form-grid > *', '.auth-card > .form-note',
+      '.dash-nav', '.dash-main', '.studio-side', '.studio-main'
     ];
     var nodes = [];
     selectors.forEach(function (sel) {
@@ -49,12 +52,12 @@
 
   function initScrollReveals() {
     if (reduceMotion || !('IntersectionObserver' in window)) return [];
-    var selector = '[data-reveal], .section-head, .split > div, .product-card, .tile, .process-step, .stat, .quote-band blockquote, .film-section .section-head';
+    var selector = '[data-reveal], .section-head, .split > div, .product-card, .tile, .process-step, .stat, .stat-card, .quote-band blockquote, .film-section, .feature-list li, .steps li, .label-reference-grid, .cta-band, .bottle-strip';
     var seen = [];
     var nodes = [];
     Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
       if (seen.indexOf(el) !== -1) return;
-      if (el.closest('.hero') || el.closest('.page-hero')) return;
+      if (el.closest('.hero') || el.closest('.page-hero') || el.closest('.auth-card') || el.closest('.dash-main') || el.closest('.studio-main') || el.closest('.studio-side')) return;
       if (el.hasAttribute('data-reveal') && el.getAttribute('data-reveal') === 'none') return;
       seen.push(el);
       nodes.push(el);
@@ -197,6 +200,7 @@
   }
 
   window.KFYAnimations = {
+    get reducedMotion() { return reduceMotion; },
     initPageAnimations: initPageAnimations,
     initHeroAnimations: initHeroAnimations,
     initScrollReveals: initScrollReveals,

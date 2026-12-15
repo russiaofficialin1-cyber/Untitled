@@ -207,6 +207,7 @@ function createApp() {
   app.use('/api/support', csrfProtect, require('./routes/api/support'));
   app.use('/api/quotation', csrfProtect, require('./routes/api/quotation'));
   app.use('/admin', require('./routes/admin'));
+  app.use('/', require('./routes/geo'));
   app.use('/', require('./routes/knowledge'));
   app.use('/', require('./routes/public'));
 

@@ -101,30 +101,31 @@ test('image markup and studio wording stay honest about proportions and 2D previ
   const home = await client.get('/');
   assert.match(home.text, /class="label-art"[^>]*width="450" height="1102"/, 'label artwork uses its real 450x1102 portrait size');
   assert.match(home.text, /width="896" height="1120"/, 'bottle photographs use their real 896x1120 size');
-  assert.match(home.text, /object-fit:\s*contain|kfy\.css\?v=24/, 'updated stylesheet is loaded');
+  assert.match(home.text, /object-fit:\s*contain|kfy\.css\?v=26/, 'updated stylesheet is loaded');
 
   const studio = await client.get('/studio');
   assert.equal(studio.status, 200);
   assert.doesNotMatch(studio.text, /\b3D\b|three-dimensional/i, 'the 2D preview is not called 3D');
   assert.match(studio.text, /2D bottle preview/);
-  assert.match(studio.text, /logo-dark\.svg/, 'approved brand lockup appears in the Studio');
+  assert.match(studio.text, /brand-wordmark/, 'plain text wordmark appears in the Studio while the official logo is pending');
+  assert.doesNotMatch(studio.text, /logo-dark\.svg|emblem-solid\.svg|\/img\/logo\.svg/, 'old temporary logos are removed');
 });
 
 test('motion assets and cache version are served', async () => {
   const client = h.newClient();
   const home = await client.get('/');
-  assert.match(home.text, /\/css\/kfy\.css\?v=24/);
-  assert.match(home.text, /\/js\/animations\.js\?v=23/);
+  assert.match(home.text, /\/css\/kfy\.css\?v=26/);
+  assert.match(home.text, /\/js\/animations\.js\?v=24/);
   assert.match(home.text, /\/js\/carousel\.js\?v=23/);
 
-  const js = await client.get('/js/animations.js?v=23');
+  const js = await client.get('/js/animations.js?v=24');
   assert.equal(js.status, 200);
   for (const name of ['initPageAnimations', 'initHeroAnimations', 'initScrollReveals', 'initProductAnimations', 'initWaterEffects', 'initNavigationAnimations', 'cleanupAnimations']) {
     assert.ok(js.text.includes(name), `${name} utility exists`);
   }
   assert.match(js.text, /prefers-reduced-motion: reduce/);
 
-  const css = await client.get('/css/kfy.css?v=24');
+  const css = await client.get('/css/kfy.css?v=26');
   assert.equal(css.status, 200);
   assert.match(css.text, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css.text, /\.kfy-reveal-in/);

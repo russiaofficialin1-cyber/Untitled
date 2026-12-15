@@ -15,8 +15,10 @@
   border-right: 1px solid rgba(201, 162, 39, 0.25);
 }
 .admin-brand { padding: 1.1rem 1rem 0.7rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
-.admin-brand img { width: 170px; display: block; }
-.admin-brand span { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-300, #e6c65c); }
+.admin-brand .brand-wordmark { display: flex; margin-bottom: .35rem; }
+.admin-brand .brand-wordmark strong { font-size: 1.25rem; letter-spacing: .18em; }
+.admin-brand .brand-wordmark small { font-size: .45rem; letter-spacing: .26em; }
+.admin-brand > span { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-300, #e6c65c); }
 
 .admin-nav { flex: 1; padding: 0.7rem 0.55rem; display: flex; flex-direction: column; gap: 2px; }
 .admin-nav a {

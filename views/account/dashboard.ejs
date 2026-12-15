@@ -7,7 +7,7 @@
 
 <div class="page-hero" style="padding:2rem 0">
   <div class="container">
-    <img src="/img/brand/logo-white.svg" alt="KRYOFALCON — packaged drinking water" width="230" height="51" style="display:block;width:230px;max-width:70%;height:auto;margin-bottom:0.9rem">
+    <div style="margin-bottom:0.9rem"><%- include('../partials/wordmark', { tone: 'light' }) %></div>
     <span class="eyebrow" style="color:var(--ice-400)">Customer portal</span>
     <h1>My Dashboard</h1>
     <p><%= profile && profile.full_name ? profile.full_name : (currentUser ? currentUser.email : '') %>
@@ -239,7 +239,7 @@
           <div><label>City</label><input name="city" maxlength="120" value="<%= profile ? profile.city || '' : '' %>"></div>
           <div><label>State</label><input name="state" maxlength="120" value="<%= profile ? profile.state || '' : '' %>"></div>
           <div><label>Country</label><input name="country" maxlength="120" value="<%= profile ? profile.country || 'India' : 'India' %>"></div>
-          <div><label>PIN / Postal code</label><input name="pincode" maxlength="20" value="<%= profile ? profile.pincode || '' : '' %>"></div>
+          <div><label id="profile-pincode-label">Postal Code</label><input name="pincode" maxlength="20" value="<%= profile ? profile.pincode || '' : '' %>"></div>
           <div class="full"><button class="btn btn-gold">Save profile</button> <span id="prof-result" class="form-note"></span></div>
         </form>
       </div></div>

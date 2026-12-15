@@ -12,7 +12,8 @@ const cryptoLib = require('../lib/crypto');
 const { validate, str, email: vEmail, ValidationError } = require('../middleware/validate');
 const { otpLimiter, loginLimiter, adminLoginLimiter } = require('../middleware/security');
 const { audit, adminLog } = require('../lib/utils');
-const countries = require('../lib/countries');
+const geo = require('../lib/geo');
+const { safeLocalPath } = require('../lib/returnTo');
 const { generateUniqueUid, isValidUsername, isUsernameAvailable } = require('../lib/uid');
 const logger = require('../logger');
 
@@ -22,14 +23,47 @@ function clientIp(req) { return req.ip || (req.headers['x-forwarded-for'] || '')
 
 /* ----------------------------- Customer pages ----------------------------- */
 
+function rememberReturn(req, value) {
+  const next = safeLocalPath(value);
+  if (next) req.session.returnTo = next;
+  return next || safeLocalPath(req.session.returnTo);
+}
+
+function registrationView(req, res, extra) {
+  const locals = res.locals || {};
+  const formBody = locals.formBody || req.session.formBody || null;
+  const formErrors = locals.formErrors || req.session.formErrors || null;
+  const countries = geo.countries;
+  const selectedCountry = geo.countryByName(formBody && formBody.country)
+    || geo.countryByCode(formBody && formBody.country_iso)
+    || geo.countryByCode('IN');
+  const states = geo.statesForCountryCode(selectedCountry.code);
+  const selectedState = formBody && formBody.state ? String(formBody.state) : '';
+  const next = safeLocalPath(req.session.returnTo);
+  res.render('site/register', {
+    title: 'Create Account',
+    countries,
+    selectedCountry,
+    states,
+    selectedState,
+    postal: geo.postalRule(selectedCountry.code),
+    next,
+    formBody,
+    formErrors,
+    ...extra,
+  });
+}
+
 router.get('/login', (req, res) => {
-  if (req.session.userId) return res.redirect('/dashboard');
-  res.render('site/login', { title: 'Sign In' });
+  const next = rememberReturn(req, req.query.next);
+  if (req.session.userId) return res.redirect(next || '/dashboard');
+  res.render('site/login', { title: 'Login', next, authRequired: !!(next || req.query.protected === '1') });
 });
 
 router.get('/register', (req, res) => {
-  if (req.session.userId) return res.redirect('/dashboard');
-  res.render('site/register', { title: 'Create Account', countries });
+  const next = rememberReturn(req, req.query.next);
+  if (req.session.userId) return res.redirect(next || '/dashboard');
+  registrationView(req, res, { authRequired: !!(next || req.query.protected === '1') });
 });
 
 router.get('/verify-email', (req, res) => {
@@ -97,6 +131,9 @@ router.post('/register', otpLimiter, async (req, res, next) => {
         return { value: s };
       },
       confirm_password: (v) => ({ value: String(v || '') }),
+      // Legacy API compatibility: older clients may post full_name directly.
+      // The registration page now posts first_name + last_name and the server
+      // builds and stores full_name from them.
       full_name: (v) => str(v, { max: 160 }),
       first_name: (v) => str(v, { max: 80 }),
       last_name: (v) => str(v, { max: 80 }),
@@ -106,6 +143,7 @@ router.post('/register', otpLimiter, async (req, res, next) => {
         if (!/^\+\d{1,4}$/.test(s)) return { error: 'valid country calling code' };
         return { value: s };
       },
+      account_type: (v) => ({ value: v === 'business' ? 'business' : 'personal' }),
       company_name: (v) => str(v, { max: 190 }),
       category: (v) => str(v, { max: 80 }),
       username: (v) => str(v, { max: 30 }),
@@ -114,14 +152,50 @@ router.post('/register', otpLimiter, async (req, res, next) => {
       city: (v) => str(v, { max: 120 }),
       state: (v) => str(v, { max: 120 }),
       country: (v) => str(v, { max: 120 }),
+      country_iso: (v) => str(v, { max: 2 }),
       pincode: (v) => str(v, { max: 20 }),
     });
 
-    const fullName = (data.full_name || [data.first_name, data.last_name].filter(Boolean).join(' ') || '').trim();
-    if (!fullName) throw new ValidationError({ full_name: 'enter your first and last name' });
+    if ((data.first_name && !data.last_name) || (!data.first_name && data.last_name)) {
+      throw new ValidationError({ [data.first_name ? 'last_name' : 'first_name']: 'enter both first and last name' });
+    }
+    const fullName = ([data.first_name, data.last_name].filter(Boolean).join(' ') || data.full_name || '').trim();
+    if (!fullName) {
+      throw new ValidationError({ first_name: 'enter your first and last name' });
+    }
+    const next = safeLocalPath(req.body.next);
+    if (next) req.session.returnTo = next;
     if (data.confirm_password && data.confirm_password !== data.password) {
       throw new ValidationError({ confirm_password: 'passwords do not match' });
     }
+
+    // Country, state and postal code validation. Unknown or missing country is
+    // preserved for legacy clients; when supplied it must match the dataset.
+    let country = null;
+    if (data.country || data.country_iso) {
+      country = geo.countryByName(data.country) || geo.countryByCode(data.country_iso);
+      if (!country) throw new ValidationError({ country: 'select a valid country from the list' });
+    }
+    let state = data.state || null;
+    let postalCode = data.pincode || null;
+    if (country) {
+      const countryStates = geo.statesForCountryCode(country.code);
+      if (state && countryStates.length) {
+        const canonical = geo.canonicalState(country.code, state);
+        if (!canonical) {
+          throw new ValidationError({ state: `select a valid state or province for ${country.name}` });
+        }
+        state = canonical;
+      }
+      if (postalCode) {
+        const check = geo.validatePostalCode(country.code, postalCode);
+        if (!check.ok) throw new ValidationError({ pincode: check.message });
+        postalCode = check.value;
+      }
+    }
+    const postedAccountType = req.body.account_type === 'business' || req.body.account_type === 'personal'
+      ? req.body.account_type : null;
+    const companyName = postedAccountType === 'personal' ? null : (data.company_name || null);
 
     let username = null;
     if (data.username) {
@@ -159,16 +233,16 @@ router.post('/register', otpLimiter, async (req, res, next) => {
          address_line1, address_line2, city, state, country, pincode)
        VALUES (?, ?, ?, ?, ?, ?, ?, (SELECT id FROM customer_categories WHERE slug = ? LIMIT 1), ?, ?, ?, ?, ?, ?)`,
       [userId, fullName, data.first_name || null, data.last_name || null, data.phone || null,
-        data.phone_country_code || '+91', data.company_name || null, data.category || null,
+        data.phone_country_code || '+91', companyName, data.category || null,
         data.address_line1 || null, data.address_line2 || null, data.city || null,
-        data.state || null, data.country || null, data.pincode || null]
+        state, country ? country.name : (data.country || null), postalCode]
     );
     if (data.address_line1 && data.city) {
       await db.query(
-        `INSERT INTO user_addresses (user_id, label, contact_name, phone, address_line1, address_line2, city, state, pincode, is_default)
-         VALUES (?, 'Home', ?, ?, ?, ?, ?, ?, ?, 1)`,
+        `INSERT INTO user_addresses (user_id, label, contact_name, phone, address_line1, address_line2, city, state, country, pincode, is_default)
+         VALUES (?, 'Home', ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
         [userId, fullName, data.phone || null, data.address_line1, data.address_line2 || null,
-          data.city, data.state || 'Uttar Pradesh', data.pincode || '000000']
+          data.city, state || '', country ? country.name : (data.country || null), postalCode || '']
       );
     }
     const otp = await issueOtp(data.email, 'registration', userId);
@@ -209,13 +283,14 @@ router.post('/verify-email', otpLimiter, async (req, res, next) => {
     await db.query("UPDATE users SET status = 'active', email_verified_at = UTC_TIMESTAMP() WHERE email = ?", [email]);
     delete req.session.testOtp;
     const user = await db.one('SELECT id, email FROM users WHERE email = ?', [email]);
+    const returnTo = safeLocalPath(req.body.next) || safeLocalPath(req.session.returnTo);
 
     await new Promise((resolve) => req.session.regenerate(() => resolve()));
     req.session.userId = user.id;
     req.session.user = { id: user.id, email: user.email };
     await audit({ actorType: 'customer', actorId: user.id, actorEmail: email, action: 'email_verified', ip: clientIp(req) });
     req.session.notice = { type: 'success', text: 'Email verified — welcome to KRYOFALCON.' };
-    res.redirect('/dashboard');
+    res.redirect(safeLocalPath(returnTo) || '/dashboard');
   } catch (err) {
     // PRG: any validation problem (wrong code, expired, too many attempts) sends
     // the visitor back to the form with a flash message instead of a dead-end page.
@@ -263,14 +338,15 @@ router.post('/login', loginLimiter, async (req, res, next) => {
       throw new ValidationError({ password: 'this account has been locked after repeated failed attempts — contact support' });
     }
 
+    // Capture the return path BEFORE regenerating the session — regenerate
+    // replaces the session object, so reading returnTo afterwards lost it.
+    const returnTo = safeLocalPath(req.body.next) || safeLocalPath(req.query.next) || safeLocalPath(req.session.returnTo);
     await new Promise((resolve) => req.session.regenerate(() => resolve()));
     req.session.userId = user.id;
     req.session.user = { id: user.id, email: user.email };
     await db.query('UPDATE users SET last_login_at = UTC_TIMESTAMP(), failed_logins = 0 WHERE id = ?', [user.id]);
     await audit({ actorType: 'customer', actorId: user.id, actorEmail: user.email, action: 'login', ip: clientIp(req) });
-    const dest = req.session.returnTo && req.session.returnTo.startsWith('/') ? req.session.returnTo : '/dashboard';
-    delete req.session.returnTo;
-    res.redirect(dest);
+    res.redirect(safeLocalPath(returnTo) || '/dashboard');
   } catch (err) { next(err); }
 });
 
