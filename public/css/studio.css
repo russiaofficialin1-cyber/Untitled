@@ -288,6 +288,14 @@
   background: #fff;
   scrollbar-width: thin;
 }
+.studio-tool-label {
+  align-self: center;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5A6B7C;
+  white-space: nowrap;
+}
 .studio-tool-tabs .studio-tool {
   flex: 0 0 auto;
   border: 1px solid var(--line, #e3e9f0);
