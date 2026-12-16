@@ -3,8 +3,12 @@
   // It is used when the browser has it; the text wordmark remains the
   // accessible fallback. No file was recreated: this is the uploaded asset.
   var logoUrl = '/img/brand/official-logo.png';
+  var isLight = typeof tone !== 'undefined' && tone === 'light';
+  var isSm = typeof size !== 'undefined' && size === 'sm';
 %>
-<span class="brand-wordmark<%= typeof tone !== 'undefined' && tone === 'light' ? ' brand-wordmark--light' : '' %><%= typeof size !== 'undefined' && size === 'sm' ? ' brand-wordmark--sm' : '' %>" role="img" aria-label="KRYOFALCON — packaged drinking water">
-  <img src="<%= logoUrl %>" alt="KRYOFALCON" width="1599" height="533" decoding="async">
+<span class="brand-wordmark<%= isLight ? ' brand-wordmark--light' : '' %><%= isSm ? ' brand-wordmark--sm' : '' %>" role="img" aria-label="KRYOFALCON — packaged drinking water">
+  <span class="brand-logo-frame">
+    <img src="<%= logoUrl %>" alt="KRYOFALCON" width="1599" height="533" decoding="async">
+  </span>
   <span>Drinking Water</span>
 </span>

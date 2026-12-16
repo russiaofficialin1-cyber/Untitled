@@ -24,8 +24,10 @@
   padding: 0.9rem 1rem 0.2rem;
 }
 .studio-brand .brand-wordmark { display: inline-flex; }
-.studio-brand .brand-wordmark strong { font-size: 1.35rem; }
-.studio-brand .brand-wordmark small { font-size: .46rem; }
+.studio-brand .brand-logo-frame { padding: 0.15rem 0.3rem; }
+.studio-brand .brand-wordmark img { height: 1.7rem; width: auto; max-width: 100%; object-fit: contain; }
+.studio-brand .brand-wordmark > span { font-size: .46rem; margin-top: .1rem; }
+.studio-brand .brand-wordmark small { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .studio-stage-inner, .studio-toast, .sel-box { transition: none !important; }
 }

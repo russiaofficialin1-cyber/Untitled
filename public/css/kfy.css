@@ -485,6 +485,34 @@ legend { font-weight: 650; font-size: .85rem; padding: 0 0.4rem; color: var(--na
 .auth-brand .brand-wordmark strong { color: var(--navy-900); }
 .auth-brand-note { font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-deep); }
 .auth-card h1 { margin-bottom: .35rem; }
+
+/* ---------------- Admin sign-in: premium logo presentation ---------------- */
+.admin-login-body { min-height: 100vh; display: flex; align-items: center; }
+.admin-login-body .auth-card { width: 100%; }
+.admin-login-body .auth-card .brand-wordmark { margin: 0 auto; }
+.admin-login-body .auth-card .brand-logo-frame { padding: 0.4rem 0.6rem; }
+.admin-login-body .auth-card .brand-logo-frame img {
+  height: 3.4rem;
+  width: auto;
+  max-width: 19rem;
+}
+.admin-login-body .auth-card .brand-wordmark > span {
+  font-size: 0.62rem;
+  letter-spacing: 0.28em;
+  margin-top: 0.45rem;
+}
+.admin-login-body .auth-card > .center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.admin-login-body .auth-card > .center .form-note {
+  margin-top: 0.55rem;
+}
+@media (max-width: 575.98px) {
+  .admin-login-body .auth-card .brand-logo-frame img { height: 2.6rem; max-width: 15rem; }
+  .admin-login-body .auth-card .brand-wordmark > span { font-size: 0.55rem; }
+}
 .auth-required { border-left-width: 3px; }
 .auth-required .btn-row { gap: .5rem; }
 .form-section-title { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; color: var(--navy-900); padding-top: 1.1rem; margin-top: .2rem; border-top: 1px solid var(--line); letter-spacing: .01em; }
@@ -1396,12 +1424,24 @@ body.kfy-page-enter { animation: kfyPageIn .45s ease both; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .01s; }
 }
 
-/* Official logo image (owner asset, 1599x533). The text subtitle stays under it.
-   Bump the ?v=26 cache marker in views/partials/head.ejs when this file changes. */
-.brand-wordmark img {
+/* The owner's artwork is a JPEG with a black matte. It sits inside a thin
+   neutral frame so the black reads as a deliberate matte instead of an
+   unwanted background leaking from behind the emblem. The image file itself
+   is never modified and its own aspect ratio is preserved. */
+.brand-logo-frame {
+  display: inline-block;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid rgba(198, 167, 110, 0.35);
+  border-radius: 2px;
+  background: #0b1626;
+  line-height: 0;
+}
+
+/* Official logo image (owner asset, 1599x533). The text subtitle stays under it.   */
 .brand-wordmark img {
   height: 1.85rem;
   width: auto;
+  max-width: 100%;
   display: block;
   object-fit: contain;
 }
