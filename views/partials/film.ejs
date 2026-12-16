@@ -12,7 +12,8 @@
 <% var autoplay = video.autoplay === 1 || video.autoplay === true; %>
 <% var loopVideo = video.loop_video === 1 || video.loop_video === true; %>
 <% var startMuted = video.muted === 1 || video.muted === true || autoplay; %>
-<section class="section film-section" id="<%= anchor %>" data-film-section>
+<% var waterMood = /water|fall|nature|river|rain/i.test((video.title || '') + ' ' + (video.caption || '')); %>
+<section class="section film-section film-section--<%= video.section_key %><%= waterMood ? ' has-water' : '' %>" id="<%= anchor %>" data-film-section>
   <div class="container">
     <div class="section-head center">
       <span class="eyebrow"><%= filmEyebrow || 'Film' %></span>

@@ -24,9 +24,9 @@
   padding: 0.9rem 1rem 0.2rem;
 }
 .studio-brand .brand-wordmark { display: inline-flex; }
-.studio-brand .brand-logo-frame { padding: 0.15rem 0.3rem; }
-.studio-brand .brand-wordmark img { height: 1.7rem; width: auto; max-width: 100%; object-fit: contain; }
-.studio-brand .brand-wordmark > span { font-size: .46rem; margin-top: .1rem; }
+.studio-brand .brand-logo-frame { padding: 0; }
+.studio-brand .brand-wordmark img { height: 2.05rem; width: auto; max-width: 100%; object-fit: contain; }
+.studio-brand .brand-wordmark > span:last-child { font-size: .46rem; letter-spacing: .26em; margin-top: .12rem; }
 .studio-brand .brand-wordmark small { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .studio-stage-inner, .studio-toast, .sel-box { transition: none !important; }
@@ -316,4 +316,33 @@
   background: linear-gradient(135deg, #0a1b33, #12314f);
   color: #e6c65c;
   border-color: #0a1b33;
+}
+
+/* Focused preview mode toggled by the Preview tool */
+.studio-layout.studio-preview-mode { grid-template-columns: 1fr; }
+.studio-layout.studio-preview-mode .studio-side { display: none; }
+.studio-layout.studio-preview-mode .studio-stage { min-height: 72vh; }
+.kfy-tool-focus { animation: kfyToolFocus 1.3s ease; }
+@keyframes kfyToolFocus {
+  0%, 100% { box-shadow: none; }
+  25%, 70% { box-shadow: 0 0 0 3px rgba(214, 173, 85, .55); }
+}
+
+/* Studio motion: tool feedback, panel transitions and toast entry */
+@media (prefers-reduced-motion: no-preference) {
+  .studio-tool-tabs .studio-tool { transition: transform .18s ease, background-color .18s ease, color .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .studio-tool-tabs .studio-tool.active { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(6,20,38,.22); }
+  .studio-tool-tabs .studio-tool:active { transform: translateY(0) scale(.98); }
+  .studio-tabs button { transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease; }
+  .studio-tabs button.active { box-shadow: 0 4px 12px rgba(6,20,38,.18); }
+  .studio-panel { animation: kfyStudioPanel .28s cubic-bezier(.22,.61,.36,1) both; }
+  @keyframes kfyStudioPanel { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .studio-stage-inner { transition: opacity .35s ease, transform .35s cubic-bezier(.22,.61,.36,1); }
+  .studio-toast.show { animation: kfyStudioToast .3s cubic-bezier(.22,.61,.36,1) both; }
+  @keyframes kfyStudioToast { from { opacity: 0; transform: translate(-50%, 14px) scale(.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+  .studio-side .field input, .studio-side .field select { transition: border-color .18s ease, box-shadow .18s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-panel, .studio-toast.show, .kfy-tool-focus { animation: none !important; }
+  .studio-tool-tabs .studio-tool, .studio-tabs button { transition: none !important; transform: none !important; }
 }

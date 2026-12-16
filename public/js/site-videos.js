@@ -11,6 +11,12 @@
   var films = Array.prototype.slice.call(document.querySelectorAll('video[data-site-film]'));
   if (!films.length) return;
 
+  // Respect reduced-motion and data-saving preferences: films stay available
+  // with their controls, but they do not start on their own.
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  var saveData = !!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')));
+
   function pauseOthers(except) {
     films.forEach(function (other) {
       if (other !== except && !other.paused) other.pause();
@@ -44,6 +50,7 @@
     }
 
     if (!wantsAutoplay) return;
+    if (reduceMotion || saveData) return;
 
     if ('IntersectionObserver' in window) {
       var observer = new IntersectionObserver(function (entries) {

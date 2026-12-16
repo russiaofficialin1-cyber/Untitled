@@ -146,7 +146,7 @@ async function seedSettings() {
     }), 'json', 'design', 'Label dimensions and design approval rules'],
     ['delivery_config', JSON.stringify({
       hubCity: 'Aligarh',
-      referenceRadiusKm: 150,
+      referenceRadiusKm: 200,
       ratesArePlaceholder: true,
       note: 'Seed delivery rates are placeholders — confirm with transporters before launch. All rates editable in Delivery module.',
     }), 'json', 'delivery', 'Delivery configuration and rate reminder'],

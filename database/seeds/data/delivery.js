@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Delivery seed data — Aligarh hub, ~150 km reference coverage.
+ * Delivery seed data — Aligarh hub, 200 km reference coverage.
  * PIN codes verified against India Post / district PIN directories (Nov 2026):
  *   Aligarh 202001, Hathras 204101, Sasni 204216, Khair 202138, Iglas 202124,
  *   Atrauli 202280, Agra 282001, Delhi 110001, Faridabad 121001, Palwal 121102,
@@ -18,9 +18,9 @@ const ZONES = [
     desc: 'Aligarh city and nearby towns within approximately 30 km road distance.' },
   { slug: 'zone-b-regional', name: 'Zone B — Regional', dmin: 30, dmax: 75, order: 2,
     desc: 'Towns within approximately 30–75 km road distance of Aligarh.' },
-  { slug: 'zone-c-longhaul', name: 'Zone C — Long Haul', dmin: 75, dmax: 150, order: 3,
-    desc: 'Cities within approximately 75–150 km road distance (initial target coverage).' },
-  { slug: 'zone-d-ncr', name: 'Zone D — Delhi NCR', dmin: 150, dmax: 260, order: 4,
+  { slug: 'zone-c-longhaul', name: 'Zone C — Long Haul', dmin: 75, dmax: 200, order: 3,
+    desc: 'Cities within approximately 75–200 km road distance (initial target coverage).' },
+  { slug: 'zone-d-ncr', name: 'Zone D — Delhi NCR', dmin: 200, dmax: 260, order: 4,
     desc: 'Delhi NCR belt — subject to transport availability and route feasibility.' },
 ];
 

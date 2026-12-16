@@ -489,17 +489,18 @@ legend { font-weight: 650; font-size: .85rem; padding: 0 0.4rem; color: var(--na
 /* ---------------- Admin sign-in: premium logo presentation ---------------- */
 .admin-login-body { min-height: 100vh; display: flex; align-items: center; }
 .admin-login-body .auth-card { width: 100%; }
-.admin-login-body .auth-card .brand-wordmark { margin: 0 auto; }
-.admin-login-body .auth-card .brand-logo-frame { padding: 0.4rem 0.6rem; }
+.admin-login-body .auth-card .brand-wordmark { margin: 0 auto; align-items: center; }
+.admin-login-body .auth-card .brand-logo-frame { padding: 0; }
 .admin-login-body .auth-card .brand-logo-frame img {
-  height: 3.4rem;
+  height: 4.6rem;
   width: auto;
-  max-width: 19rem;
+  max-width: 22rem;
 }
-.admin-login-body .auth-card .brand-wordmark > span {
-  font-size: 0.62rem;
-  letter-spacing: 0.28em;
-  margin-top: 0.45rem;
+.admin-login-body .auth-card .brand-wordmark > span:last-child {
+  font-size: 0.64rem;
+  letter-spacing: 0.3em;
+  margin-top: 0.55rem;
+  text-align: center;
 }
 .admin-login-body .auth-card > .center {
   display: flex;
@@ -510,9 +511,10 @@ legend { font-weight: 650; font-size: .85rem; padding: 0 0.4rem; color: var(--na
   margin-top: 0.55rem;
 }
 @media (max-width: 575.98px) {
-  .admin-login-body .auth-card .brand-logo-frame img { height: 2.6rem; max-width: 15rem; }
-  .admin-login-body .auth-card .brand-wordmark > span { font-size: 0.55rem; }
+  .admin-login-body .auth-card .brand-logo-frame img { height: 3.1rem; max-width: 17rem; }
+  .admin-login-body .auth-card .brand-wordmark > span:last-child { font-size: 0.56rem; }
 }
+.auth-brand .brand-wordmark img { height: 2.8rem; }
 .auth-required { border-left-width: 3px; }
 .auth-required .btn-row { gap: .5rem; }
 .form-section-title { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; color: var(--navy-900); padding-top: 1.1rem; margin-top: .2rem; border-top: 1px solid var(--line); letter-spacing: .01em; }
@@ -1424,32 +1426,104 @@ body.kfy-page-enter { animation: kfyPageIn .45s ease both; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .01s; }
 }
 
-/* The owner's artwork is a JPEG with a black matte. It sits inside a thin
-   neutral frame so the black reads as a deliberate matte instead of an
-   unwanted background leaking from behind the emblem. The image file itself
-   is never modified and its own aspect ratio is preserved. */
-.brand-logo-frame {
-  display: inline-block;
-  padding: 0.3rem 0.45rem;
-  border: 1px solid rgba(198, 167, 110, 0.35);
-  border-radius: 2px;
-  background: #0b1626;
-  line-height: 0;
-}
+/* The owner's logo is a transparent PNG (1600x534). It sits directly on every
+   surface: the wrapper paints no frame, no border and no background. The image
+   keeps its own proportions with object-fit: contain. */
+.brand-logo-frame { display: inline-flex; align-items: center; line-height: 0; }
 
-/* Official logo image (owner asset, 1599x533). The text subtitle stays under it.   */
+/* Official logo image (owner artwork, 1600x534, transparent background). */
 .brand-wordmark img {
-  height: 1.85rem;
+  height: 2.45rem;
   width: auto;
   max-width: 100%;
   display: block;
   object-fit: contain;
 }
-.brand-wordmark--sm img { height: 1.35rem; }
-.brand-wordmark--light img { filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
-.brand-wordmark > span { margin-top: 0.18rem; }
-.brand-wordmark--sm > span { font-size: .4rem; }
+.brand-wordmark--sm img { height: 1.8rem; }
+.brand-wordmark--light img { filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
+.brand-wordmark > span:last-child {
+  margin-top: 0.3rem;
+  font-size: 0.52rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+.brand-wordmark--sm > span:last-child { font-size: .4rem; letter-spacing: .24em; margin-top: 0.18rem; }
+.footer-brand .brand-wordmark img { height: 2.9rem; }
 @media (max-width: 575.98px) {
-  .brand-wordmark img { height: 1.45rem; }
-  .brand-wordmark > span { font-size: .4rem; }
+  .brand-wordmark img { height: 1.95rem; }
+  .brand-wordmark > span:last-child { font-size: 0.42rem; letter-spacing: 0.26em; }
+}
+
+/* ------------- Cinematic motion: spotlight, mask, water, parallax ------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-figure::before {
+    content: ''; position: absolute; left: 50%; top: -2%; width: 118%; height: 104%;
+    transform: translateX(-50%); pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at 50% 45%, rgba(255,240,196,.30), rgba(214,173,85,.10) 44%, transparent 70%);
+    opacity: 0; animation: kfySpotlight 2.2s .3s cubic-bezier(.22,.61,.36,1) both;
+  }
+  .hero-figure img { position: relative; z-index: 1; }
+  .hero-figure::after {
+    content: ''; position: absolute; inset: 10% 14%; pointer-events: none; z-index: 2; border-radius: 50%;
+    background: radial-gradient(circle at 50% 46%, rgba(255,255,255,.15), transparent 58%);
+    mix-blend-mode: screen; opacity: 0; animation: kfyHeroGlow 7s 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes kfySpotlight {
+    from { opacity: 0; transform: translateX(-50%) scale(.86); }
+    60% { opacity: 1; }
+    to { opacity: .85; transform: translateX(-50%) scale(1); }
+  }
+  @keyframes kfyHeroGlow { from { opacity: 0; transform: scale(.94); } to { opacity: .8; transform: scale(1.03); } }
+
+  /* Product cards: soft light sweep on hover / keyboard focus */
+  .product-card .card-media { position: relative; overflow: hidden; }
+  .product-card .card-media::after {
+    content: ''; position: absolute; top: 0; left: -75%; width: 42%; height: 100%;
+    background: linear-gradient(105deg, transparent, rgba(255,255,255,.32), transparent);
+    transform: skewX(-18deg); transition: left .8s cubic-bezier(.22,.61,.36,1); pointer-events: none;
+  }
+  .product-card:hover .card-media::after, .product-card:focus-within .card-media::after { left: 130%; }
+
+  /* Elegant image-mask reveal for campaign photographs (JS adds the classes).
+     The clip is applied to the image inside the frame, so the frame keeps its
+     full box and the observer always sees it. */
+  [data-reveal="mask"] { overflow: hidden; }
+  [data-reveal="mask"] img { transition: clip-path 1.05s cubic-bezier(.22,.61,.36,1), transform 1.3s cubic-bezier(.22,.61,.36,1), opacity .8s ease; transition-delay: var(--kfy-delay, 0ms); }
+  [data-reveal="mask"].kfy-mask-pending img { clip-path: inset(0 0 100% 0); opacity: .001; transform: scale(1.07); }
+  [data-reveal="mask"].kfy-mask-in img { clip-path: inset(0 0 0 0); opacity: 1; transform: none; }
+
+  /* Film sections: curtain reveal + drifting water light (waterfall sections) */
+  .film-section { position: relative; overflow: hidden; }
+  .film-section .film-frame { transition: clip-path 1.05s cubic-bezier(.22,.61,.36,1); }
+  .film-section.kfy-reveal-pending .film-frame { clip-path: inset(0 8% 0 8%); }
+  .film-section.kfy-reveal-in .film-frame { clip-path: inset(0 0 0 0); }
+  .film-section.has-water::before {
+    content: ''; position: absolute; left: 50%; bottom: -34%; width: min(1000px, 112vw); height: 72%;
+    transform: translateX(-50%); pointer-events: none; z-index: 0; border-radius: 50%;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(142,220,242,.18), transparent 62%),
+      repeating-radial-gradient(ellipse at 50% 50%, rgba(190,236,255,.11) 0 1px, transparent 1px 46px);
+    opacity: .55; animation: kfyRippleDrift 13s ease-in-out infinite alternate;
+  }
+  .film-section.has-water > .container { position: relative; z-index: 1; }
+  @keyframes kfyRippleDrift {
+    from { transform: translateX(-50%) scale(.94); opacity: .35; }
+    to { transform: translateX(-50%) scale(1.05); opacity: .65; }
+  }
+
+  /* Restrained scroll parallax (animations.js sets --kfy-parallax) */
+  img[data-parallax] { translate: 0 var(--kfy-parallax, 0px); }
+}
+
+@media (max-width: 640px) {
+  .btn { white-space: normal; max-width: 100%; text-align: center; line-height: 1.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal="mask"] img { clip-path: none !important; opacity: 1 !important; transform: none !important; transition: none !important; }
+  .film-section .film-frame, .film-section.kfy-reveal-pending .film-frame { clip-path: none !important; transition: none !important; }
+  .film-section.has-water::before, .hero-figure::before, .hero-figure::after { animation: none !important; }
+  .hero-figure::after, .product-card .card-media::after { display: none !important; }
+  img[data-parallax] { translate: none !important; }
 }

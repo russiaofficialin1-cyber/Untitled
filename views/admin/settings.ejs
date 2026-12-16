@@ -239,7 +239,7 @@
   <form method="POST" action="/admin/settings/delivery_config" data-busy>
     <div class="form-grid" style="max-width:860px">
       <div><label>Hub city</label><input name="hubCity" value="<%= gv('delivery_config','hubCity','Aligarh') %>"></div>
-      <div><label>Reference radius (km)</label><input type="number" name="referenceRadiusKm" value="<%= gv('delivery_config','referenceRadiusKm','150') %>"></div>
+      <div><label>Default delivery radius (km)</label><input type="number" name="referenceRadiusKm" value="<%= gv('delivery_config','referenceRadiusKm','200') %>"></div>
       <div>
         <label>Seed rates are placeholders</label>
         <select name="ratesArePlaceholder">

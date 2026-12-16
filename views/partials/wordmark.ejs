@@ -1,14 +1,16 @@
 <%
-  // The owner's official logo file is stored at /img/brand/official-logo.png.
-  // It is used when the browser has it; the text wordmark remains the
-  // accessible fallback. No file was recreated: this is the uploaded asset.
+  // Official logo: /img/brand/official-logo.png is the owner's supplied
+  // KRYOFALCON-OFFICIAL-LOGO-TRANSPARENT-V2 artwork (1600x534). The supplied
+  // file is a JPEG, so the copy used on the site is a PNG with the outer black
+  // background removed; the emblem's blue sky and all artwork are kept.
+  // The wrapper paints no background; the text subtitle stays under it.
   var logoUrl = '/img/brand/official-logo.png';
   var isLight = typeof tone !== 'undefined' && tone === 'light';
   var isSm = typeof size !== 'undefined' && size === 'sm';
 %>
 <span class="brand-wordmark<%= isLight ? ' brand-wordmark--light' : '' %><%= isSm ? ' brand-wordmark--sm' : '' %>" role="img" aria-label="KRYOFALCON — packaged drinking water">
   <span class="brand-logo-frame">
-    <img src="<%= logoUrl %>" alt="KRYOFALCON" width="1599" height="533" decoding="async">
+    <img src="<%= logoUrl %>" alt="KRYOFALCON" width="1600" height="534" decoding="async">
   </span>
   <span>Drinking Water</span>
 </span>

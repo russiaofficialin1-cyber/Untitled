@@ -36,6 +36,21 @@
   color: #f0d98a;
   border-left-color: var(--gold-500, #c9a227);
 }
+
+/* Admin motion: clean panel entrances and calm card feedback */
+@media (prefers-reduced-motion: no-preference) {
+  .admin-nav a { transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+  .admin-main > * { animation: kfyAdminIn .34s cubic-bezier(.22,.61,.36,1) both; }
+  .admin-flash { animation: kfyAdminIn .3s ease both; }
+  .admin-stat, .stat-card, .stat-tile, .admin-form-card { transition: transform .2s ease, box-shadow .2s ease; }
+  .stat-tile:hover, .admin-form-card:hover { box-shadow: 0 10px 24px rgba(6,20,38,.10); }
+  .admin-topbar { transition: box-shadow .25s ease; }
+  @keyframes kfyAdminIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-main > *, .admin-flash { animation: none !important; }
+  .admin-nav a, .admin-stat, .stat-card, .stat-tile, .admin-form-card { transition: none !important; }
+}
 .admin-side-foot {
   padding: 0.8rem 1rem;
   font-size: 0.68rem;

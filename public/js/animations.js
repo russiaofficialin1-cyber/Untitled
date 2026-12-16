@@ -10,10 +10,12 @@
   'use strict';
 
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var saveData = !!(navigator.connection && navigator.connection.saveData);
   var observers = [];
   var runningAnimations = [];
   var productCleanups = [];
   var navCleanups = [];
+  var parallaxCleanups = [];
   var lastScrollFrame = null;
 
   function initHeroAnimations() {
@@ -57,6 +59,7 @@
     var nodes = [];
     Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
       if (seen.indexOf(el) !== -1) return;
+      if (el.getAttribute('data-reveal') === 'mask') return;
       if (el.closest('.hero') || el.closest('.page-hero') || el.closest('.auth-card') || el.closest('.dash-main') || el.closest('.studio-main') || el.closest('.studio-side')) return;
       if (el.hasAttribute('data-reveal') && el.getAttribute('data-reveal') === 'none') return;
       seen.push(el);
@@ -84,6 +87,74 @@
     });
     observers.push(observer);
     return nodes;
+  }
+
+  /* Campaign photographs open with a soft mask reveal (clip-path in CSS). */
+  function initMaskReveals() {
+    if (reduceMotion || !('IntersectionObserver' in window)) return [];
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('[data-reveal="mask"]'));
+    if (!nodes.length) return [];
+    nodes.forEach(function (el, i) {
+      el.classList.add('kfy-mask-pending');
+      var img = el.querySelector('img');
+      var delay = (i % 3) * 90;
+      if (img) img.style.setProperty('--kfy-delay', delay + 'ms');
+      el.style.setProperty('--kfy-delay', delay + 'ms');
+    });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        el.classList.remove('kfy-mask-pending');
+        el.classList.add('kfy-mask-in');
+        observer.unobserve(el);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+    nodes.forEach(function (el) { observer.observe(el); });
+    observers.push(observer);
+    return nodes;
+  }
+
+  /* Restrained parallax: a few pixels of drift on large campaign images. */
+  function initParallax() {
+    if (reduceMotion || saveData) return [];
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('img[data-parallax]'));
+    if (!nodes.length || !window.requestAnimationFrame) return [];
+    var query = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var frame = null;
+    function allowed() {
+      return window.innerWidth >= 768 && !document.hidden && !(query && query.matches);
+    }
+    function update() {
+      frame = null;
+      if (!allowed()) {
+        nodes.forEach(function (img) { img.style.removeProperty('--kfy-parallax'); });
+        return;
+      }
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      nodes.forEach(function (img) {
+        var host = img.parentElement || img;
+        var rect = host.getBoundingClientRect();
+        if (rect.bottom < -80 || rect.top > vh + 80) return;
+        var speed = Number(img.getAttribute('data-parallax'));
+        if (!isFinite(speed)) speed = 0.05;
+        speed = Math.max(-0.12, Math.min(0.12, speed));
+        var offset = ((rect.top + rect.height / 2) - vh / 2) * speed;
+        offset = Math.max(-14, Math.min(14, offset));
+        img.style.setProperty('--kfy-parallax', offset.toFixed(1) + 'px');
+      });
+    }
+    function onScroll() { if (!frame) frame = window.requestAnimationFrame(update); }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+    parallaxCleanups.push(function () {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+      nodes.forEach(function (img) { img.style.removeProperty('--kfy-parallax'); });
+    });
+    return parallaxCleanups;
   }
 
   function initProductAnimations() {
@@ -167,10 +238,16 @@
     productCleanups = [];
     navCleanups.forEach(function (fn) { try { fn(); } catch (_) { /* ignore */ } });
     navCleanups = [];
+    parallaxCleanups.forEach(function (fn) { try { fn(); } catch (_) { /* ignore */ } });
+    parallaxCleanups = [];
     document.documentElement.classList.remove('kfy-water-ready');
     document.body.classList.remove('kfy-page-enter');
     Array.prototype.forEach.call(document.querySelectorAll('.kfy-reveal-pending'), function (el) {
       el.classList.add('kfy-reveal-in');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.kfy-mask-pending'), function (el) {
+      el.classList.remove('kfy-mask-pending');
+      el.classList.add('kfy-mask-in');
     });
   }
 
@@ -181,12 +258,17 @@
         el.classList.remove('kfy-reveal-pending');
         el.classList.add('kfy-reveal-in');
       });
+      Array.prototype.forEach.call(document.querySelectorAll('.kfy-mask-pending'), function (el) {
+        el.classList.remove('kfy-mask-pending');
+      });
       return;
     }
     try {
       document.body.classList.add('kfy-page-enter');
       initHeroAnimations();
       initScrollReveals();
+      initMaskReveals();
+      initParallax();
       initProductAnimations();
       initWaterEffects();
       initNavigationAnimations();
@@ -196,6 +278,10 @@
         el.classList.remove('kfy-reveal-pending');
         el.classList.add('kfy-reveal-in');
       });
+      Array.prototype.forEach.call(document.querySelectorAll('.kfy-mask-pending'), function (el) {
+        el.classList.remove('kfy-mask-pending');
+        el.classList.add('kfy-mask-in');
+      });
     }
   }
 
@@ -204,6 +290,8 @@
     initPageAnimations: initPageAnimations,
     initHeroAnimations: initHeroAnimations,
     initScrollReveals: initScrollReveals,
+    initMaskReveals: initMaskReveals,
+    initParallax: initParallax,
     initProductAnimations: initProductAnimations,
     initWaterEffects: initWaterEffects,
     initNavigationAnimations: initNavigationAnimations,

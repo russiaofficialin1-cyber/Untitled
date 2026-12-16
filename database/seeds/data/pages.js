@@ -413,7 +413,7 @@ const PAGES = [
   P('Delivery Policy', 'delivery-policy', 'Delivery Policy', 'Zones, timelines and how freight is charged.',
     'KRYOFALCON delivery policy — service zones from Aligarh, freight calculation and delivery timelines.',
     `<h2>Service area</h2>
-<p>Our hub is Aligarh. Our initial service area covers cities within approximately 150 km road distance, plus the Delhi NCR belt, subject to actual transport feasibility. Delivery availability is confirmed per PIN code.</p>
+<p>Our hub is Aligarh. Our initial service area covers cities within approximately 200 km road distance, plus the Delhi NCR belt, subject to actual transport feasibility. Delivery availability is confirmed per PIN code.</p>
 <h2>How freight is calculated</h2>
 <ul>
 <li>Delivery zone based on PIN code.</li>

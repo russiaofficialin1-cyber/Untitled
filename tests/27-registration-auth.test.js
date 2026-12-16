@@ -317,8 +317,16 @@ test('old logo files and temporary SVG logos are removed; text wordmark is used 
   for (const file of removed) assert.ok(!fs.existsSync(file), `${file} must be removed`);
   // The owner's official logo was uploaded to GitHub and is now in the project.
   assert.ok(fs.existsSync('public/img/brand/official-logo.png'), 'official logo file is present at public/img/brand/official-logo.png');
-  assert.ok(fs.existsSync('public/img/brand/official-logo.png'), 'official logo is copied into the public asset folder');
-  assert.match(fs.readFileSync('public/img/brand/official-logo.png').subarray(0, 4).toString('hex'), /^ffd8/, 'logo is a JPEG file');
+  const logoBuf = fs.readFileSync('public/img/brand/official-logo.png');
+  assert.equal(logoBuf.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'site logo is a real PNG file');
+  assert.equal(logoBuf.readUInt32BE(16), 1600, 'logo keeps its 1600 px width');
+  assert.equal(logoBuf.readUInt32BE(20), 534, 'logo keeps its 534 px height');
+  assert.equal(logoBuf[25], 6, 'logo PNG has an alpha channel (RGBA) for transparent background');
+  // The supplied V2 file is a JPEG; the original upload is kept byte-for-byte.
+  assert.ok(fs.existsSync('KRYOFALCON-OFFICIAL-LOGO-TRANSPARENT-V2.png.jpeg'), 'supplied V2 logo original is in the project');
+  const supplied = fs.readFileSync('KRYOFALCON-OFFICIAL-LOGO-TRANSPARENT-V2.png.jpeg');
+  assert.equal(supplied.subarray(0, 3).toString('hex'), 'ffd8ff', 'supplied V2 logo is stored exactly as received (JPEG)');
+  assert.doesNotMatch(fs.readFileSync('views/partials/wordmark.ejs', 'utf8'), /background:\s*#000|brand-logo-frame\s*\{[^}]*background/, 'no dark box is painted behind the transparent logo');
   assert.doesNotMatch(fs.readFileSync('views/partials/wordmark.ejs', 'utf8'), /<strong>KRYOFALCON<\/strong>/, 'the text wordmark is not the primary logo markup');;
 
   const c = h.newClient();
@@ -354,20 +362,20 @@ test('premium motion is loaded on public, auth, Studio and dashboard pages and r
   for (const p of pages) {
     const res = await c.get(p);
     assert.equal(res.status, 200);
-    assert.match(res.text, /\/js\/animations\.js\?v=24/, `${p} loads animations.js`);
+    assert.match(res.text, /\/js\/animations\.js\?v=25/, `${p} loads animations.js`);
   }
 
   const customer = h.newClient();
   await customer.post('/login', { form: { email: EMAIL, password: PASSWORD } });
   const dash = await customer.get('/dashboard');
-  assert.match(dash.text, /\/js\/animations\.js\?v=24/, 'dashboard loads animations.js');
+  assert.match(dash.text, /\/js\/animations\.js\?v=25/, 'dashboard loads animations.js');
 
-  const js = await c.get('/js/animations.js?v=24');
+  const js = await c.get('/js/animations.js?v=25');
   assert.equal(js.status, 200);
   for (const token of ['.auth-card', '.studio-side', '.studio-main', '.dash-main', '.product-card', 'prefers-reduced-motion: reduce', 'reducedMotion']) {
     assert.ok(js.text.includes(token), `animations.js includes ${token}`);
   }
-  const css = await c.get('/css/kfy.css?v=28');
+  const css = await c.get('/css/kfy.css?v=29');
   assert.equal(css.status, 200);
   assert.match(css.text, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css.text, /\.brand-wordmark/);

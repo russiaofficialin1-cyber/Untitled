@@ -209,7 +209,16 @@ router.get('/delivery-check', async (req, res, next) => {
     const result = req.query.pin ? await delivery.calculate({ pincode: req.query.pin, cartons: Number(req.query.cartons || 1) }) : null;
     const zones = await db.all('SELECT name, description, distance_min_km, distance_max_km FROM delivery_zones WHERE is_active = 1 ORDER BY sort_order');
     const pageRow = await db.one("SELECT * FROM website_pages WHERE slug = 'delivery-policy'");
-    res.render('site/delivery-check', { title: 'Delivery & Freight Estimate', result, pin: req.query.pin || '', cartons: req.query.cartons || '', zones, page: pageRow });
+    let deliveryCfg = {};
+    const cfgRow = await db.one("SELECT setting_value FROM system_settings WHERE setting_key = 'delivery_config'");
+    if (cfgRow && cfgRow.setting_value) {
+      try { deliveryCfg = JSON.parse(cfgRow.setting_value) || {}; } catch (_) { deliveryCfg = {}; }
+    }
+    const radiusKm = Number(deliveryCfg.referenceRadiusKm) > 0 ? Number(deliveryCfg.referenceRadiusKm) : 200;
+    res.render('site/delivery-check', {
+      title: 'Delivery & Freight Estimate', result, pin: req.query.pin || '', cartons: req.query.cartons || '', zones, page: pageRow,
+      hubCity: deliveryCfg.hubCity || '', referenceRadiusKm: radiusKm,
+    });
   } catch (err) { next(err); }
 });
 

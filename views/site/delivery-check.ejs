@@ -4,7 +4,7 @@
 <div class="page-hero">
   <div class="container">
     <h1>Delivery &amp; Freight Estimate</h1>
-    <p>Hub: Aligarh • Initial coverage ~150 km + Delhi NCR belt, subject to transport feasibility.</p>
+    <p><% if (typeof hubCity !== 'undefined' && hubCity) { %>Hub: <%= hubCity %> • <% } %>Reference coverage radius: <%= typeof referenceRadiusKm !== 'undefined' ? referenceRadiusKm : 200 %> km, subject to transport feasibility. Enter your PIN code to check serviceability.</p>
   </div>
 </div>
 

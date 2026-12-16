@@ -311,21 +311,10 @@
   </div>
 </section>
 
-<link rel="stylesheet" href="/css/studio.css?v=25">
+<link rel="stylesheet" href="/css/studio.css?v=26">
 <script src="/js/vendor/JsBarcode.all.min.js" defer></script>
 <script src="/js/studio/bottle-image.js?v=24" defer></script>
 <script src="/js/studio/engine.js?v=25" defer></script>
 <script src="/js/studio/app.js?v=25" defer></script>
-
-<script>
-  (function () {
-    var tabs = document.querySelectorAll('.studio-tool-tabs .studio-tool');
-    tabs.forEach(function (b) {
-      b.addEventListener('click', function () {
-        tabs.forEach(function (x) { x.classList.remove('active'); });
-        b.classList.add('active');
-      });
-    });
-  })();
-</script>
+<script src="/js/studio/tool-tabs.js?v=1" defer></script>
 <%- include('../partials/footer') %>
