@@ -1,0 +1,37 @@
+<%#
+  Full-bleed cinematic film section for the owner's official films.
+  The film is the section background: muted, looping, lazy (preload="none"),
+  started only when the section scrolls into view and paused off-screen.
+  Sound stays off until the visitor asks for it. Reduced-motion and data-saving
+  visitors keep the poster and controls and get no automatic playback.
+%>
+<% if (typeof video !== 'undefined' && video) { %>
+<% var anchor = filmAnchor || ('cinematic-' + video.id); %>
+<% var watermark = (typeof cinematicVariant !== 'undefined') ? cinematicVariant : 'brand'; %>
+<section class="cinematic-section cinematic-section--<%= watermark %>" id="<%= anchor %>" data-film-section aria-labelledby="<%= anchor %>-title" style="--cinematic-poster:url('<%= video.poster_path || '' %>')">
+  <figure class="cinematic-frame">
+    <div class="cinematic-media" aria-hidden="true">
+      <video class="kfy-cinematic-film" muted loop playsinline preload="none"
+             poster="<%= video.poster_path || '' %>"
+             data-autoplay="1" data-loop="1" data-site-film tabindex="-1"
+             aria-label="<%= video.title %>">
+        <source src="<%= video.file_path %>" type="video/mp4">
+      </video>
+      <span class="cinematic-ripples"></span>
+    </div>
+    <div class="cinematic-scrim" aria-hidden="true"></div>
+    <div class="container">
+      <div class="cinematic-content">
+        <span class="eyebrow"><%= cinematicEyebrow || video.title %></span>
+        <h2 id="<%= anchor %>-title"><%= cinematicTitle || video.title %></h2>
+        <p class="lede"><%= cinematicText || video.subtitle || '' %></p>
+        <div class="btn-row">
+          <a class="btn btn-gold" href="<%= cinematicCtaUrl || '/products' %>"><%= cinematicCtaLabel || 'Explore Our Bottles' %></a>
+          <button type="button" class="btn btn-ghost" data-film-sound aria-pressed="false">Sound on</button>
+        </div>
+        <p class="cinematic-fallback form-note">If the film does not start, <a href="<%= video.file_path %>">open the film</a>.</p>
+      </div>
+    </div>
+  </figure>
+</section>
+<% } %>

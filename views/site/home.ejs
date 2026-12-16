@@ -20,9 +20,12 @@
   var heroFilmPath = '/media/video/KRYOFALCON-SIGNATURE-LUXURY-HERO-01.mp4';
 %>
   <div class="hero-media" aria-hidden="true">
-    <video class="kfy-hero-film" muted loop playsinline preload="none" data-autoplay="1" data-site-film tabindex="-1">
+    <video class="kfy-hero-film" muted loop playsinline preload="none"
+           poster="/media/video/poster-signature-hero.jpg"
+           data-autoplay="1" data-loop="1" data-site-film tabindex="-1">
       <source src="<%= heroFilmPath %>" type="video/mp4">
     </video>
+    <span class="hero-media-scrim"></span>
   </div>
 
 <!-- 1 · HERO -->
@@ -157,7 +160,31 @@
   </div>
 </section>
 
-<!-- 4b · BRAND FILM (admin-managed, plays only on request) -->
+<!-- 4b · FALCON LEGACY (official brand-story film, cinematic section) -->
+<%- include('../partials/cinematic-film', {
+  video: brandStoryFilm,
+  filmAnchor: 'falcon-legacy',
+  cinematicVariant: 'legacy',
+  cinematicEyebrow: 'The Falcon Legacy',
+  cinematicTitle: 'A legacy written in flight.',
+  cinematicText: 'The falcon stands above the mountains because it sees the whole landscape. KRYOFALCON carries that same idea into every bottle: watchful quality, wide perspective and a standard that does not change with the occasion.',
+  cinematicCtaLabel: 'About KRYOFALCON',
+  cinematicCtaUrl: '/about'
+}) %>
+
+<!-- 4c · WATERFALL CINEMATIC (official waterfall / nature film) -->
+<%- include('../partials/cinematic-film', {
+  video: waterfallFilm,
+  filmAnchor: 'waterfall-cinematic',
+  cinematicVariant: 'waterfall',
+  cinematicEyebrow: 'Waterfall Cinematic',
+  cinematicTitle: 'Pure by Nature. Safe for You.',
+  cinematicText: 'Water moves through the mountains slowly, gathered drop by drop before it is bottled. This is the natural mood behind KRYOFALCON: clear, cool and unhurried, served in 200 ml, 250 ml, 500 ml, 750 ml and 1 litre bottles.',
+  cinematicCtaLabel: 'Quality & testing status',
+  cinematicCtaUrl: '/quality-testing'
+}) %>
+
+<!-- 4d · PROMOTIONAL FILMS (admin-managed) -->
 <% (filmsBySection.brand_showcase || []).forEach(function(film, i) { %>
   <%- include('../partials/film', { video: film, filmEyebrow: 'The Brand Film', filmAnchor: 'brand-film' + (i ? '-' + (i + 1) : '') }) %>
 <% }) %>

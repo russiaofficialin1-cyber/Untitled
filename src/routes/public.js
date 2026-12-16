@@ -28,11 +28,41 @@ router.get('/', async (req, res, next) => {
       db.all("SELECT author_name, author_role, company, content, rating FROM testimonials WHERE status = 'published' ORDER BY id DESC LIMIT 6"),
       db.all("SELECT * FROM offers WHERE status = 'published' AND (valid_from IS NULL OR valid_from <= UTC_DATE()) AND (valid_until IS NULL OR valid_until >= UTC_DATE()) ORDER BY id DESC LIMIT 4"),
       db.all('SELECT id, name, slug, landing_title, landing_content FROM customer_categories WHERE is_active = 1 ORDER BY sort_order LIMIT 12'),
-      db.all('SELECT * FROM site_videos WHERE is_active = 1 ORDER BY sort_order, id'),
+      db.all('SELECT * FROM site_videos ORDER BY sort_order, id'),
       db.all('SELECT * FROM carousel_items WHERE is_active = 1 AND deleted_at IS NULL ORDER BY sort_order, id'),
       db.one("SELECT setting_value FROM system_settings WHERE setting_key = 'carousel_config'"),
     ]);
+    // The three owner films have dedicated homepage placements: Signature
+    // Luxury is the hero background, Falcon Legacy is the brand-story section
+    // and Waterfall Cinematic is the nature section. They are never repeated
+    // as ordinary film cards. The other active films keep their film cards.
+    const OFFICIAL_FILMS = {
+      hero: 'KRYOFALCON-SIGNATURE-LUXURY-HERO-01.mp4',
+      legacy: 'KRYOFALCON-FALCON-LEGACY-HOMEPAGE-02.mp4',
+      waterfall: 'KRYOFALCON-FALCON-WATERFALL-CINEMATIC-02.mp4',
+    };
+    function findFilm(key, fallback) {
+      const rows = films.filter((f) => String(f.file_path || '').indexOf(OFFICIAL_FILMS[key]) !== -1);
+      if (rows.length) {
+        const active = rows.find((r) => r.is_active === 1 || r.is_active === true);
+        if (!active) return null;
+        if (!active.poster_path) active.poster_path = fallback.poster_path;
+        return active;
+      }
+      return fallback;
+    }
+    const brandStoryFilm = findFilm('legacy', {
+      id: 'falcon-legacy', title: 'The Falcon Legacy', subtitle: 'The brand-story film.',
+      file_path: '/media/video/' + OFFICIAL_FILMS.legacy, poster_path: '/media/video/poster-falcon-legacy.jpg',
+    });
+    const waterfallFilm = findFilm('waterfall', {
+      id: 'waterfall-cinematic', title: 'Waterfall Cinematic', subtitle: 'The waterfall and nature film.',
+      file_path: '/media/video/' + OFFICIAL_FILMS.waterfall, poster_path: '/media/video/poster-waterfall-cinematic.jpg',
+    });
     const filmsBySection = films.reduce((acc, v) => {
+      if (!(v.is_active === 1 || v.is_active === true)) return acc;
+      const p = String(v.file_path || '');
+      if (Object.values(OFFICIAL_FILMS).some((name) => p.indexOf(name) !== -1)) return acc;
       (acc[v.section_key] = acc[v.section_key] || []).push(v);
       return acc;
     }, {});
@@ -48,7 +78,7 @@ router.get('/', async (req, res, next) => {
       } catch (_) { /* keep defaults */ }
     }
     const page = await db.one("SELECT * FROM website_pages WHERE slug = 'home'");
-    res.render('site/home', { title: 'KRYOFALCON — Premium Packaged Drinking Water & Custom Bottle Branding', page, banners, products, featuredTemplates, founders, testimonials, offers, categories, filmsBySection, carouselItems, carouselConfig, introPreview: req.query.intro_preview === '1' });
+    res.render('site/home', { title: 'KRYOFALCON — Premium Packaged Drinking Water & Custom Bottle Branding', page, banners, products, featuredTemplates, founders, testimonials, offers, categories, filmsBySection, brandStoryFilm, waterfallFilm, carouselItems, carouselConfig, introPreview: req.query.intro_preview === '1' });
   } catch (err) { next(err); }
 });
 

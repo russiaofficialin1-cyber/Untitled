@@ -29,8 +29,11 @@
       </div>
       <button class="carousel-nav carousel-next" type="button" data-carousel-next aria-label="Next photograph">›</button>
     </div>
-    <p class="carousel-status"><span data-carousel-counter>1 / <%= carouselItems.length %></span></p>
+    <p class="carousel-status">
+      <span data-carousel-counter>1 / <%= carouselItems.length %></span>
+      <button type="button" class="carousel-toggle" data-carousel-toggle aria-pressed="false">Pause rotation</button>
+    </p>
   </div>
 </section>
-<script src="/js/carousel.js?v=23" defer></script>
+<script src="/js/carousel.js?v=24" defer></script>
 <% } %>

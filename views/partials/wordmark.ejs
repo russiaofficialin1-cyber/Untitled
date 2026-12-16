@@ -3,7 +3,7 @@
   // KRYOFALCON-OFFICIAL-LOGO-TRANSPARENT-V2 artwork (1600x534). The supplied
   // file is a JPEG, so the copy used on the site is a PNG with the outer black
   // background removed; the emblem's blue sky and all artwork are kept.
-  // The wrapper paints no background; the text subtitle stays under it.
+  // The wrapper paints no background; the tagline sits directly below the logo.
   var logoUrl = '/img/brand/official-logo.png';
   var isLight = typeof tone !== 'undefined' && tone === 'light';
   var isSm = typeof size !== 'undefined' && size === 'sm';
@@ -12,5 +12,5 @@
   <span class="brand-logo-frame">
     <img src="<%= logoUrl %>" alt="KRYOFALCON" width="1600" height="534" decoding="async">
   </span>
-  <span>Drinking Water</span>
+  <span class="brand-wordmark-tag">Drinking Water</span>
 </span>

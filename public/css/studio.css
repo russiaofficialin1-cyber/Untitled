@@ -26,7 +26,8 @@
 .studio-brand .brand-wordmark { display: inline-flex; }
 .studio-brand .brand-logo-frame { padding: 0; }
 .studio-brand .brand-wordmark img { height: 2.05rem; width: auto; max-width: 100%; object-fit: contain; }
-.studio-brand .brand-wordmark > span:last-child { font-size: .46rem; letter-spacing: .26em; margin-top: .12rem; }
+.studio-brand .brand-wordmark > span:last-child,
+.studio-brand .brand-wordmark-tag { font-size: .46rem; letter-spacing: .26em; margin-top: .14rem; color: var(--navy-900, #0a1f38); }
 .studio-brand .brand-wordmark small { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .studio-stage-inner, .studio-toast, .sel-box { transition: none !important; }

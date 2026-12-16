@@ -190,7 +190,7 @@ strong { font-weight: 650; }
 
 /* Text wordmark shown while the official logo file is unavailable. It is
    plain typography, not a redrawn or substitute logo image. */
-.brand-wordmark { display: inline-flex; flex-direction: column; line-height: 1; min-width: 0; }
+.brand-wordmark { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; min-width: 0; }
 .brand-wordmark strong {
   font-family: var(--font-display); font-weight: 700; font-size: clamp(1.2rem, 2.4vw, 1.55rem);
   letter-spacing: 0.24em; margin-left: -0.06em; color: var(--navy-900);
@@ -203,7 +203,7 @@ strong { font-weight: 650; }
 .brand-wordmark--light small { color: var(--silver); }
 .brand-wordmark--sm strong { font-size: 1.12rem; letter-spacing: .18em; }
 .brand-wordmark--sm small { font-size: .45rem; letter-spacing: .24em; }
-.brand-wordmark-link:hover .brand-wordmark strong { color: #fff; }
+.brand-wordmark-link, .brand-wordmark-link:hover { color: inherit; text-decoration: none; }
 [hidden] { display: none !important; }
 
 .nav { display: flex; align-items: center; gap: 0.15rem; flex-wrap: nowrap; }
@@ -481,8 +481,12 @@ legend { font-weight: 650; font-size: .85rem; padding: 0 0.4rem; color: var(--na
   border-top: 3px solid var(--gold);
 }
 .auth-card-wide { padding: clamp(1.5rem, 4vw, 2.8rem); }
-.auth-brand { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
-.auth-brand .brand-wordmark strong { color: var(--navy-900); }
+/* Brand block above registration and login: logo centred, large, with clear space. */
+.auth-brand { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .6rem; margin: 0 auto 1.9rem; padding: 0 0 1.5rem; border-bottom: 1px solid var(--line); }
+.auth-brand .brand-wordmark { align-items: center; }
+.auth-brand .brand-logo-frame { padding: 0; }
+.auth-brand .brand-wordmark > span:last-child,
+.auth-brand .brand-wordmark-tag { color: var(--navy-900); }
 .auth-brand-note { font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-deep); }
 .auth-card h1 { margin-bottom: .35rem; }
 
@@ -496,7 +500,9 @@ legend { font-weight: 650; font-size: .85rem; padding: 0 0.4rem; color: var(--na
   width: auto;
   max-width: 22rem;
 }
-.admin-login-body .auth-card .brand-wordmark > span:last-child {
+.admin-login-body .auth-card .brand-wordmark > span:last-child,
+.admin-login-body .auth-card .brand-wordmark-tag {
+  color: var(--navy-900);
   font-size: 0.64rem;
   letter-spacing: 0.3em;
   margin-top: 0.55rem;
@@ -512,9 +518,15 @@ legend { font-weight: 650; font-size: .85rem; padding: 0 0.4rem; color: var(--na
 }
 @media (max-width: 575.98px) {
   .admin-login-body .auth-card .brand-logo-frame img { height: 3.1rem; max-width: 17rem; }
-  .admin-login-body .auth-card .brand-wordmark > span:last-child { font-size: 0.56rem; }
+  .admin-login-body .auth-card .brand-wordmark > span:last-child,
+  .admin-login-body .auth-card .brand-wordmark-tag { font-size: 0.56rem; }
 }
-.auth-brand .brand-wordmark img { height: 2.8rem; }
+/* Registration and login: the official logo is the focal point above the form. */
+.auth-brand .brand-wordmark img { height: 4.2rem; width: auto; max-width: 100%; object-fit: contain; }
+@media (max-width: 575.98px) {
+  .auth-brand .brand-wordmark img { height: 3.1rem; }
+  .auth-brand { gap: .5rem; margin-bottom: 1.5rem; padding-bottom: 1.2rem; }
+}
 .auth-required { border-left-width: 3px; }
 .auth-required .btn-row { gap: .5rem; }
 .form-section-title { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; color: var(--navy-900); padding-top: 1.1rem; margin-top: .2rem; border-top: 1px solid var(--line); letter-spacing: .01em; }
@@ -1224,6 +1236,47 @@ input, select, textarea { background: var(--kfy-theme-surface, #ffffff); }
   text-align: center;
 }
 
+/* -------- Full-bleed cinematic sections (Falcon Legacy, Waterfall) -------- */
+.cinematic-section { position: relative; overflow: hidden; background: #040d19; color: #eef5fb; }
+.cinematic-frame { position: relative; margin: 0; min-height: clamp(520px, 78vh, 760px); display: flex; align-items: center; }
+.cinematic-media { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.cinematic-media video.kfy-cinematic-film {
+  width: 100%; height: 100%; object-fit: cover; display: block; opacity: .62;
+  transform-origin: 50% 45%;
+}
+.cinematic-section--legacy .cinematic-media video.kfy-cinematic-film { opacity: .7; }
+.cinematic-section--legacy .cinematic-scrim {
+  background:
+    linear-gradient(90deg, rgba(4,13,24,.94) 0%, rgba(4,13,24,.74) 36%, rgba(4,13,24,.2) 70%, rgba(4,13,24,.34) 100%),
+    linear-gradient(180deg, rgba(4,13,24,.5) 0%, transparent 26%, transparent 70%, rgba(4,13,24,.68) 100%);
+}
+.cinematic-media .cinematic-ripples { pointer-events: none; }
+.cinematic-scrim {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(4,13,24,.95) 0%, rgba(4,13,24,.82) 38%, rgba(4,13,24,.34) 72%, rgba(4,13,24,.5) 100%),
+    linear-gradient(180deg, rgba(4,13,24,.55) 0%, transparent 26%, transparent 70%, rgba(4,13,24,.72) 100%);
+}
+.cinematic-content { position: relative; z-index: 2; max-width: 640px; padding: clamp(3.4rem, 7vw, 5.8rem) 0; }
+.cinematic-content .eyebrow { color: var(--gold-light, #f2dca0); }
+.cinematic-content h2 { color: #fff; font-size: clamp(2rem, 4.4vw, 3.5rem); line-height: 1.05; margin-bottom: 1rem; }
+.cinematic-content .lede { color: #dbe8f3; max-width: 56ch; margin-bottom: 1.9rem; }
+.cinematic-content .btn-row { gap: .8rem; align-items: center; }
+.cinematic-fallback { margin-top: 1rem; font-size: .72rem; color: #9fb4c8; }
+.cinematic-fallback a { color: var(--gold-light, #f2dca0); text-decoration: underline; }
+.cinematic-section.film-error .cinematic-media video.kfy-cinematic-film { display: none; }
+.cinematic-section.film-error .cinematic-media {
+  background: #040d19 center / cover no-repeat var(--cinematic-poster, none);
+}
+@media (max-width: 640px) {
+  .cinematic-frame { min-height: min(74vh, 600px); }
+  .cinematic-content { padding: 3.2rem 0; }
+  .cinematic-scrim {
+    background: linear-gradient(180deg, rgba(4,13,24,.72) 0%, rgba(4,13,24,.8) 52%, rgba(4,13,24,.92) 100%);
+  }
+  .cinematic-media video.kfy-cinematic-film { opacity: .52; }
+}
+
 /* Homepage photo carousel ------------------------------------------------ */
 /* One complete photograph at a time, inside a stage that takes its shape from
    the active photo. Nothing is cropped, stretched or enlarged past its frame. */
@@ -1233,7 +1286,9 @@ input, select, textarea { background: var(--kfy-theme-surface, #ffffff); }
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: var(--stage-ratio, 16 / 9);
+  /* Fixed 16:9 stage: the five photographs are all 16:9, so the frame never
+     changes height and the page never jumps between slides. */
+  aspect-ratio: 16 / 9;
   max-height: min(78vh, 780px);
   overflow: hidden;
   border: 1px solid rgba(214, 173, 85, .32);
@@ -1252,13 +1307,13 @@ input, select, textarea { background: var(--kfy-theme-surface, #ffffff); }
   justify-content: center;
   opacity: 0;
   visibility: hidden;
-  transition: opacity .55s var(--ease, ease), visibility 0s linear .55s;
+  transition: opacity .7s var(--ease, ease), visibility 0s linear .7s;
   z-index: 0;
 }
 .carousel-item.is-active {
   opacity: 1;
   visibility: visible;
-  transition: opacity .55s var(--ease, ease), visibility 0s linear 0s;
+  transition: opacity .7s var(--ease, ease), visibility 0s linear 0s;
   z-index: 1;
 }
 .carousel-item img {
@@ -1268,7 +1323,11 @@ input, select, textarea { background: var(--kfy-theme-surface, #ffffff); }
   /* The whole photograph is always visible, in its own proportions. */
   object-fit: contain;
   object-position: center;
+  /* Slow settle from a gentle zoom gives each photograph a cinematic arrival. */
+  transform: scale(1.035);
+  transition: transform 3.4s cubic-bezier(.22,.61,.36,1);
 }
+.carousel-item.is-active img { transform: scale(1); }
 .carousel-item figcaption {
   position: absolute;
   left: 0.9rem;
@@ -1304,9 +1363,16 @@ input, select, textarea { background: var(--kfy-theme-surface, #ffffff); }
 .carousel-prev { left: 0.7rem; }
 .carousel-next { right: 0.7rem; }
 .carousel-nav:hover, .carousel-nav:focus-visible { background: var(--gold, #c9a227); color: #071426; }
-.carousel-status { text-align: center; margin: 0.9rem 0 0; font-size: 0.7rem; letter-spacing: 0.24em; color: var(--text-muted); }
+.carousel-status { display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; text-align: center; margin: 0.9rem 0 0; font-size: 0.7rem; letter-spacing: 0.24em; color: var(--text-muted); }
+.carousel-toggle {
+  border: 1px solid rgba(214, 173, 85, .55); background: transparent; color: var(--gold-deep, #9c7430);
+  border-radius: 999px; padding: .35rem .9rem; font-family: var(--font-body); font-size: .68rem;
+  font-weight: 600; letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.carousel-toggle:hover, .carousel-toggle:focus-visible { background: var(--gold, #c9a227); color: var(--navy-950, #040d18); }
 @media (prefers-reduced-motion: reduce) {
-  .carousel-item, .carousel-item.is-active { transition: none; }
+  .carousel-item, .carousel-item.is-active, .carousel-item img { transition: none; transform: none; }
 }
 /* Flat label reference inside the Design Studio ------------------------- */
 .label-reference-grid {
@@ -1323,7 +1389,7 @@ input, select, textarea { background: var(--kfy-theme-surface, #ffffff); }
 @media (max-width: 639px) {
   /* Keep the whole photo visible on a phone; the frame goes portraitish so a
      portrait photo is large and a landscape photo is letterboxed, not cropped. */
-  .carousel-track { aspect-ratio: var(--stage-ratio, 4 / 3); max-height: 70vh; }
+  .carousel-track { aspect-ratio: 16 / 9; max-height: 70vh; }
   .carousel-nav { width: 36px; height: 36px; font-size: 1.3rem; }
   .carousel-prev { left: 0.4rem; }
   .carousel-next { right: 0.4rem; }
@@ -1389,8 +1455,14 @@ body.kfy-page-enter { animation: kfyPageIn .45s ease both; }
 @keyframes kfyPageIn { from { opacity: 0; } to { opacity: 1; } }
 .hero { position: relative; }
 .hero-media { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.hero-media video.kfy-hero-film { width: 100%; height: 100%; object-fit: cover; opacity: .35; }
-@media (prefers-reduced-motion: reduce) { .hero-media video.kfy-hero-film { display: none; } }
+.hero-media video.kfy-hero-film { width: 100%; height: 100%; object-fit: cover; opacity: .72; display: block; }
+/* Dark scrim keeps the hero heading readable over the moving film. */
+.hero-media-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4,13,24,.92) 0%, rgba(4,13,24,.7) 40%, rgba(4,13,24,.2) 72%, rgba(4,13,24,.42) 100%), linear-gradient(180deg, rgba(4,13,24,.38) 0%, transparent 26%, transparent 72%, rgba(4,13,24,.52) 100%); }
+@media (prefers-reduced-motion: reduce) {
+  .hero-media video.kfy-hero-film { display: none; }
+  .hero-media { background: #040d19 url('/media/video/poster-signature-hero.jpg') center / cover no-repeat; }
+  .hero-media-scrim { opacity: .9; }
+}
 .hero > .container { position: relative; z-index: 1; }
 .hero-content { position: relative; z-index: 2; }
 .hero-figure { position: relative; z-index: 2; }
@@ -1440,19 +1512,35 @@ body.kfy-page-enter { animation: kfyPageIn .45s ease both; }
   object-fit: contain;
 }
 .brand-wordmark--sm img { height: 1.8rem; }
-.brand-wordmark--light img { filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
-.brand-wordmark > span:last-child {
-  margin-top: 0.3rem;
-  font-size: 0.52rem;
-  letter-spacing: 0.32em;
+/* The tagline sits directly below the logo. It is always visible in white on
+   dark surfaces and never depends on hover, focus, cursor position or motion.
+   The class is .brand-wordmark-tag; the last-child selector also covers older
+   markup. White-surface cards override the colour further up this file. */
+.brand-wordmark > span:last-child,
+.brand-wordmark-tag {
+  margin-top: 0.36rem;
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  opacity: 0.72;
+  color: #ffffff;
+  opacity: 1;
+  text-align: center;
+  white-space: nowrap;
 }
-.brand-wordmark--sm > span:last-child { font-size: .4rem; letter-spacing: .24em; margin-top: 0.18rem; }
+.brand-wordmark--sm > span:last-child,
+.brand-wordmark--sm .brand-wordmark-tag { font-size: .48rem; letter-spacing: .2em; margin-top: .2rem; }
 .footer-brand .brand-wordmark img { height: 2.9rem; }
 @media (max-width: 575.98px) {
   .brand-wordmark img { height: 1.95rem; }
-  .brand-wordmark > span:last-child { font-size: 0.42rem; letter-spacing: 0.26em; }
+  .brand-wordmark > span:last-child,
+  .brand-wordmark-tag { font-size: 0.54rem; letter-spacing: 0.08em; margin-top: 0.28rem; }
+  /* The header keeps the logo and tagline readable on a phone. */
+  .site-header .brand-wordmark img { height: 2.3rem; }
+  .site-header .brand-wordmark > span:last-child,
+  .site-header .brand-wordmark-tag { font-size: 0.58rem; letter-spacing: 0.06em; margin-top: 0.3rem; }
 }
 
 /* ------------- Cinematic motion: spotlight, mask, water, parallax ------------- */
@@ -1514,6 +1602,30 @@ body.kfy-page-enter { animation: kfyPageIn .45s ease both; }
 
   /* Restrained scroll parallax (animations.js sets --kfy-parallax) */
   img[data-parallax] { translate: 0 var(--kfy-parallax, 0px); }
+
+  /* Cinematic film sections: slow film settle + drifting waterfall ripples */
+  .cinematic-media video.kfy-cinematic-film { animation: kfyCinemaIn 1.8s cubic-bezier(.22,.61,.36,1) both; }
+  @keyframes kfyCinemaIn { from { opacity: 0; transform: scale(1.08); } to { opacity: .62; transform: scale(1); } }
+  .cinematic-section--legacy .cinematic-media video.kfy-cinematic-film { animation-name: kfyCinemaInLegacy; }
+  @keyframes kfyCinemaInLegacy { from { opacity: 0; transform: scale(1.08); } to { opacity: .7; transform: scale(1); } }
+  .cinematic-section--waterfall .cinematic-ripples {
+    position: absolute; left: 50%; bottom: -26%; width: min(1200px, 130vw); height: 68%; transform: translateX(-50%);
+    border-radius: 50%; mix-blend-mode: screen; opacity: .6; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(142,220,242,.22), transparent 62%),
+      repeating-radial-gradient(ellipse at 50% 50%, rgba(200,240,255,.12) 0 1px, transparent 1px 40px);
+    animation: kfyRippleDrift 12s ease-in-out infinite alternate;
+  }
+
+  /* Hero: gold sheen on the second headline line + a gentle bottle float */
+  .hero h1 em {
+    background: linear-gradient(100deg, var(--gold-light) 0%, #fff6d8 46%, var(--gold-light) 72%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    background-size: 220% 100%; animation: kfyGoldSheen 6.5s ease-in-out infinite;
+  }
+  @keyframes kfyGoldSheen { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  .hero-figure img { animation: kfyHeroFloat 7s ease-in-out infinite alternate; }
+  @keyframes kfyHeroFloat { from { transform: translateY(0); } to { transform: translateY(-7px); } }
 }
 
 @media (max-width: 640px) {
@@ -1526,4 +1638,7 @@ body.kfy-page-enter { animation: kfyPageIn .45s ease both; }
   .film-section.has-water::before, .hero-figure::before, .hero-figure::after { animation: none !important; }
   .hero-figure::after, .product-card .card-media::after { display: none !important; }
   img[data-parallax] { translate: none !important; }
+  .cinematic-media video.kfy-cinematic-film, .cinematic-ripples, .hero h1 em, .hero-figure img { animation: none !important; }
+  .cinematic-section--waterfall .cinematic-ripples { display: none !important; }
+  .hero h1 em { color: var(--gold-light); -webkit-text-fill-color: var(--gold-light); background: none; }
 }

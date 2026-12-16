@@ -98,3 +98,20 @@
   .dash-nav { position: static; flex-direction: row; flex-wrap: wrap; }
   .dash-nav button, .dash-nav a { width: auto; }
 }
+
+/* Customer dashboard motion: nav feedback, panel transitions, card lift.
+   The nav and main entrance are run once by animations.js; these rules add
+   the panel change and hover feedback without a second entrance animation. */
+@media (prefers-reduced-motion: no-preference) {
+  .dash-nav button, .dash-nav a, .dash-logout { transition: background-color .18s ease, color .18s ease, padding-left .18s ease; }
+  .dash-nav button:hover, .dash-nav a:hover { padding-left: .95rem; }
+  .dash-nav button.active { box-shadow: inset 3px 0 0 var(--gold-500, #c9a227); }
+  .dash-panel:not([hidden]) { animation: kfyDashPanel .32s cubic-bezier(.22,.61,.36,1) both; }
+  .stat-card, .logo-card, .dash-list .table-wrap { transition: transform .2s ease, box-shadow .22s ease; }
+  .stat-card:hover, .logo-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(3, 12, 26, .18); }
+  @keyframes kfyDashPanel { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-panel:not([hidden]) { animation: none !important; }
+  .dash-nav button, .dash-nav a, .dash-logout, .stat-card, .logo-card, .dash-list .table-wrap { transition: none !important; transform: none !important; }
+}

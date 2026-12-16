@@ -327,7 +327,18 @@ test('old logo files and temporary SVG logos are removed; text wordmark is used 
   const supplied = fs.readFileSync('KRYOFALCON-OFFICIAL-LOGO-TRANSPARENT-V2.png.jpeg');
   assert.equal(supplied.subarray(0, 3).toString('hex'), 'ffd8ff', 'supplied V2 logo is stored exactly as received (JPEG)');
   assert.doesNotMatch(fs.readFileSync('views/partials/wordmark.ejs', 'utf8'), /background:\s*#000|brand-logo-frame\s*\{[^}]*background/, 'no dark box is painted behind the transparent logo');
-  assert.doesNotMatch(fs.readFileSync('views/partials/wordmark.ejs', 'utf8'), /<strong>KRYOFALCON<\/strong>/, 'the text wordmark is not the primary logo markup');;
+  assert.doesNotMatch(fs.readFileSync('views/partials/wordmark.ejs', 'utf8'), /<strong>KRYOFALCON<\/strong>/, 'the text wordmark is not the primary logo markup');
+
+  // Falcon emblem favicon cropped from the official logo, with RGBA transparency.
+  assert.ok(fs.existsSync('public/favicon.ico'), 'public/favicon.ico is present');
+  for (const [icon, size] of [['public/img/brand/favicon-32.png', 32], ['public/img/brand/favicon-16.png', 16], ['public/img/brand/apple-touch-icon.png', 180], ['public/img/brand/favicon-192.png', 192]]) {
+    assert.ok(fs.existsSync(icon), `${icon} is present`);
+    const buf = fs.readFileSync(icon);
+    assert.equal(buf.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `${icon} is a real PNG`);
+    assert.equal(buf.readUInt32BE(16), size, `${icon} is ${size} px wide`);
+    assert.equal(buf.readUInt32BE(20), size, `${icon} is square`);
+    assert.equal(buf[25], 6, `${icon} has an alpha channel`);
+  }
 
   const c = h.newClient();
   const pages = ['/', '/register', '/login', '/studio', '/admin/login'];
@@ -336,6 +347,9 @@ test('old logo files and temporary SVG logos are removed; text wordmark is used 
     assert.equal(res.status, 200, `${p} renders`);
     assert.match(res.text, /brand-wordmark/, `${p} uses the brand wordmark`);
     assert.match(res.text, /\/img\/brand\/official-logo\.png/, `${p} loads the official logo image`);
+    assert.match(res.text, /rel="icon" href="\/favicon\.ico"/, `${p} links the falcon favicon`);
+    assert.match(res.text, /rel="apple-touch-icon" sizes="180x180" href="\/img\/brand\/apple-touch-icon\.png/, `${p} links the Apple touch icon`);
+    assert.match(res.text, /brand-wordmark-tag">Drinking Water</, `${p} shows the Drinking Water tagline`);
     assert.doesNotMatch(res.text, /\/img\/logo\.svg|logo-(dark|white)\.svg|emblem-solid|falcon-flight\.svg|favicon\.svg/,
       `${p} does not show an old or temporary logo`);
   }
@@ -362,20 +376,20 @@ test('premium motion is loaded on public, auth, Studio and dashboard pages and r
   for (const p of pages) {
     const res = await c.get(p);
     assert.equal(res.status, 200);
-    assert.match(res.text, /\/js\/animations\.js\?v=25/, `${p} loads animations.js`);
+    assert.match(res.text, /\/js\/animations\.js\?v=26/, `${p} loads animations.js`);
   }
 
   const customer = h.newClient();
   await customer.post('/login', { form: { email: EMAIL, password: PASSWORD } });
   const dash = await customer.get('/dashboard');
-  assert.match(dash.text, /\/js\/animations\.js\?v=25/, 'dashboard loads animations.js');
+  assert.match(dash.text, /\/js\/animations\.js\?v=26/, 'dashboard loads animations.js');
 
-  const js = await c.get('/js/animations.js?v=25');
+  const js = await c.get('/js/animations.js?v=26');
   assert.equal(js.status, 200);
   for (const token of ['.auth-card', '.studio-side', '.studio-main', '.dash-main', '.product-card', 'prefers-reduced-motion: reduce', 'reducedMotion']) {
     assert.ok(js.text.includes(token), `animations.js includes ${token}`);
   }
-  const css = await c.get('/css/kfy.css?v=29');
+  const css = await c.get('/css/kfy.css?v=30');
   assert.equal(css.status, 200);
   assert.match(css.text, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css.text, /\.brand-wordmark/);

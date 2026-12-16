@@ -24,7 +24,9 @@
   }
 
   films.forEach(function (video) {
-    var frame = video.closest('.film-frame');
+    // Film cards use .film-frame; full-bleed cinematic sections use the
+    // section wrapper. The sound button lives inside the same wrapper.
+    var frame = video.closest('.film-frame') || video.closest('[data-film-section]');
     var sound = frame ? frame.querySelector('[data-film-sound]') : null;
     var wantsAutoplay = video.getAttribute('data-autoplay') === '1';
 
@@ -36,7 +38,8 @@
     });
 
     video.addEventListener('error', function () {
-      if (frame) frame.classList.add('film-frame--error');
+      if (frame && frame.classList.contains('film-frame')) frame.classList.add('film-frame--error');
+      if (frame) frame.classList.add('film-error');
     });
 
     if (sound) {

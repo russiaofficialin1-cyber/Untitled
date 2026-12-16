@@ -101,7 +101,7 @@ test('image markup and studio wording stay honest about proportions and 2D previ
   const home = await client.get('/');
   assert.match(home.text, /class="label-art"[^>]*width="450" height="1102"/, 'label artwork uses its real 450x1102 portrait size');
   assert.match(home.text, /width="896" height="1120"/, 'bottle photographs use their real 896x1120 size');
-  assert.match(home.text, /object-fit:\s*contain|kfy\.css\?v=29/, 'updated stylesheet is loaded');
+  assert.match(home.text, /object-fit:\s*contain|kfy\.css\?v=30/, 'updated stylesheet is loaded');
 
   const studio = await client.get('/studio');
   assert.equal(studio.status, 200);
@@ -114,18 +114,18 @@ test('image markup and studio wording stay honest about proportions and 2D previ
 test('motion assets and cache version are served', async () => {
   const client = h.newClient();
   const home = await client.get('/');
-  assert.match(home.text, /\/css\/kfy\.css\?v=29/);
-  assert.match(home.text, /\/js\/animations\.js\?v=25/);
-  assert.match(home.text, /\/js\/carousel\.js\?v=23/);
+  assert.match(home.text, /\/css\/kfy\.css\?v=30/);
+  assert.match(home.text, /\/js\/animations\.js\?v=26/);
+  assert.match(home.text, /\/js\/carousel\.js\?v=24/);
 
-  const js = await client.get('/js/animations.js?v=25');
+  const js = await client.get('/js/animations.js?v=26');
   assert.equal(js.status, 200);
   for (const name of ['initPageAnimations', 'initHeroAnimations', 'initScrollReveals', 'initMaskReveals', 'initParallax', 'initProductAnimations', 'initWaterEffects', 'initNavigationAnimations', 'cleanupAnimations']) {
     assert.ok(js.text.includes(name), `${name} utility exists`);
   }
   assert.match(js.text, /prefers-reduced-motion: reduce/);
 
-  const css = await client.get('/css/kfy.css?v=29');
+  const css = await client.get('/css/kfy.css?v=30');
   assert.equal(css.status, 200);
   assert.match(css.text, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css.text, /\.kfy-reveal-in/);
@@ -134,4 +134,21 @@ test('motion assets and cache version are served', async () => {
   assert.match(css.text, /kfyRippleDrift/);
   assert.match(css.text, /data-reveal="mask"/);
   assert.match(css.text, /data-parallax/);
+  assert.match(css.text, /\.cinematic-section/);
+  assert.match(css.text, /kfyCinemaIn/);
+  assert.match(css.text, /\.brand-wordmark-tag/);
+  assert.match(home.text, /\/media\/video\/KRYOFALCON-SIGNATURE-LUXURY-HERO-01\.mp4/);
+  assert.match(home.text, /\/media\/video\/KRYOFALCON-FALCON-LEGACY-HOMEPAGE-02\.mp4/);
+  assert.match(home.text, /\/media\/video\/KRYOFALCON-FALCON-WATERFALL-CINEMATIC-02\.mp4/);
+});
+
+test('homepage carousel keeps rotating without hover and never pauses on pointer rest', async () => {
+  const js = fs.readFileSync('public/js/carousel.js', 'utf8');
+  assert.doesNotMatch(js, /mouseenter|mouseleave/, 'hover must not pause the rotation');
+  assert.match(js, /userPaused/, 'a voluntary pause/play control exists');
+  assert.match(js, /setTimeout\(/, 'rotation uses a timer');
+  const home = await h.newClient().get('/');
+  assert.match(home.text, /data-carousel-toggle/, 'the gallery shows a pause control');
+  const css = fs.readFileSync('public/css/kfy.css', 'utf8');
+  assert.match(css, /\.carousel-track\s*\{[^}]*aspect-ratio:\s*16 \/ 9/, 'the gallery stage has a fixed shape (no layout jump)');
 });

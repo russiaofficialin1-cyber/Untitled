@@ -54,7 +54,7 @@
 
   function initScrollReveals() {
     if (reduceMotion || !('IntersectionObserver' in window)) return [];
-    var selector = '[data-reveal], .section-head, .split > div, .product-card, .tile, .process-step, .stat, .stat-card, .quote-band blockquote, .film-section, .feature-list li, .steps li, .label-reference-grid, .cta-band, .bottle-strip';
+    var selector = '[data-reveal], .section-head, .split > div, .product-card, .tile, .process-step, .stat, .stat-card, .quote-band blockquote, .film-section, .cinematic-content, .feature-list li, .steps li, .label-reference-grid, .cta-band, .bottle-strip';
     var seen = [];
     var nodes = [];
     Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
