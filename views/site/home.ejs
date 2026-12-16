@@ -19,17 +19,19 @@
   // fixed to the owner's file so a stale film row cannot take over the hero.
   var heroFilmPath = '/media/video/KRYOFALCON-SIGNATURE-LUXURY-HERO-01.mp4';
 %>
+<!-- 1 · HERO -->
+<section class="hero" id="top">
+  <!-- The film lives INSIDE the hero section. If it sits outside, its
+       position:absolute box covers the whole page top and the dark scrim
+       paints over the utility bar and header. -->
   <div class="hero-media" aria-hidden="true">
-    <video class="kfy-hero-film" muted loop playsinline preload="none"
+    <video class="kfy-hero-film" muted loop playsinline preload="metadata"
            poster="/media/video/poster-signature-hero.jpg"
            data-autoplay="1" data-loop="1" data-site-film tabindex="-1">
       <source src="<%= heroFilmPath %>" type="video/mp4">
     </video>
     <span class="hero-media-scrim"></span>
   </div>
-
-<!-- 1 · HERO -->
-<section class="hero" id="top">
   <div class="container hero-grid hero-content">
     <div>
       <span class="eyebrow"><%= brand.heroEyebrow || 'Premium Packaged Drinking Water' %></span>

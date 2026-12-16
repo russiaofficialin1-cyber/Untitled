@@ -15,9 +15,10 @@
   border-right: 1px solid var(--line, #e3e9f0);
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 118px);
+  /* Sticks directly below the sticky site header, not behind it. */
+  max-height: calc(100vh - var(--kfy-header-h, 77px));
   position: sticky;
-  top: 0;
+  top: var(--kfy-header-h, 77px);
 }
 
 .studio-brand {
@@ -156,7 +157,7 @@
   background: #fff;
   border-bottom: 1px solid var(--line, #e3e9f0);
   position: sticky;
-  top: 0;
+  top: var(--kfy-header-h, 77px);
   z-index: 5;
 }
 .tb-group { display: flex; gap: 0.3rem; padding-right: 0.6rem; border-right: 1px solid #e6ebf2; }
@@ -274,7 +275,8 @@
 
 @media (max-width: 980px) {
   .studio-layout { grid-template-columns: 1fr; }
-  .studio-side { position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--line, #e3e9f0); }
+  .studio-side { position: static; top: auto; max-height: none; border-right: none; border-bottom: 1px solid var(--line, #e3e9f0); }
+  .studio-toolbar { position: static; top: auto; }
   .studio-panel-scroll { max-height: 46vh; }
   .bottle-svg-wrap svg, #label-canvas { height: 52vh; }
   .tb-group { border-right: none; }
@@ -287,10 +289,13 @@
   padding: 0.6rem 0.8rem;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
   border-bottom: 1px solid var(--line, #e3e9f0);
   background: #fff;
   scrollbar-width: thin;
 }
+.studio-tool-tabs .studio-tool { scroll-snap-align: start; }
 .studio-tool-label {
   align-self: center;
   font-size: 0.68rem;

@@ -389,7 +389,7 @@ test('premium motion is loaded on public, auth, Studio and dashboard pages and r
   for (const token of ['.auth-card', '.studio-side', '.studio-main', '.dash-main', '.product-card', 'prefers-reduced-motion: reduce', 'reducedMotion']) {
     assert.ok(js.text.includes(token), `animations.js includes ${token}`);
   }
-  const css = await c.get('/css/kfy.css?v=30');
+  const css = await c.get('/css/kfy.css?v=32');
   assert.equal(css.status, 200);
   assert.match(css.text, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css.text, /\.brand-wordmark/);

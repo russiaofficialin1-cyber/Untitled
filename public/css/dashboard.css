@@ -53,6 +53,9 @@
 }
 
 .dash-main { min-width: 0; }
+/* The numbered order steps sit on the light dashboard, so they use dark text. */
+.dash-main .steps li { color: var(--text, #16222e); }
+.dash-main .steps li strong { color: var(--navy-900, #0a1f38); }
 .dash-panel-head {
   display: flex;
   align-items: center;

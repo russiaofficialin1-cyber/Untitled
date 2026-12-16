@@ -101,7 +101,7 @@ test('image markup and studio wording stay honest about proportions and 2D previ
   const home = await client.get('/');
   assert.match(home.text, /class="label-art"[^>]*width="450" height="1102"/, 'label artwork uses its real 450x1102 portrait size');
   assert.match(home.text, /width="896" height="1120"/, 'bottle photographs use their real 896x1120 size');
-  assert.match(home.text, /object-fit:\s*contain|kfy\.css\?v=30/, 'updated stylesheet is loaded');
+  assert.match(home.text, /object-fit:\s*contain|kfy\.css\?v=32/, 'updated stylesheet is loaded');
 
   const studio = await client.get('/studio');
   assert.equal(studio.status, 200);
@@ -114,7 +114,7 @@ test('image markup and studio wording stay honest about proportions and 2D previ
 test('motion assets and cache version are served', async () => {
   const client = h.newClient();
   const home = await client.get('/');
-  assert.match(home.text, /\/css\/kfy\.css\?v=30/);
+  assert.match(home.text, /\/css\/kfy\.css\?v=32/);
   assert.match(home.text, /\/js\/animations\.js\?v=26/);
   assert.match(home.text, /\/js\/carousel\.js\?v=24/);
 
@@ -125,7 +125,7 @@ test('motion assets and cache version are served', async () => {
   }
   assert.match(js.text, /prefers-reduced-motion: reduce/);
 
-  const css = await client.get('/css/kfy.css?v=30');
+  const css = await client.get('/css/kfy.css?v=32');
   assert.equal(css.status, 200);
   assert.match(css.text, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css.text, /\.kfy-reveal-in/);
@@ -151,4 +151,31 @@ test('homepage carousel keeps rotating without hover and never pauses on pointer
   assert.match(home.text, /data-carousel-toggle/, 'the gallery shows a pause control');
   const css = fs.readFileSync('public/css/kfy.css', 'utf8');
   assert.match(css, /\.carousel-track\s*\{[^}]*aspect-ratio:\s*16 \/ 9/, 'the gallery stage has a fixed shape (no layout jump)');
+});
+
+test('layout stability: lazy artwork is reserved, anchors clear the header and dark sections stay readable', async () => {
+  const css = fs.readFileSync('public/css/kfy.css', 'utf8');
+  assert.match(css, /scroll-padding-top:\s*calc\(var\(--kfy-header-h\)/, 'anchors scroll clear of the sticky header');
+  assert.match(css, /\.label-art\s*\{[^}]*height:\s*460px;[^}]*aspect-ratio:\s*450 \/ 1102/, 'label artwork reserves its 460 px box before loading');
+  assert.doesNotMatch(css, /img\[loading="lazy"\]\s*\{[^}]*content-visibility/, 'lazy images are not collapsed to zero height');
+  assert.match(css, /\.hero,\s*\.page-hero,\s*\.section-dark[^{]*\{[^}]*--muted-ink:\s*#/, 'dark surfaces keep light muted text');
+  assert.match(css, /\.steps li\s*\{[^}]*color:\s*var\(--text/, 'numbered steps use dark text on light pages');
+  assert.match(css, /\.section-dark \.steps li\s*\{\s*color:\s*var\(--silver\)/, 'numbered steps stay light on dark sections');
+  assert.match(css, /@media \(min-width: 1280px\) and \(max-width: 1439px\)/, '1280px laptops keep the full desktop menu with tighter spacing');
+  assert.match(css, /@media \(max-width: 1279px\)/, 'the desktop navigation collapses before it can overflow');
+  assert.match(css, /\.hero-caption\s*\{[^}]*z-index:\s*3/, 'the hero caption sits above the hero image');
+  assert.match(css, /overflow-x:\s*clip/, 'sticky header stays reliable without horizontal scrolling');
+  const home = await h.newClient().get('/');
+  assert.match(home.text, /class="kfy-support-label-text"/, 'the support button keeps a compact mobile label');
+  assert.match(home.text, /href="\/delivery-check"[^>]*>Check Delivery<\/a>/, 'the utility bar keeps the Check Delivery link');
+  assert.ok(home.text.indexOf('<section class="hero"') < home.text.indexOf('class="hero-media"'), 'the hero film sits inside the hero section so its scrim cannot cover the utility bar');
+  const heroOpen = home.text.indexOf('<section class="hero"');
+  const heroClose = home.text.indexOf('</section>', heroOpen);
+  assert.ok(home.text.indexOf('class="hero-media"') < heroClose, 'the hero film closes with the hero section');
+  assert.match(home.text, /mailto:support@kryofalcon\.com/, 'the utility bar keeps the support email link');
+  assert.match(css, /\.topbar\s*\{[^}]*background:\s*#050f1c/, 'the utility bar keeps its solid dark navy background');
+  assert.match(css, /\.topbar\s*\{[^}]*color:\s*#e8eff7/, 'the utility bar text is light and readable');
+  const studioCss = fs.readFileSync('public/css/studio.css', 'utf8');
+  assert.match(studioCss, /@media \(max-width: 980px\)[\s\S]*?\.studio-side\s*\{[^}]*position:\s*static/, 'the Studio panel is static on small screens');
+  assert.match(studioCss, /\.studio-side\s*\{[^}]*top:\s*var\(--kfy-header-h/, 'the Studio panel sticks below the site header');
 });
