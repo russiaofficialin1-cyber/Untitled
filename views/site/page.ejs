@@ -1,0 +1,77 @@
+<%- include('../partials/head', { title: title, meta: meta || null }) %>
+<%- include('../partials/header') %>
+
+<div class="page-hero">
+  <div class="container">
+    <span class="eyebrow" style="color:var(--ice-400)">KRYOFALCON</span>
+    <h1><%= page.hero_title || page.title %></h1>
+    <% if (page.hero_subtitle) { %><p><%= page.hero_subtitle %></p><% } %>
+  </div>
+</div>
+
+<% if (page.hero_image) { %>
+  <div class="container" style="margin-top:1.4rem">
+    <img src="/<%= page.hero_image %>" alt="<%= page.title %>" style="width:100%;border-radius:var(--radius);object-fit:cover;max-height:380px" loading="lazy">
+  </div>
+<% } %>
+
+<section class="section">
+  <div class="container prose fade-in">
+    <%- page.content %>
+
+    <% if (sections && sections.length) { %>
+      <% sections.forEach(function(s) { %>
+        <div style="margin-top:2rem">
+          <% if (s.title) { %><h2><%= s.title %></h2><% } %>
+          <% if (s.subtitle) { %><p class="muted"><%= s.subtitle %></p><% } %>
+          <% if (s.body) { %><%- s.body %><% } %>
+          <% if (s.media) { try { var media = typeof s.media === 'string' ? JSON.parse(s.media) : s.media; if (!Array.isArray(media)) media = []; %>
+            <div class="grid grid-3" style="margin-top:1rem">
+              <% media.forEach(function(m) { %>
+                <figure style="margin:0">
+                  <img src="<%= m.src %>" alt="<%= m.alt || s.title || '' %>" loading="lazy" style="border-radius:var(--radius-sm)">
+                  <% if (m.caption) { %><figcaption class="form-note"><%= m.caption %></figcaption><% } %>
+                </figure>
+              <% }) %>
+            </div>
+          <% } catch(e) {} } %>
+        </div>
+      <% }) %>
+    <% } %>
+
+    <!-- Certifications page: published public compliance documents -->
+    <% if (typeof complianceDocs !== 'undefined' && complianceDocs) { %>
+      <div style="margin-top:2.4rem">
+        <h2>Published documents</h2>
+        <% if (complianceDocs.length) { %>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Document</th><th>Category</th><th>Licence / Registration No.</th><th>Authority</th><th>Valid until</th></tr></thead>
+              <tbody>
+                <% complianceDocs.forEach(function(d) { %>
+                  <tr>
+                    <td><%= d.title %></td>
+                    <td><%= d.category || 'General' %></td>
+                    <td><%= d.licence_number || '—' %></td>
+                    <td><%= d.issuing_authority || '—' %></td>
+                    <td><%= d.expiry_date ? fmtDate(d.expiry_date) : '—' %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div class="alert alert-info">Licence numbers and certificates are published here only after they are issued and uploaded by KRYOFALCON — never before. Pending documents will appear in this list.</div>
+        <% } %>
+      </div>
+    <% } %>
+
+    <div style="margin-top:2.6rem;display:flex;gap:0.7rem;flex-wrap:wrap">
+      <a class="btn btn-gold" href="/contact">Contact us</a>
+      <a class="btn btn-outline" href="/studio">Open Design Studio</a>
+      <a class="btn btn-outline" href="/enquiry?type=bulk">Request a quotation</a>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

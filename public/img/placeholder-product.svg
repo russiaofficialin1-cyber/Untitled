@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480" role="img" aria-label="KRYOFALCON image placeholder">
+  <rect width="640" height="480" fill="#F4F7FA"/>
+  <rect x="1" y="1" width="638" height="478" fill="none" stroke="#B8C0C8" stroke-width="2" stroke-dasharray="10 8"/>
+  <g transform="translate(320, 208)" opacity="0.75">
+    <circle cx="0" cy="0" r="46" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <path d="M0 -26 C 12 -8, 26 4, 30 28 C 16 14, 8 12, 0 18 C -8 12, -16 14, -30 28 C -26 4, -12 -8, 0 -26 Z" fill="#0B1F3A" opacity="0.85"/>
+  </g>
+  <text x="320" y="300" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#0B1F3A" letter-spacing="2">KRYOFALCON</text>
+  <text x="320" y="326" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#5B6B7C">Image to be uploaded from the admin panel</text>
+</svg>

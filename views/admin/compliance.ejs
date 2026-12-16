@@ -1,0 +1,196 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Licenses &amp; Compliance Documents</h1>
+    <p class="muted">Upload real certificates when ready. Nothing is invented — unverified documents stay pending and never go public.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/certifications" target="_blank">Public page ↗</a>
+  </div>
+</div>
+
+<% if (expired.length) { %>
+  <div class="alert alert-danger"><strong>Expired:</strong>
+    <%= expired.map(function(d){ return (d.title || '') + ' (' + d.category_name + ', ' + fmtDate(d.expiry_date) + ')'; }).join(' · ') %>
+  </div>
+<% } %>
+<% if (expiring.length) { %>
+  <div class="alert alert-warning"><strong>Expiring within 90 days:</strong>
+    <%= expiring.map(function(d){ return d.title + ' (' + fmtDate(d.expiry_date) + ')'; }).join(' · ') %>
+  </div>
+<% } %>
+
+<div class="admin-tabs">
+  <a href="#upload" class="active">Upload / edit</a>
+  <a href="#documents">Documents</a>
+  <a href="#coverage">Coverage checklist</a>
+  <a href="#categories">Categories</a>
+</div>
+
+<!-- Upload -->
+<div class="admin-form-card" id="upload" style="margin-top:1.2rem">
+  <h3>Add / replace document</h3>
+  <div class="alert alert-info">Allowed: PDF, PNG, JPG, WEBP, GIF (magic-byte checked). Fields such as licence number and authority can stay empty until the real document exists.</div>
+  <form method="POST" action="/admin/compliance/save" enctype="multipart/form-data" data-busy>
+    <input type="hidden" name="id" id="doc-id" value="">
+    <div class="form-grid" style="max-width:960px">
+      <div>
+        <label>Category</label>
+        <select name="category_id" id="doc-category">
+          <option value="">— uncategorised —</option>
+          <% categories.forEach(function(c) { %><option value="<%= c.id %>"><%= c.name %></option><% }) %>
+        </select>
+      </div>
+      <div><label>Title *</label><input name="title" id="doc-title" required maxlength="190" placeholder="FSSAI Licence (when uploaded)"></div>
+      <div><label>Licence number</label><input name="licence_number" id="doc-licence" maxlength="120" placeholder="leave empty until real"></div>
+      <div><label>Issuing authority</label><input name="issuing_authority" id="doc-authority" maxlength="190"></div>
+      <div><label>Issue date</label><input type="date" name="issue_date" id="doc-issue"></div>
+      <div><label>Expiry date</label><input type="date" name="expiry_date" id="doc-expiry"></div>
+      <div>
+        <label>Status</label>
+        <select name="status" id="doc-status">
+          <option value="draft">draft</option><option value="published">published</option><option value="archived">archived</option>
+        </select>
+      </div>
+      <div><label><input type="checkbox" name="is_public" id="doc-public" value="1"> Display on website</label></div>
+      <div class="full"><label>Document file (PDF/JPG/PNG)</label><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif"></div>
+      <div class="full"><label>Verification note</label><input name="verification_note" id="doc-vnote" maxlength="400" placeholder="e.g. verified against original on file"></div>
+      <div class="full"><label>Internal notes</label><textarea name="notes" id="doc-notes" rows="2" maxlength="4000"></textarea></div>
+      <div class="full" style="display:flex;gap:0.6rem">
+        <button class="btn btn-gold">Save document</button>
+        <button type="button" class="btn btn-outline" data-action="doc-reset">Clear</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Documents -->
+<div class="admin-form-card" id="documents">
+  <h3>Documents</h3>
+  <div class="filter-bar" style="margin-bottom:0.8rem">
+    <form method="GET" action="/admin/compliance" style="display:flex;gap:0.6rem;align-items:flex-end;flex-wrap:wrap">
+      <div class="field">
+        <label>Category</label>
+        <select name="category">
+          <option value="">all</option>
+          <% categories.forEach(function(c) { %>
+            <option value="<%= c.slug %>" <%= query.category === c.slug ? 'selected' : '' %>><%= c.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select name="status">
+          <option value="">all</option>
+          <% ['draft','published','archived'].forEach(function(s) { %>
+            <option value="<%= s %>" <%= query.status === s ? 'selected' : '' %>><%= s %></option>
+          <% }) %>
+        </select>
+      </div>
+      <button class="btn btn-navy btn-sm">Filter</button>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Document</th><th>Category</th><th>Licence no.</th><th>Authority</th><th>Expiry</th><th>Status</th><th>Public</th><th style="width:250px"></th></tr></thead>
+      <tbody>
+        <% docs.forEach(function(d) { %>
+          <tr>
+            <td>
+              <strong><%= d.title %></strong><br>
+              <small class="muted">
+                <%= d.file_path ? 'file attached' : 'no file yet' %>
+                <%= d.original_name ? ' · ' + d.original_name : '' %>
+                <% if (d.uploader) { %> · by <%= d.uploader %><% } %>
+              </small>
+            </td>
+            <td><span class="pill pill-ice"><%= d.category_name || '—' %></span></td>
+            <td><code><%= d.licence_number || '—' %></code></td>
+            <td><small><%= d.issuing_authority || '—' %></small></td>
+            <td>
+              <small>
+                <%= d.expiry_date ? fmtDate(d.expiry_date) : '—' %>
+                <% if (d.expiry_date && d.expiry_date < new Date().toISOString().slice(0,10)) { %>
+                  <span class="pill pill-red">expired</span>
+                <% } %>
+              </small>
+            </td>
+            <td><span class="pill <%= d.status === 'published' ? 'pill-green' : d.status === 'archived' ? 'pill-grey' : 'pill-gold' %>"><%= d.status %></span></td>
+            <td>
+              <button class="btn btn-sm <%= d.is_public ? 'btn-navy' : 'btn-outline' %>" data-post="/admin/compliance/<%= d.id %>/public" data-body="{}">
+                <%= d.is_public ? 'visible' : 'hidden' %>
+              </button>
+            </td>
+            <td>
+              <select data-comp-status="<%= d.id %>">
+                <% ['draft','published','archived'].forEach(function(s) { %>
+                  <option value="<%= s %>" <%= d.status === s ? 'selected' : '' %>><%= s %></option>
+                <% }) %>
+              </select>
+              <button class="btn btn-navy btn-sm" data-action="comp-status" data-id="<%= d.id %>">Set</button>
+              <% if (d.file_path) { %><a class="btn btn-outline btn-sm" href="/admin/compliance/<%= d.id %>/download">Download</a><% } %>
+              <button class="btn btn-outline btn-sm" data-action="comp-edit"
+                data-id="<%= d.id %>" data-category="<%= d.category_id || '' %>" data-title="<%= d.title %>"
+                data-licence="<%= d.licence_number || '' %>" data-authority="<%= d.issuing_authority || '' %>"
+                data-issue="<%= d.issue_date || '' %>" data-expiry="<%= d.expiry_date || '' %>"
+                data-status="<%= d.status %>" data-public="<%= d.is_public %>"
+                data-vnote="<%= d.verification_note || '' %>">Edit</button>
+              <form method="POST" action="/admin/compliance/<%= d.id %>/delete" data-confirm="Archive document <%= d.title %>?" style="display:inline">
+                <button class="btn btn-danger btn-sm">✕</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (!docs.length) { %><tr><td colspan="8" class="muted">No documents uploaded yet — everything stays pending until you upload the real certificates.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+  <%- include('../partials/pagination', { meta: meta, query: query }) %>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start">
+  <!-- Coverage -->
+  <div class="admin-form-card" id="coverage">
+    <h3>Coverage checklist</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Category</th><th>Documents</th><th>State</th></tr></thead>
+        <tbody>
+          <% coverage.forEach(function(c) { %>
+            <tr>
+              <td><%= c.name %></td>
+              <td><%= c.doc_count %></td>
+              <td>
+                <% if (Number(c.doc_count) > 0) { %><span class="pill pill-green">has documents</span>
+                <% } else { %><span class="pill pill-gold">pending / not uploaded</span><% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <div class="form-note">Gaps are expected until the owner uploads real licences — never fill them with invented numbers.</div>
+  </div>
+
+  <!-- Categories -->
+  <div class="admin-form-card" id="categories">
+    <h3>Add category</h3>
+    <form method="POST" action="/admin/compliance/categories/save" data-busy>
+      <div class="form-grid">
+        <div><label>Name *</label><input name="name" required maxlength="120" placeholder="FSSAI / BIS / GST…"></div>
+        <div><label>Slug *</label><input name="slug" required maxlength="140" placeholder="fssai"></div>
+        <div><label>Sort</label><input type="number" name="sort_order" value="0"></div>
+        <div class="full"><button class="btn btn-navy btn-sm">Add category</button></div>
+      </div>
+    </form>
+    <ul class="timeline" style="margin-top:0.8rem">
+      <% categories.forEach(function(c) { %>
+        <li><strong><%= c.name %></strong> <code><%= c.slug %></code></li>
+      <% }) %>
+    </ul>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

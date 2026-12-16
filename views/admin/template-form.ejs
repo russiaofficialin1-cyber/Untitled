@@ -1,0 +1,55 @@
+<%- include('partials/head', { title: title }) %>
+<%
+  var specText = typeof t !== 'undefined' && t && t.design_spec ? t.design_spec : '';
+%>
+
+<div class="admin-page-head">
+  <div>
+    <h1><%= title %></h1>
+    <p class="muted">design_spec follows the engine schema: canvas, background, border, motifs, decorativeLines, texts, images, qr, barcode.</p>
+  </div>
+  <div class="admin-head-actions"><a class="btn btn-outline btn-sm" href="/admin/templates">← Library</a></div>
+</div>
+
+<form method="POST" action="/admin/templates/save" data-busy>
+  <% if (t) { %><input type="hidden" name="id" value="<%= t.id %>"><% } %>
+
+  <div class="admin-form-card">
+    <h3>Template details</h3>
+    <div class="form-grid">
+      <div><label>Name *</label><input name="name" required maxlength="190" value="<%= t ? t.name : '' %>" placeholder="Wedding — Royal Gold"></div>
+      <div><label>Slug *</label><input name="slug" required maxlength="220" value="<%= t ? t.slug : '' %>" placeholder="wedding-royal-gold"></div>
+      <div>
+        <label>Category</label>
+        <select name="category_id">
+          <option value="">— none —</option>
+          <% categories.forEach(function(c) { %>
+            <option value="<%= c.id %>" <%= t && t.category_id === c.id ? 'selected' : '' %>><%= c.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <label>Status</label>
+        <select name="status">
+          <% ['draft','published','archived'].forEach(function(s) { %>
+            <option value="<%= s %>" <%= t ? (t.status === s ? 'selected' : '') : (s === 'draft' ? 'selected' : '') %>><%= s %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="full"><label>Description</label><input name="description" maxlength="500" value="<%= t ? t.description || '' : '' %>"></div>
+      <div><label>Sort order</label><input type="number" name="sort_order" value="<%= t ? t.sort_order : 0 %>"></div>
+      <div><label>Featured</label><select name="is_featured"><option value="0">No</option><option value="1" <%= t && t.is_featured ? 'selected' : '' %>>Yes</option></select></div>
+    </div>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Design specification (JSON)</h3>
+    <% if (formErrors && formErrors.design_spec) { %><div class="alert alert-danger"><%= formErrors.design_spec %></div><% } %>
+    <textarea name="design_spec" rows="16" required style="font-family:monospace;font-size:0.78rem;width:100%"><%= specText %></textarea>
+    <p class="form-note">Copy an existing template's JSON as a starting point. Required: a <code>canvas</code> object with width/height.</p>
+    <button class="btn btn-gold">Save template</button>
+    <a class="btn btn-outline" href="/admin/templates">Cancel</a>
+  </div>
+</form>
+
+<%- include('partials/foot') %>

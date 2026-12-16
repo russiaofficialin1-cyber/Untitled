@@ -1,0 +1,53 @@
+<%# Floating website-only support chat. Messages are stored in MySQL and
+    answered from Admin → Support Inbox. No external chat provider. %>
+<div class="kfy-support" id="kfy-support">
+  <button type="button" class="kfy-support-btn" id="kfy-support-open" aria-expanded="false" aria-controls="kfy-support-panel">
+    <span aria-hidden="true">✆</span> Support
+  </button>
+  <section class="kfy-support-panel" id="kfy-support-panel" role="dialog" aria-modal="false" aria-labelledby="kfy-support-title" hidden>
+    <header class="kfy-support-head">
+      <div>
+        <strong id="kfy-support-title">KRYOFALCON Support</strong>
+        <small id="kfy-support-hours">Website chat</small>
+      </div>
+      <button type="button" id="kfy-support-close" aria-label="Close support chat">✕</button>
+    </header>
+
+    <div class="kfy-support-body" id="kfy-support-body">
+      <p class="kfy-support-welcome" id="kfy-support-welcome">Ask us about bottle sizes, custom labels, cartons and delivery.</p>
+
+      <div id="kfy-support-start">
+        <label class="kfy-support-label">Your message *</label>
+        <textarea id="kfy-support-message" rows="3" maxlength="4000" placeholder="How can we help?"></textarea>
+        <div id="kfy-support-contact">
+          <label class="kfy-support-label">Name</label>
+          <input id="kfy-support-name" maxlength="120" autocomplete="name">
+          <div class="kfy-support-row">
+            <div><label class="kfy-support-label">Email</label><input id="kfy-support-email" type="email" maxlength="190" autocomplete="email"></div>
+            <div><label class="kfy-support-label">Phone</label><input id="kfy-support-phone" maxlength="25" autocomplete="tel"></div>
+          </div>
+          <p class="kfy-support-note">Add an email or phone so the team can reply if you close this page.</p>
+        </div>
+        <button type="button" class="btn btn-gold btn-sm" id="kfy-support-send">Start chat</button>
+        <p class="kfy-support-error" id="kfy-support-error" role="alert" hidden></p>
+      </div>
+
+      <div id="kfy-support-thread" hidden>
+        <p class="kfy-support-ticket">Ticket <strong id="kfy-support-ticket"></strong> · <span id="kfy-support-status"></span></p>
+        <div class="kfy-support-messages" id="kfy-support-messages" aria-live="polite"></div>
+        <label class="kfy-support-label">Reply</label>
+        <textarea id="kfy-support-reply" rows="2" maxlength="4000"></textarea>
+        <button type="button" class="btn btn-navy btn-sm" id="kfy-support-reply-send">Send reply</button>
+        <p class="kfy-support-error" id="kfy-support-thread-error" role="alert" hidden></p>
+      </div>
+
+      <div class="kfy-support-links">
+        <a href="/faq">FAQ</a>
+        <a href="/contact">Contact form</a>
+        <a href="/delivery-check">Check delivery</a>
+        <a href="#" id="kfy-support-call" hidden>Call support</a>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="/js/support-chat.js" defer></script>

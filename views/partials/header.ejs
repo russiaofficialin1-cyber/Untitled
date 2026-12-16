@@ -1,0 +1,52 @@
+<% if (announcement) { %>
+<div class="announcement">
+  <div class="container">
+    <strong><%= announcement.title %></strong> — <%= announcement.message %>
+    <% if (announcement.link_url) { %> <a href="<%= announcement.link_url %>">Open →</a><% } %>
+  </div>
+</div>
+<% } %>
+
+<div class="topbar">
+  <div class="container">
+    <span>✉ <a href="mailto:<%= brand.supportEmail %>"><%= brand.supportEmail %></a></span>
+    <span>
+      <% contacts.slice(0, 3).forEach(function(c) { %>
+        <% if (c.number) { %><a href="tel:<%= c.number.replace(/\s/g,'') %>" style="margin-left:14px"><%= c.label %>: <%= c.number %></a><% } %>
+      <% }) %>
+      <a href="/delivery-check" style="margin-left:14px">Check delivery</a>
+    </span>
+  </div>
+</div>
+
+<header class="site-header" id="kfy-header">
+  <div class="container">
+    <a class="brand brand-wordmark-link" href="/" aria-label="KRYOFALCON home">
+      <%- include('wordmark', { tone: 'light' }) %>
+    </a>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" data-action="nav-toggle">☰</button>
+    <nav class="nav" id="kfy-nav">
+      <% navHeader.forEach(function(item) { %>
+        <a href="<%= item.url %>" class="<%= path === item.url ? 'active' : '' %>"><%= item.label %></a>
+      <% }) %>
+      <div class="nav-cta nav-cta-mobile">
+        <% if (currentUser) { %>
+          <a class="btn btn-gold btn-sm" href="/dashboard">My Dashboard</a>
+        <% } else { %>
+          <a class="btn btn-ghost btn-sm" href="/login">Login</a>
+          <a class="btn btn-gold btn-sm" href="/register">Register</a>
+        <% } %>
+      </div>
+    </nav>
+    <%# Design Studio already has a first-class nav item, so the header CTA
+        carries only the account actions (no duplicate button). %>
+    <div class="nav-cta">
+      <% if (currentUser) { %>
+        <a class="btn btn-gold btn-sm" href="/dashboard">My Dashboard</a>
+      <% } else { %>
+        <a class="btn btn-ghost btn-sm" href="/login">Login</a>
+        <a class="btn btn-gold btn-sm" href="/register">Register</a>
+      <% } %>
+    </div>
+  </div>
+</header>

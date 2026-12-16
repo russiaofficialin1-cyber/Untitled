@@ -1,0 +1,107 @@
+<%- include('../partials/head', { title: 'Enquiry — KRYOFALCON' }) %>
+<%- include('../partials/header') %>
+
+<div class="page-hero">
+  <div class="container">
+    <h1>Send an Enquiry</h1>
+    <p>Bulk orders, distributor &amp; dealer applications, samples and general questions — we respond on business days.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container two-col">
+    <div class="card">
+      <div class="card-body">
+        <form id="enquiry-form" class="form-grid">
+          <input type="hidden" name="type" id="enqType" value="<%= typeof type !== 'undefined' ? type : 'general' %>">
+          <div class="full">
+            <label>Enquiry type</label>
+            <select name="type_display" data-sync-target="enqType">
+              <% [['general','General enquiry'],['bulk','Bulk / corporate quotation'],['distributor','Distributor enquiry'],['dealer','Dealer application'],['sample','Sample request'],['support','Support']].forEach(function(t) { %>
+                <option value="<%= t[0] %>" <%= (typeof type !== 'undefined' ? type : 'general') === t[0] ? 'selected' : '' %>><%= t[1] %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div>
+            <label>Your name *</label>
+            <input name="contact_name" required maxlength="160">
+          </div>
+          <div>
+            <label>Email *</label>
+            <input name="contact_email" type="email" required maxlength="190">
+          </div>
+          <div>
+            <label>Phone</label>
+            <input name="contact_phone" maxlength="25" placeholder="+91...">
+          </div>
+          <div>
+            <label>Company / organisation</label>
+            <input name="company" maxlength="190">
+          </div>
+          <div>
+            <label>City</label>
+            <input name="city" maxlength="120">
+          </div>
+          <div>
+            <label>PIN code</label>
+            <input name="pincode" maxlength="6" pattern="\d{6}" inputmode="numeric">
+          </div>
+          <div class="full">
+            <label>Customer category</label>
+            <select name="category">
+              <option value="">— select —</option>
+              <% (typeof categories !== 'undefined' ? categories : []).forEach(function(c) { %>
+                <option value="<%= c.slug %>"><%= c.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div>
+            <label>Quantity hint</label>
+            <input name="quantity_hint" maxlength="120" placeholder="e.g. 2,000 bottles / month">
+          </div>
+          <div class="full">
+            <label>Subject *</label>
+            <input name="subject" required maxlength="255" value="<%= typeof product !== 'undefined' && product ? 'Quotation request — ' + product.name : '' %>">
+          </div>
+          <div class="full">
+            <label>Message *</label>
+            <textarea name="message" required maxlength="6000" placeholder="Tell us about your requirements — sizes, quantities, branding, delivery location, timeline."><%= typeof product !== 'undefined' && product ? 'Please send a quotation for ' + product.name + '. Quantity, delivery PIN code and branding requirements:' : '' %></textarea>
+          </div>
+          <div class="full">
+            <button class="btn btn-gold" type="submit">Submit enquiry</button>
+            <span id="enquiry-result" style="margin-left:0.8rem"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div>
+      <div class="card"><div class="card-body">
+        <h3 class="card-title">What happens next</h3>
+        <ol class="steps">
+          <li>We acknowledge your enquiry by email with a reference number.</li>
+          <li>Our team reviews requirements and asks any clarifying questions.</li>
+          <li>You receive a written quotation — prices, freight, MOQ and timeline.</li>
+          <li>Design work begins in the Studio; nothing is produced before your approval.</li>
+          <li>Production starts after 50% advance verification.</li>
+        </ol>
+      </div></div>
+
+      <div class="card" style="margin-top:1.2rem"><div class="card-body">
+        <h3 class="card-title">Talk to us directly</h3>
+        <p><a href="mailto:<%= brand.supportEmail %>">✉ <%= brand.supportEmail %></a></p>
+        <% contacts.forEach(function(c) { %>
+          <% if (c.number) { %>
+            <p style="margin:0.3rem 0"><strong><%= c.label %>:</strong>
+              <a href="tel:<%= c.number.replace(/\s/g,'') %>"><%= c.number %></a>
+              <% if (c.whatsapp) { %><a href="https://wa.me/<%= c.whatsapp.replace(/\D/g,'') %>" target="_blank" rel="noopener" class="pill pill-green" style="margin-left:6px">WhatsApp</a><% } %>
+            </p>
+          <% } %>
+        <% }) %>
+        <p class="form-note">All contact numbers above are managed live from the admin panel.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,104 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Edit page</h1>
+    <p class="muted">/ <code><%= page.slug %></code> · status <span class="pill pill-ice"><%= page.status %></span></p>
+  </div>
+  <div class="admin-head-actions">
+    <% if (page.status === 'published') { %><a class="btn btn-outline btn-sm" href="/p/<%= page.slug %>" target="_blank">View live ↗</a><% } %>
+    <a class="btn btn-outline btn-sm" href="/admin/cms">← All pages</a>
+  </div>
+</div>
+
+<form method="POST" action="/admin/cms/save" data-busy>
+  <input type="hidden" name="id" value="<%= page.id %>">
+  <div class="grid grid-2" style="gap:1.2rem;align-items:start">
+    <div class="admin-form-card">
+      <h3>Content</h3>
+      <div class="form-grid">
+        <div class="full"><label>Title *</label><input name="title" value="<%= page.title %>" required maxlength="190"></div>
+        <div><label>Slug *</label><input name="slug" value="<%= page.slug %>" required maxlength="220"></div>
+        <div>
+          <label>Template</label>
+          <select name="template">
+            <% ['cms','landing','legal','list'].forEach(function(t) { %>
+              <option value="<%= t %>" <%= page.template === t ? 'selected' : '' %>><%= t %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="full"><label>Summary</label><input name="summary" value="<%= page.summary || '' %>" maxlength="400"></div>
+        <div class="full"><label>Hero title</label><input name="hero_title" value="<%= page.hero_title || '' %>" maxlength="190"></div>
+        <div class="full"><label>Hero subtitle</label><input name="hero_subtitle" value="<%= page.hero_subtitle || '' %>" maxlength="400"></div>
+        <div class="full"><label>Body content (HTML allowed, admin-authored)</label>
+          <textarea name="content" rows="14" maxlength="200000"><%= page.content || '' %></textarea></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="admin-form-card">
+        <h3>SEO</h3>
+        <div class="form-grid">
+          <div class="full"><label>Meta title</label><input name="meta_title" value="<%= page.meta_title || '' %>" maxlength="190"></div>
+          <div class="full"><label>Meta description</label><textarea name="meta_description" rows="2" maxlength="300"><%= page.meta_description || '' %></textarea></div>
+          <div class="full"><label>Meta keywords</label><input name="meta_keywords" value="<%= page.meta_keywords || '' %>" maxlength="300"></div>
+        </div>
+      </div>
+
+      <div class="admin-form-card">
+        <h3>Publishing</h3>
+        <div class="form-grid">
+          <div>
+            <label>Status</label>
+            <select name="status">
+              <% ['published','draft','scheduled'].forEach(function(s) { %>
+                <option value="<%= s %>" <%= page.status === s ? 'selected' : '' %>><%= s %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div><label>Sort order</label><input type="number" name="sort_order" value="<%= page.sort_order || 0 %>"></div>
+          <div><label>Publish from</label><input type="datetime-local" name="publish_at"
+            value="<%= page.publish_at ? String(page.publish_at).slice(0, 16).replace(' ', 'T') : '' %>"></div>
+          <div><label>Unpublish at</label><input type="datetime-local" name="unpublish_at"
+            value="<%= page.unpublish_at ? String(page.unpublish_at).slice(0, 16).replace(' ', 'T') : '' %>"></div>
+          <div><label><input type="checkbox" name="show_in_footer" value="1" <%= page.show_in_footer ? 'checked' : '' %>> Show in footer</label></div>
+          <div><label><input type="checkbox" name="show_in_sitemap" value="1" <%= page.show_in_sitemap ? 'checked' : '' %>> Include in sitemap</label></div>
+          <div class="full"><button class="btn btn-gold">Save page</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<!-- Sections -->
+<div class="admin-form-card">
+  <h3>Page sections <small class="muted">(reusable content blocks)</small></h3>
+  <% if (!sections.length) { %><p class="muted">No sections yet.</p><% } %>
+  <% sections.forEach(function(s) { %>
+    <div class="list-row">
+      <div>
+        <strong><code><%= s.key_name %></code></strong> — <%= s.title || 'Untitled' %>
+        <span class="pill <%= s.is_active ? 'pill-green' : 'pill-grey' %>"><%= s.is_active ? 'on' : 'off' %></span>
+        <br><small class="muted"><%= (s.subtitle || s.body || '').slice(0, 90) %></small>
+      </div>
+      <form method="POST" action="/admin/cms/sections/<%= s.id %>/delete" data-confirm="Delete this section?" style="display:inline">
+        <button class="btn btn-danger btn-sm">✕</button>
+      </form>
+    </div>
+  <% }) %>
+
+  <h3 style="margin-top:1rem">Add section</h3>
+  <form method="POST" action="/admin/cms/<%= page.id %>/sections" data-busy>
+    <div class="form-grid" style="max-width:820px">
+      <div><label>Key name *</label><input name="key_name" required maxlength="80" placeholder="why_choose_us"></div>
+      <div><label>Title</label><input name="title" maxlength="190"></div>
+      <div class="full"><label>Subtitle</label><input name="subtitle" maxlength="400"></div>
+      <div class="full"><label>Body</label><textarea name="body" rows="3" maxlength="100000"></textarea></div>
+      <div><label>Sort</label><input type="number" name="sort_order" value="0"></div>
+      <div><label><input type="checkbox" name="is_active" value="1" checked> Active</label></div>
+      <div class="full"><button class="btn btn-navy btn-sm">Add section</button></div>
+    </div>
+  </form>
+</div>
+
+<%- include('partials/foot') %>

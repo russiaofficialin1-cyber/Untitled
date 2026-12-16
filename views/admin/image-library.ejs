@@ -1,0 +1,103 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Image Library</h1>
+    <p class="muted">One place for every website image. Images in use cannot be deleted — replace them safely.</p>
+  </div>
+</div>
+
+<div class="admin-form-card">
+  <h3>Upload image</h3>
+  <form method="POST" action="/admin/image-library/upload" enctype="multipart/form-data" data-busy>
+    <div class="form-grid" style="max-width:980px">
+      <div><label>Image file *</label><input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif" required></div>
+      <div>
+        <label>Category</label>
+        <select name="category">
+          <% categories.forEach(function (c) { %><option value="<%= c %>"><%= c.replace(/-/g, ' ') %></option><% }) %>
+        </select>
+      </div>
+      <div><label>Title</label><input name="title" maxlength="190" placeholder="e.g. 1L bottle — studio front"></div>
+      <div><label>Alt text</label><input name="alt_text" maxlength="190" placeholder="Describe the image for accessibility"></div>
+      <div class="full"><label>Description</label><input name="description" maxlength="500"></div>
+      <div><label>Sort order</label><input type="number" name="sort_order" value="0"></div>
+      <div><label>Visible</label><select name="is_active"><option value="1">yes</option><option value="0">hidden</option></select></div>
+      <div class="full"><button class="btn btn-gold">Upload to library</button></div>
+    </div>
+  </form>
+</div>
+
+<div class="filter-bar" style="margin-top:1.2rem">
+  <form method="GET" action="/admin/image-library" style="display:flex;gap:0.6rem;align-items:flex-end;flex-wrap:wrap">
+    <div class="field"><label>Search</label><input name="q" value="<%= query.q || '' %>" placeholder="title, file name, description"></div>
+    <div class="field">
+      <label>Category</label>
+      <select name="category">
+        <option value="">all</option>
+        <% categories.forEach(function (c) { %>
+          <option value="<%= c %>" <%= query.category === c ? 'selected' : '' %>><%= c.replace(/-/g, ' ') %></option>
+        <% }) %>
+      </select>
+    </div>
+    <button class="btn btn-navy btn-sm">Filter</button>
+    <a class="btn btn-outline btn-sm" href="/admin/image-library">Reset</a>
+  </form>
+</div>
+
+<div class="grid grid-3" style="gap:1rem;margin-top:1.2rem;align-items:start">
+  <% items.forEach(function (img) { %>
+    <div class="admin-form-card">
+      <div style="background:#0b1524;border-radius:10px;padding:0.6rem;display:grid;place-items:center;min-height:170px">
+        <img src="/<%= img.file_path %>" alt="<%= img.alt_text || img.title || '' %>" loading="lazy"
+             style="max-width:100%;max-height:220px;object-fit:contain">
+      </div>
+      <p style="margin:0.7rem 0 0.2rem"><strong><%= img.title || img.original_name %></strong></p>
+      <small class="muted"><%= img.category.replace(/-/g, ' ') %> · <%= Math.round((img.size_bytes || 0) / 1024) %> KB · <%= fmtDate(img.created_at) %></small>
+      <div style="margin-top:0.4rem">
+        <% if (img.usage && img.usage.length) { %>
+          <% img.usage.forEach(function (u) { %><span class="pill pill-gold"><%= u.label %> ×<%= u.count %></span> <% }) %>
+        <% } else { %>
+          <span class="pill pill-grey">unused</span>
+        <% } %>
+        <% if (!img.is_active) { %><span class="pill pill-red">hidden</span><% } %>
+      </div>
+
+      <details style="margin-top:0.7rem">
+        <summary class="muted">Edit details</summary>
+        <form method="POST" action="/admin/image-library/<%= img.id %>/update" style="margin-top:0.5rem">
+          <label>Title</label><input name="title" value="<%= img.title || '' %>" maxlength="190">
+          <label>Alt text</label><input name="alt_text" value="<%= img.alt_text || '' %>" maxlength="190">
+          <label>Description</label><input name="description" value="<%= img.description || '' %>" maxlength="500">
+          <label>Category</label>
+          <select name="category">
+            <% categories.forEach(function (c) { %><option value="<%= c %>" <%= img.category === c ? 'selected' : '' %>><%= c.replace(/-/g, ' ') %></option><% }) %>
+          </select>
+          <div style="display:flex;gap:0.5rem">
+            <div style="flex:1"><label>Sort</label><input type="number" name="sort_order" value="<%= img.sort_order %>"></div>
+            <div style="flex:1"><label>Visible</label><select name="is_active"><option value="1" <%= img.is_active ? 'selected' : '' %>>yes</option><option value="0" <%= !img.is_active ? 'selected' : '' %>>hidden</option></select></div>
+          </div>
+          <button class="btn btn-navy btn-sm" style="margin-top:0.5rem">Save details</button>
+        </form>
+      </details>
+
+      <details style="margin-top:0.5rem">
+        <summary class="muted">Replace image</summary>
+        <form method="POST" action="/admin/image-library/<%= img.id %>/replace" enctype="multipart/form-data" data-busy style="margin-top:0.5rem">
+          <input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif" required>
+          <p class="form-note">Website sections that use this image will point to the new file.</p>
+          <button class="btn btn-gold btn-sm">Replace</button>
+        </form>
+      </details>
+
+      <form method="POST" action="/admin/image-library/<%= img.id %>/delete" data-confirm="Delete this image? This cannot be undone." style="margin-top:0.5rem">
+        <button class="btn btn-danger btn-sm">Delete</button>
+      </form>
+    </div>
+  <% }) %>
+  <% if (!items.length) { %><p class="muted">No images yet — upload the first one above.</p><% } %>
+</div>
+
+<%- include('../partials/pagination', { meta: meta, query: query }) %>
+
+<%- include('partials/foot') %>

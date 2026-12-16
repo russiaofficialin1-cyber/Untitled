@@ -1,0 +1,344 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Settings</h1>
+    <p class="muted">Brand, email, payments, design, delivery, SEO, support, policies, compliance and backups.</p>
+  </div>
+</div>
+
+<%
+  var groups = [
+    ['site_brand', 'Brand'],
+    ['email_config', 'Email'],
+    ['payment_config', 'Payments'],
+    ['design_config', 'Design & labels'],
+    ['delivery_config', 'Delivery'],
+    ['seo_defaults', 'SEO'],
+    ['support_config', 'Support'],
+    ['order_policy', 'Order policy'],
+    ['compliance_info', 'Compliance'],
+    ['backup_config', 'Backups'],
+  ];
+  var active = query.group || 'site_brand';
+  function gv(g, k, d) { var o = values[g] || {}; return o[k] === undefined || o[k] === null ? (d || '') : o[k]; }
+%>
+
+<div class="admin-tabs">
+  <% groups.forEach(function(g) { %>
+    <a href="/admin/settings?group=<%= g[0] %>" class="<%= active === g[0] ? 'active' : '' %>"><%= g[1] %></a>
+  <% }) %>
+</div>
+
+<% if (active === 'site_brand') { %>
+<div class="admin-form-card">
+  <h3>Brand</h3>
+  <form method="POST" action="/admin/settings/site_brand" data-busy>
+    <div class="form-grid" style="max-width:860px">
+      <div><label>Brand name</label><input name="name" value="<%= gv('site_brand','name') %>"></div>
+      <div><label>Tagline</label><input name="tagline" value="<%= gv('site_brand','tagline') %>"></div>
+      <div><label>Support email</label><input type="email" name="supportEmail" value="<%= gv('site_brand','supportEmail') %>"></div>
+      <div><label>Website</label><input name="website" value="<%= gv('site_brand','website') %>"></div>
+      <div><label>Currency</label><input name="currency" value="<%= gv('site_brand','currency','INR') %>"></div>
+
+      <div class="full"><h4 style="margin:0.6rem 0 0.2rem">Official logo</h4>
+        <p class="form-note">The official logo file <code>KRYOFALCON-OFFICIAL-LOGO.png.jpeg</code> has not been supplied in the project yet.
+          The site currently shows a plain text wordmark. The old falcon/rooster emblems and temporary SVG logos were removed.</p>
+      </div>
+
+      <div class="full"><h4 style="margin:0.9rem 0 0.2rem">Homepage hero</h4>
+        <p class="form-note">Empty fields fall back to the built-in headline and bottle artwork.</p></div>
+      <div><label>Hero eyebrow</label><input name="heroEyebrow" value="<%= gv('site_brand','heroEyebrow','Premium Packaged Drinking Water') %>"></div>
+      <div><label>Hero headline</label><input name="heroHeadline" value="<%= gv('site_brand','heroHeadline','Pure water. Distinctive identity.') %>"></div>
+      <div class="full"><label>Hero supporting text</label>
+        <textarea name="heroText" rows="3"><%= gv('site_brand','heroText','Premium packaged drinking water and customised bottle branding for businesses, institutions, hospitality and special occasions — in 200 ml, 250 ml, 500 ml, 750 ml and 1 litre PET bottles, designed and supplied from Aligarh.') %></textarea></div>
+      <div><label>Hero image</label>
+        <input name="heroImagePath" value="<%= gv('site_brand','heroImagePath','/media/carousel/KRYOFALCON-STUDIO-PRODUCT-SHOOT-02.png.jpeg') %>" list="brand-assets">
+        <p class="form-note"><img src="<%= gv('site_brand','heroImagePath','/media/carousel/KRYOFALCON-STUDIO-PRODUCT-SHOOT-02.png.jpeg') %>" alt="" style="height:90px;margin-top:6px"></p>
+      </div>
+      <div><label>Hero image alt text</label>
+        <input name="heroImageAlt" value="<%= gv('site_brand','heroImageAlt','KRYOFALCON 200 ml, 250 ml, 500 ml, 750 ml and 1 litre clear PET bottles') %>"></div>
+
+      <div class="full"><h4 style="margin:0.9rem 0 0.2rem">Homepage intro</h4>
+        <p class="form-note">The KRYOFALCON cinematic film plays full-screen when a visitor opens the homepage, then hands over to the site.
+          Hinglish: Homepage khulte hi cinematic video chalti hai, phir website khul jaati hai.</p></div>
+      <div><label><input type="checkbox" name="introEnabled" style="width:auto;margin-right:6px"
+        <%= gv('site_brand','introEnabled', true) === false ? '' : 'checked' %>> Play the homepage intro</label>
+        <p class="form-note">Master switch. Off = the homepage opens directly. Hinglish: Intro band karo to homepage seedha khulega.</p></div>
+      <div><label><input type="checkbox" name="introVideoEnabled" style="width:auto;margin-right:6px"
+        <%= gv('site_brand','introVideoEnabled', true) === false ? '' : 'checked' %>> Play the cinematic video</label>
+        <p class="form-note">On = the approved film. Off = the fallback animation below. Hinglish: Video band karo to neeche wala animation chalega.</p></div>
+      <div><label>When to play</label>
+        <select name="introPlayback">
+          <option value="session" <%= gv('site_brand','introPlayback','session') === 'session' ? 'selected' : '' %>>Once per browser session (recommended)</option>
+          <option value="browser" <%= gv('site_brand','introPlayback','session') === 'browser' ? 'selected' : '' %>>Once per visitor, then never again</option>
+          <option value="always" <%= gv('site_brand','introPlayback','session') === 'always' ? 'selected' : '' %>>Every homepage visit</option>
+        </select>
+        <p class="form-note">Hinglish: Intro kab-kab chale.</p></div>
+      <div><label>Video file</label>
+        <input name="introVideoPath" value="<%= gv('site_brand','introVideoPath','/media/video/kryofalcon-cinematic-intro-10s.mp4') %>" list="brand-videos">
+        <p class="form-note">MP4 (H.264) or WebM. Hinglish: Intro video ka path.</p></div>
+      <div><label>Poster image</label>
+        <input name="introPosterPath" value="<%= gv('site_brand','introPosterPath','/media/video/kryofalcon-intro-poster.jpg') %>" list="brand-assets">
+        <p class="form-note">Shown while the video loads. Hinglish: Video load hone tak dikhne wali image.</p></div>
+      <div><label>Preview</label>
+        <p class="form-note" style="margin:0 0 .4rem">Save first, then <a href="/?intro_preview=1" target="_blank" rel="noopener">play the intro in a new tab</a> (plays even when switched off, and never records the visit).</p>
+        <p class="form-note">Hinglish: Save karke preview link kholo.</p></div>
+
+      <div class="full"><h4 style="margin:0.9rem 0 0.2rem">Fallback animation</h4>
+        <p class="form-note">Used when the video is switched off, blocked by the browser or cannot load: light trail, water ripple and bottle reveal.
+          Hinglish: Video na chale to yeh animation chalti hai.</p></div>
+      <div><label>Total time on screen (seconds)</label>
+        <input type="number" name="introDuration" min="4" max="14" step="0.5"
+          value="<%= gv('site_brand','introDuration', 6.6) %>">
+        <p class="form-note">How long the intro stays before the page appears (4–14 s). The default 6.6 s matches the full sequence.
+          Hinglish: Intro kitni der screen par rahega.</p></div>
+      <div><label>Animation speed</label>
+        <select name="introSpeed">
+          <option value="0.75" <%= Number(gv('site_brand','introSpeed', 1)) === 0.75 ? 'selected' : '' %>>0.75× — slower, more cinematic</option>
+          <option value="1" <%= Number(gv('site_brand','introSpeed', 1)) === 1 ? 'selected' : '' %>>1× — standard</option>
+          <option value="1.25" <%= Number(gv('site_brand','introSpeed', 1)) === 1.25 ? 'selected' : '' %>>1.25× — brisk</option>
+          <option value="1.5" <%= Number(gv('site_brand','introSpeed', 1)) === 1.5 ? 'selected' : '' %>>1.5× — fastest</option>
+        </select>
+        <p class="form-note">Scales the intro animation, splash and reveal inside the time above. Hinglish: Animation ki speed.</p></div>
+      <div><label>Bottle artwork</label>
+        <input name="introBottlePath" value="<%= gv('site_brand','introBottlePath','/img/products/bottle-500ml.svg') %>" list="brand-assets">
+        <p class="form-note">Bottle that rises from the water. Hinglish: Paani se nikalne wali bottle ki image.</p></div>
+      <div><label>Backdrop</label>
+        <select name="introTheme">
+          <option value="navy" <%= gv('site_brand','introTheme','navy') === 'navy' ? 'selected' : '' %>>Signature navy</option>
+          <option value="ink" <%= gv('site_brand','introTheme','navy') === 'ink' ? 'selected' : '' %>>Deep ink</option>
+          <option value="gold" <%= gv('site_brand','introTheme','navy') === 'gold' ? 'selected' : '' %>>Warm gold</option>
+        </select>
+        <p class="form-note">Background glow behind the falcon. Hinglish: Intro ka background.</p></div>
+      <div><label><input type="checkbox" name="introWater" style="width:auto;margin-right:6px"
+        <%= gv('site_brand','introWater', true) === false ? '' : 'checked' %>> Water ripple and splash</label>
+        <p class="form-note">Uncheck for a falcon-only intro with no water effects. Hinglish: Paani ki lehrein band karne ke liye.</p></div>
+
+      <datalist id="brand-assets">
+        <option value="/media/carousel/KRYOFALCON-STUDIO-PRODUCT-SHOOT-02.png.jpeg"></option>
+        <option value="/media/products/KRYOFALCON-PRODUCT-BOTTLE-200ML.jpg"></option>
+        <option value="/media/products/KRYOFALCON-PRODUCT-BOTTLE-250ML.jpg"></option>
+        <option value="/media/products/KRYOFALCON-PRODUCT-BOTTLE-500ML.jpg"></option>
+        <option value="/media/products/KRYOFALCON-PRODUCT-BOTTLE-750ML.jpg"></option>
+        <option value="/media/carousel/KRYOFALCON-PRODUCT-BOTTLE-1L.png.jpeg"></option>
+        <option value="/img/brand/bottle-reference-front.jpeg"></option>
+        <option value="/img/brand/bottle-reference-side.jpeg"></option>
+        <option value="/media/video/kryofalcon-intro-poster.jpg"></option>
+        <option value="/img/products/bottle-family.svg"></option>
+        <option value="/img/products/bottle-hero-dark.svg"></option>
+        <option value="/img/products/label-detail.svg"></option>
+        <option value="/img/products/bottle-250ml.svg"></option>
+        <option value="/img/products/bottle-500ml.svg"></option>
+        <option value="/img/products/bottle-1litre.svg"></option>
+      </datalist>
+      <datalist id="brand-videos">
+        <option value="/media/video/kryofalcon-cinematic-intro-10s.mp4"></option>
+      </datalist>
+
+      <div class="full"><button class="btn btn-gold">Save brand settings</button></div>
+    </div>
+  </form>
+
+  <div class="form-grid" style="max-width:860px;margin-top:1.2rem">
+    <div class="full"><h4 style="margin:0.2rem 0">Replace the intro video</h4>
+      <p class="form-note">Upload MP4 (H.264) or WebM, up to <%= Math.round(5) %> MB. The file is stored privately and its path is written to the video setting automatically.
+        Hinglish: Nayi intro video upload karo — path apne aap set ho jayega.</p></div>
+    <div>
+      <form method="POST" action="/admin/settings/intro-video" enctype="multipart/form-data" data-busy>
+        <label>Video file (MP4 / WebM)</label>
+        <input type="file" name="video" accept="video/mp4,video/webm" required>
+        <p style="margin-top:.5rem"><button class="btn btn-outline btn-sm">Upload video</button></p>
+      </form>
+    </div>
+    <div>
+      <form method="POST" action="/admin/settings/intro-poster" enctype="multipart/form-data" data-busy>
+        <label>Poster image (PNG / JPEG / WEBP)</label>
+        <input type="file" name="poster" accept="image/png,image/jpeg,image/webp" required>
+        <p style="margin-top:.5rem"><button class="btn btn-outline btn-sm">Upload poster</button></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<% } else if (active === 'email_config') { %>
+<div class="admin-form-card">
+  <h3>Email provider</h3>
+  <div class="alert alert-info"><strong>log</strong> mode records messages under Logs → Email (great for development). Switch to <strong>smtp</strong> to send real mail — no credentials are ever stored in source code.</div>
+  <form method="POST" action="/admin/settings/email_config" data-busy>
+    <div class="form-grid" style="max-width:860px">
+      <div>
+        <label>Provider</label>
+        <select name="provider">
+          <option value="log" <%= gv('email_config','provider') === 'log' ? 'selected' : '' %>>log (development)</option>
+          <option value="smtp" <%= gv('email_config','provider') === 'smtp' ? 'selected' : '' %>>smtp</option>
+        </select>
+      </div>
+      <div><label>SMTP host</label><input name="host" value="<%= gv('email_config','host') %>"></div>
+      <div><label>Port</label><input type="number" name="port" value="<%= gv('email_config','port','587') %>"></div>
+      <div><label>Secure (TLS)</label>
+        <select name="secure"><option value="false" <%= !gv('email_config','secure') ? 'selected' : '' %>>false</option><option value="true" <%= gv('email_config','secure') ? 'selected' : '' %>>true</option></select>
+      </div>
+      <div><label>Username</label><input name="user" value="<%= gv('email_config','user') %>" autocomplete="off"></div>
+      <div><label>From</label><input name="from" value="<%= gv('email_config','from') %>"></div>
+      <div class="full"><label>SMTP password <small class="muted">(stored encrypted — leave blank to keep current)</small></label>
+        <input type="password" name="smtpPass" autocomplete="new-password"></div>
+      <div class="full" style="display:flex;gap:0.6rem">
+        <button class="btn btn-gold">Save email settings</button>
+        <button type="button" class="btn btn-outline" data-action="email-test">Send test email</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<% } else if (active === 'payment_config') { %>
+<div class="admin-form-card">
+  <h3>Payment gateway <span class="pill pill-red">inactive</span></h3>
+  <div class="alert alert-warning">No gateway is active. PayPal credentials can be entered here later, but activation requires the owner's explicit approval — this switch stays off until then. Payment verification is manual (upload proof → admin verifies).</div>
+  <form method="POST" action="/admin/settings/payment_config" data-busy>
+    <div class="form-grid" style="max-width:860px">
+      <div>
+        <label>Mode</label>
+        <select name="mode">
+          <option value="sandbox" <%= gv('payment_config','mode') === 'sandbox' ? 'selected' : '' %>>sandbox</option>
+          <option value="live" <%= gv('payment_config','mode') === 'live' ? 'selected' : '' %>>live</option>
+        </select>
+      </div>
+      <div><label>Client ID</label><input name="clientId" value="<%= gv('payment_config','clientId') %>" autocomplete="off"></div>
+      <div><label>Webhook ID</label><input name="webhookId" value="<%= gv('payment_config','webhookId') %>"></div>
+      <div class="full"><label>Client secret <small class="muted">(stored encrypted — leave blank to keep current)</small></label>
+        <input type="password" name="clientSecret" autocomplete="new-password"></div>
+      <div class="full"><button class="btn btn-gold">Save gateway config</button></div>
+    </div>
+  </form>
+  <div class="form-note"><%= gv('payment_config','note') %></div>
+</div>
+
+<% } else if (active === 'design_config') { %>
+<div class="admin-form-card">
+  <h3>Label dimensions &amp; design rules</h3>
+  <div class="alert alert-warning">Enter actual print dimensions (mm) only when supplied by the manufacturer/printer — do not invent them. Empty = print-ready export uses design resolution with a note.</div>
+  <form method="POST" action="/admin/settings/design_config" data-busy>
+    <div class="form-grid" style="max-width:860px">
+      <div><label>250 ml label width (mm)</label><input type="number" step="0.1" name="labelWidth250" value="<%= gv('design_config','labelWidth250') %>"></div>
+      <div><label>250 ml label height (mm)</label><input type="number" step="0.1" name="labelHeight250" value="<%= gv('design_config','labelHeight250') %>"></div>
+      <div><label>500 ml label width (mm)</label><input type="number" step="0.1" name="labelWidth500" value="<%= gv('design_config','labelWidth500') %>"></div>
+      <div><label>500 ml label height (mm)</label><input type="number" step="0.1" name="labelHeight500" value="<%= gv('design_config','labelHeight500') %>"></div>
+      <div><label>1 L label width (mm)</label><input type="number" step="0.1" name="labelWidth1000" value="<%= gv('design_config','labelWidth1000') %>"></div>
+      <div><label>1 L label height (mm)</label><input type="number" step="0.1" name="labelHeight1000" value="<%= gv('design_config','labelHeight1000') %>"></div>
+      <div class="full"><label><input type="checkbox" name="autoApprove" <%= gv('design_config','autoApprove') ? 'checked' : '' %>> Auto-approve submitted designs (off = admin review required)</label></div>
+      <div class="full"><button class="btn btn-gold">Save design settings</button></div>
+    </div>
+  </form>
+  <div class="form-note"><%= gv('design_config','note') %></div>
+</div>
+
+<% } else if (active === 'delivery_config') { %>
+<div class="admin-form-card">
+  <h3>Delivery configuration</h3>
+  <form method="POST" action="/admin/settings/delivery_config" data-busy>
+    <div class="form-grid" style="max-width:860px">
+      <div><label>Hub city</label><input name="hubCity" value="<%= gv('delivery_config','hubCity','Aligarh') %>"></div>
+      <div><label>Reference radius (km)</label><input type="number" name="referenceRadiusKm" value="<%= gv('delivery_config','referenceRadiusKm','150') %>"></div>
+      <div>
+        <label>Seed rates are placeholders</label>
+        <select name="ratesArePlaceholder">
+          <option value="true" <%= String(gv('delivery_config','ratesArePlaceholder','true')) === 'true' ? 'selected' : '' %>>true</option>
+          <option value="false" <%= String(gv('delivery_config','ratesArePlaceholder')) === 'false' ? 'selected' : '' %>>false</option>
+        </select>
+      </div>
+      <div class="full"><label>Note</label><input name="note" value="<%= gv('delivery_config','note') %>"></div>
+      <div class="full"><button class="btn btn-gold">Save delivery settings</button></div>
+    </div>
+  </form>
+  <div class="form-note">Rates, zones and PIN codes are edited in <a href="/admin/delivery">Delivery &amp; Dispatch</a>.</div>
+</div>
+
+<% } else if (active === 'seo_defaults') { %>
+<div class="admin-form-card">
+  <h3>SEO defaults</h3>
+  <form method="POST" action="/admin/settings/seo_defaults" data-busy>
+    <div class="form-grid" style="max-width:860px">
+      <div><label>Site name</label><input name="siteName" value="<%= gv('seo_defaults','siteName') %>"></div>
+      <div><label>Twitter/X card handle</label><input name="twitterCard" value="<%= gv('seo_defaults','twitterCard') %>"></div>
+      <div class="full"><label>Default title</label><input name="defaultTitle" value="<%= gv('seo_defaults','defaultTitle') %>"></div>
+      <div class="full"><label>Default description</label><textarea name="defaultDescription" rows="3"><%= gv('seo_defaults','defaultDescription') %></textarea></div>
+      <div class="full"><button class="btn btn-gold">Save SEO defaults</button></div>
+    </div>
+  </form>
+  <div class="form-note">Per-page titles and descriptions are set in <a href="/admin/cms">Website Pages &amp; SEO</a>. Sitemap: <a href="/sitemap.xml" target="_blank">/sitemap.xml</a>.</div>
+</div>
+
+<% } else if (active === 'support_config') { %>
+<div class="admin-form-card">
+  <h3>Support channels</h3>
+  <div class="alert alert-info">Phone numbers shown on the website come from <a href="/admin/cms-content#contacts">Contact numbers</a> — never hardcoded. These settings only configure support behaviour.</div>
+  <form method="POST" action="/admin/settings/support_config" data-busy>
+    <div class="form-grid" style="max-width:860px">
+      <div><label>WhatsApp number</label><input name="whatsappNumber" value="<%= gv('support_config','whatsappNumber') %>"></div>
+      <div><label>Sales number</label><input name="salesNumber" value="<%= gv('support_config','salesNumber') %>"></div>
+      <div><label>Support number</label><input name="supportNumber" value="<%= gv('support_config','supportNumber') %>"></div>
+      <div>
+        <label>Callback requests</label>
+        <select name="callbackEnabled">
+          <option value="true" <%= String(gv('support_config','callbackEnabled','true')) === 'true' ? 'selected' : '' %>>enabled</option>
+          <option value="false" <%= String(gv('support_config','callbackEnabled')) === 'false' ? 'selected' : '' %>>disabled</option>
+        </select>
+      </div>
+      <div><label>Chatbot</label><input value="disabled (policy: no chatbot)" disabled></div>
+        <input type="hidden" name="chatbotEnabled" value="false">
+      <div class="full"><label>Note</label><input name="note" value="<%= gv('support_config','note') %>"></div>
+      <div class="full"><button class="btn btn-gold">Save support settings</button></div>
+    </div>
+  </form>
+</div>
+
+<% } else if (active === 'order_policy') { %>
+<div class="admin-form-card">
+  <h3>Order &amp; commercial policy</h3>
+  <div class="alert alert-warning"><strong>Fixed rules:</strong> 50% advance, manual payment verification, production only after approved design + accepted quotation + verified advance. These cannot be changed from the UI.</div>
+  <form method="POST" action="/admin/settings/order_policy" data-busy>
+    <div class="form-grid" style="max-width:860px">
+      <div class="full"><label>Cancellation note (shown to customers)</label>
+        <textarea name="cancellationNote" rows="4"><%= gv('order_policy','cancellationNote') %></textarea></div>
+      <div class="full"><button class="btn btn-gold">Save policy</button></div>
+    </div>
+  </form>
+  <div class="form-note">Advance percent: <strong><%= gv('order_policy','advancePercent','50') %>%</strong> · manual verification: <strong><%= gv('order_policy','manualPaymentVerification') ? 'on' : 'on' %></strong></div>
+</div>
+
+<% } else if (active === 'compliance_info') { %>
+<div class="admin-form-card">
+  <h3>Compliance information</h3>
+  <div class="alert alert-warning">All licence fields stay empty until the real certificates exist. Nothing here is ever auto-filled or displayed as a claim.</div>
+  <form method="POST" action="/admin/settings/compliance_info" data-busy>
+    <div class="form-grid" style="max-width:860px">
+      <div><label>FSSAI number</label><input name="fssaiNumber" value="<%= gv('compliance_info','fssaiNumber') %>" placeholder="not yet held / not uploaded"></div>
+      <div><label>BIS number</label><input name="bisNumber" value="<%= gv('compliance_info','bisNumber') %>"></div>
+      <div><label>GSTIN</label><input name="gstin" value="<%= gv('compliance_info','gstin') %>"></div>
+      <div><label>IEC</label><input name="iec" value="<%= gv('compliance_info','iec') %>"></div>
+      <div><label>Udyam</label><input name="udyam" value="<%= gv('compliance_info','udyam') %>"></div>
+      <div><label>Manufacturer name</label><input name="manufacturerName" value="<%= gv('compliance_info','manufacturerName') %>"></div>
+      <div class="full"><label>Manufacturer address</label><input name="manufacturerAddress" value="<%= gv('compliance_info','manufacturerAddress') %>"></div>
+      <div class="full"><label>Note</label><input name="note" value="<%= gv('compliance_info','note') %>"></div>
+      <div class="full"><button class="btn btn-gold">Save compliance info</button></div>
+    </div>
+  </form>
+  <div class="form-note">Documents themselves are managed in <a href="/admin/compliance">Licenses &amp; Compliance Documents</a>.</div>
+</div>
+
+<% } else if (active === 'backup_config') { %>
+<div class="admin-form-card">
+  <h3>Backup retention</h3>
+  <form method="POST" action="/admin/settings/backup_config" data-busy>
+    <input type="hidden" name="lastRunAt" value="<%= gv('backup_config','lastRunAt') %>">
+    <div class="form-grid" style="max-width:700px">
+      <div><label>Retention (days)</label><input type="number" name="retentionDays" min="1" value="<%= gv('backup_config','retentionDays','30') %>"></div>
+      <div class="full"><button class="btn btn-gold">Save retention</button></div>
+    </div>
+  </form>
+  <div class="form-note">Last run: <%= gv('backup_config','lastRunAt') || 'never' %> · run backups in <a href="/admin/backups">Backups</a> or <code>KRYOFALCON_BACKUP.bat</code>.</div>
+</div>
+<% } %>
+
+<%- include('partials/foot') %>

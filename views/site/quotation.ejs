@@ -1,0 +1,46 @@
+<%- include('../partials/head', { title: title }) %>
+<%- include('../partials/header') %>
+
+<div class="page-hero">
+  <div class="container">
+    <h1>Instant Quotation</h1>
+    <p>Choose a bottle size and cartons. The estimate uses the prices, carton sizes and freight rates your Admin has configured.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container two-col">
+    <div class="card"><div class="card-body">
+      <h2 style="font-size:1.3rem">Build your quote</h2>
+      <div class="form-grid">
+        <div>
+          <label>Bottle size *</label>
+          <select id="q-size">
+            <% sizes.forEach(function (s) { %>
+              <option value="<%= s.id %>" <%= s.bottles_per_carton ? '' : 'data-pending="1"' %>><%= s.name %><%= s.bottles_per_carton ? ' — ' + s.bottles_per_carton + '/carton' : ' — carton pending' %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div><label>Cartons *</label><input id="q-cartons" type="number" min="1" step="1" value="<%= config.min_cartons || '' %>"></div>
+        <div><label>Delivery PIN code *</label><input id="q-pin" inputmode="numeric" maxlength="6" pattern="\d{6}" placeholder="e.g. 202001"></div>
+        <div><label>Label</label>
+          <select id="q-label"><option value="plain">Plain KRYOFALCON label</option><option value="custom">My custom label</option></select>
+        </div>
+        <div class="full"><label>Notes (optional)</label><input id="q-notes" maxlength="1000"></div>
+        <div class="full"><button type="button" class="btn btn-gold" id="q-estimate">Calculate quotation</button></div>
+      </div>
+      <p class="form-note">Minimum order: <strong><%= config.min_cartons != null ? config.min_cartons + ' cartons' : 'Not configured — the Admin must set it' %></strong>. Tax: <%= config.tax_rate != null ? config.tax_rate + '%' : 'Not configured' %> (only when the Admin sets a rate).</p>
+      <div id="q-error" class="alert alert-error" hidden></div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <h2 style="font-size:1.3rem">Your estimate</h2>
+      <div id="q-result"><p class="muted">Enter your details and press Calculate quotation.</p></div>
+      <button type="button" class="btn btn-navy" id="q-request" hidden>Request this quotation</button>
+      <p class="form-note" id="q-request-note" hidden></p>
+    </div></div>
+  </div>
+</section>
+
+<script src="/js/quotation.js?v=23" defer></script>
+<%- include('../partials/footer') %>

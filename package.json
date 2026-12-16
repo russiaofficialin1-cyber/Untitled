@@ -1,0 +1,43 @@
+{
+  "name": "kryofalcon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KRYOFALCON - Premium Packaged Drinking Water Manufacturing, Custom Bottle Branding & B2B Platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "migrate": "node database/migrate.js",
+    "seed": "node database/seed.js",
+    "db:setup": "node database/setup.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "backup": "node scripts/backup.js",
+    "docs:pdf": "node scripts/generate-doc-pdfs.js",
+    "assets": "node scripts/generate-assets.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "compression": "^1.8.1",
+    "cookie-parser": "^1.4.7",
+    "country-state-city": "^3.2.1",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.1.0",
+    "jsbarcode": "^3.11.6",
+    "libphonenumber-js": "^1.13.18",
+    "multer": "^2.0.0",
+    "mysql2": "^3.14.1",
+    "nodemailer": "^6.10.1",
+    "pdfkit": "^0.15.2",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.1"
+  }
+}

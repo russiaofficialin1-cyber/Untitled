@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' && title ? title : (brand.name + ' Drinking Water') %></title>
+  <meta name="description" content="<%= (typeof meta !== 'undefined' && meta && meta.description) ? meta.description : 'KRYOFALCON — premium packaged drinking water, custom bottle branding, private label solutions and B2B supply from Aligarh.' %>">
+  <% if (typeof meta !== 'undefined' && meta && meta.keywords) { %><meta name="keywords" content="<%= meta.keywords %>"><% } %>
+  <meta name="theme-color" content="#061426">
+  <link rel="canonical" href="<%= 'https://kryofalcon.com' + path %>">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KRYOFALCON">
+  <meta property="og:title" content="<%= typeof title !== 'undefined' && title ? title : 'KRYOFALCON' %>">
+  <meta property="og:description" content="<%= (typeof meta !== 'undefined' && meta && meta.description) ? meta.description : 'Pure by Nature. Safe for You. Premium packaged drinking water with custom bottle branding.' %>">
+  <meta property="og:url" content="<%= 'https://kryofalcon.com' + path %>">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="preload" href="/fonts/cormorant-garamond-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/kfy.css?v=28">
+  <% if (typeof themeStyle !== 'undefined' && themeStyle) { %><style id="kfy-theme-tokens"><%- themeStyle %></style><% } %>
+  <style>/* critical inline bits */ .fade-in{animation:fi .5s ease both}@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}</style>
+</head>
+<body>

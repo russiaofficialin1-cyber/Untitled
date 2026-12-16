@@ -1,0 +1,331 @@
+<%- include('../partials/head', { title: 'Custom Bottle Design Studio — KRYOFALCON' }) %>
+<%- include('../partials/header') %>
+
+<%
+  var bootstrap = {
+    sizes: sizes,
+    variants: variants,
+    categories: categories,
+    designConfig: designConfig,
+    fonts: fonts,
+    palette: palette,
+    initialDesignId: initialDesignId,
+    linkedProduct: linkedProduct,
+    loggedIn: !!currentUser,
+  };
+  var bs = JSON.stringify(bootstrap).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+%>
+
+<div id="studio-bootstrap" data-bootstrap="<%- bs %>" hidden></div>
+<div id="studio-toast" class="studio-toast"></div>
+
+<div class="studio-layout">
+
+  <!-- ============================ SIDE PANEL ============================ -->
+  <aside class="studio-side">
+    <div class="studio-brand">
+      <%- include('../partials/wordmark') %>
+    </div>
+    <div class="studio-side-head">
+      <h1>Design Studio</h1>
+      <span id="design-status-badge" class="status-badge draft">DRAFT</span>
+    </div>
+
+    <div class="studio-tabs" role="tablist">
+      <button type="button" data-tab="bottle" class="active">1 · Bottle</button>
+      <button type="button" data-tab="templates">2 · Templates</button>
+      <button type="button" data-tab="content">3 · Content</button>
+      <button type="button" data-tab="design">4 · Design</button>
+      <button type="button" data-tab="elements">5 · Elements</button>
+      <button type="button" data-tab="versions">6 · Save &amp; Submit</button>
+    </div>
+
+    <div class="studio-panel-scroll">
+
+      <!-- ---------------------------- Bottle ---------------------------- -->
+      <div data-panel="bottle" class="studio-panel">
+        <div class="field">
+          <label>Design title</label>
+          <input id="design-title" value="My KRYOFALCON bottle" maxlength="190">
+        </div>
+        <div class="field">
+          <label>Bottle size</label>
+          <select id="size-select"></select>
+          <p class="form-note" id="size-info"></p>
+        </div>
+        <div class="field">
+          <label>Bottle shape</label>
+          <select id="shape-select"><option value="">Classic (default)</option></select>
+        </div>
+        <div class="field">
+          <label>Cap colour</label>
+          <select id="cap-select"><option value="">Navy (default)</option></select>
+        </div>
+        <div class="field">
+          <label>Label format</label>
+          <select id="label-format-select"><option value="">Standard (default)</option></select>
+        </div>
+        <div class="field">
+          <label>Open a saved design</label>
+          <select id="my-designs-select"><option value="">—</option></select>
+        </div>
+        <div id="guest-hint" class="alert alert-info" hidden>
+          You are browsing as a guest — you can design and download a preview.
+          <a href="/login?next=%2Fstudio&amp;protected=1">Login</a> or
+          <a href="/register?next=%2Fstudio&amp;protected=1">Register</a> to save versions and submit for review. Your design is kept for this browser.
+        </div>
+        <p class="form-note">Label print dimensions come from the manufacturer's bottle size records — they are never invented.</p>
+      </div>
+
+      <!-- -------------------------- Templates --------------------------- -->
+      <div data-panel="templates" class="studio-panel" hidden>
+        <div class="field">
+          <label>Search templates</label>
+          <input id="tmpl-search" placeholder="wedding, corporate, minimal…">
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select id="tmpl-cat"><option value="">All 24 categories</option></select>
+        </div>
+        <div id="template-grid" class="tmpl-grid"></div>
+      </div>
+
+      <!-- --------------------------- Content ---------------------------- -->
+      <div data-panel="content" class="studio-panel" hidden>
+        <p class="form-note">These values fill the placeholders on every template. The text stays fully editable on the label itself.</p>
+        <div class="field"><label>Business / brand name</label><input id="val-business_name" placeholder="e.g. Shree Enterprises"></div>
+        <div class="field"><label>Person / product name</label><input id="val-name" placeholder="e.g. Aarav &amp; Meera"></div>
+        <div class="field"><label>Event / occasion details</label><input id="val-event_details" placeholder="e.g. Wedding Reception"></div>
+        <div class="field"><label>Date</label><input id="val-event_date" placeholder="e.g. 14 February 2027"></div>
+        <div class="field"><label>Contact details</label><input id="val-contact_details" placeholder="e.g. +91 98xxx xxxxx · www.example.com"></div>
+        <div class="field"><label>Tagline</label><input id="val-tagline" placeholder="Celebrating together"></div>
+      </div>
+
+      <!-- --------------------------- Design ----------------------------- -->
+      <div data-panel="design" class="studio-panel" hidden>
+        <div class="field">
+          <label>Background</label>
+          <div class="swatch-row">
+            <button type="button" class="swatch" data-bg-preset="#0a1b33,#12314f" style="background:linear-gradient(#0a1b33,#12314f)" title="Navy"></button>
+            <button type="button" class="swatch" data-bg-preset="#0b0b0f,#16161d" style="background:linear-gradient(#0b0b0f,#16161d)" title="Black"></button>
+            <button type="button" class="swatch" data-bg-preset="#ffffff,#eef3f8" style="background:linear-gradient(#ffffff,#eef3f8)" title="White"></button>
+            <button type="button" class="swatch" data-bg-preset="#12263f,#1f4e79" style="background:linear-gradient(#12263f,#1f4e79)" title="Ocean"></button>
+            <button type="button" class="swatch" data-bg-preset="#3b1f4d,#7b2d5b" style="background:linear-gradient(#3b1f4d,#7b2d5b)" title="Maroon"></button>
+          </div>
+          <div class="swatch-row" style="margin-top:0.5rem">
+            <label class="mini">From <input type="color" id="bg-color-1" value="#0a1b33"></label>
+            <label class="mini">To <input type="color" id="bg-color-2" value="#12314f"></label>
+            <label class="mini">Accent <input type="color" id="accent-color" value="#c9a227"></label>
+          </div>
+        </div>
+
+        <div id="sel-controls" class="sel-controls" hidden>
+          <h4 id="sel-title">Selected element</h4>
+          <div id="sel-text-ctl" hidden>
+            <div class="field"><label>Text</label><input id="sel-input"></div>
+            <div class="field-row">
+              <div class="field"><label>Font</label><select id="sel-font">
+                <option>Georgia</option><option>Palatino Linotype</option><option>Times New Roman</option>
+                <option>Trebuchet MS</option><option>Verdana</option><option>Arial</option><option>Courier New</option>
+              </select></div>
+              <div class="field"><label>Size</label><input type="number" id="sel-size" min="8" max="120"></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Colour</label><input type="color" id="sel-color"></div>
+              <div class="field"><label>Align</label><select id="sel-align"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Weight</label><select id="sel-weight"><option value="normal">Normal</option><option value="bold">Bold</option><option value="600">Semi-bold</option></select></div>
+              <div class="field"><label>Italic</label><input type="checkbox" id="sel-italic" style="width:auto"></div>
+            </div>
+          </div>
+          <div id="sel-image-ctl" hidden>
+            <div class="field-row">
+              <div class="field"><label>Width %</label><input type="number" id="sel-img-w" min="5" max="100"></div>
+              <div class="field"><label>Height %</label><input type="number" id="sel-img-h" min="5" max="100"></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm sel-actions" id="sel-delete">Delete element</button>
+          <p class="form-note">Tip: click any element on the label to select it, drag to reposition.</p>
+        </div>
+      </div>
+
+      <!-- -------------------------- Elements ---------------------------- -->
+      <div data-panel="elements" class="studio-panel" hidden>
+        <div class="field">
+          <label>Upload logo</label>
+          <input type="file" id="logo-upload" accept="image/png,image/jpeg,image/webp">
+        </div>
+        <div class="field">
+          <label>Upload photograph</label>
+          <input type="file" id="photo-upload" accept="image/png,image/jpeg,image/webp">
+        </div>
+        <div class="field">
+          <label>Add text element</label>
+          <button type="button" class="btn btn-outline btn-sm" id="add-text">+ Add text</button>
+        </div>
+        <div class="field">
+          <label>Add decorative motif</label>
+          <select id="add-motif"><option value="">choose…</option></select>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="qr-enabled" style="width:auto"> QR code (link, contact, catalogue)</label>
+          <input id="qr-text" placeholder="https://… or any text" maxlength="300">
+          <p class="form-note">Generated locally through our own endpoint — no paid QR service.</p>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="barcode-enabled" style="width:auto"> Barcode (EAN-13 style product code)</label>
+          <input id="barcode-value" placeholder="e.g. 8901234567890" maxlength="40">
+        </div>
+      </div>
+
+      <!-- --------------------------- Versions --------------------------- -->
+      <div data-panel="versions" class="studio-panel" hidden>
+        <div class="btn-col">
+          <button type="button" class="btn btn-gold" id="btn-save" data-lock-when-locked>💾 Save design</button>
+          <button type="button" class="btn btn-outline" id="btn-new-version" data-lock-when-locked>📸 Save as new version (with preview)</button>
+          <button type="button" class="btn btn-navy" id="btn-submit" data-lock-when-locked>📤 Submit for review</button>
+          <button type="button" class="btn btn-gold" id="btn-approve" data-lock-when-locked>✔ Final approval (locks artwork)</button>
+          <button type="button" class="btn btn-outline" id="btn-duplicate">⧉ Duplicate design</button>
+        </div>
+
+        <h4>Versions</h4>
+        <ul id="version-list" class="studio-list"><li class="muted">Save your design to start a version history.</li></ul>
+
+        <h4>Approval log</h4>
+        <ul id="approval-log" class="studio-list"><li class="muted">No approvals yet.</li></ul>
+
+        <div class="alert alert-info">
+          <strong>How approval works:</strong> you submit → our team reviews and may request changes →
+          we mark it ready → you give final approval → the artwork locks. Nothing goes to production before that,
+          and production starts only after your 50% advance payment is verified.
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ============================== STAGE =============================== -->
+  <main class="studio-main">
+    <div class="studio-tool-tabs" role="toolbar" aria-label="Design tools">
+      <span class="studio-tool-label">Design tools</span>
+      <button type="button" class="studio-tool active" data-studio-tool="content">Content</button>
+      <button type="button" class="studio-tool" data-studio-tool="text">Text</button>
+      <button type="button" class="studio-tool" data-studio-tool="logo">Logo</button>
+      <button type="button" class="studio-tool" data-studio-tool="colors">Colors</button>
+      <button type="button" class="studio-tool" data-studio-tool="background">Background</button>
+      <button type="button" class="studio-tool" data-studio-tool="position">Position</button>
+      <button type="button" class="studio-tool" data-studio-tool="preview">Preview</button>
+    </div>
+    <div class="studio-toolbar">
+      <div class="tb-group">
+        <button type="button" class="tb" id="btn-undo" title="Undo (Ctrl+Z)">↩ Undo</button>
+        <button type="button" class="tb" id="btn-redo" title="Redo (Ctrl+Y)">↪ Redo</button>
+        <button type="button" class="tb" id="btn-reset" title="Reload last saved">⟳ Reset</button>
+      </div>
+      <div class="tb-group">
+        <button type="button" class="tb active" data-view="bottle">🍾 Bottle</button>
+        <button type="button" class="tb" data-view="label">🏷 Flat label</button>
+      </div>
+      <div class="tb-group" data-side-group>
+        <button type="button" class="tb active" data-side="front">Front</button>
+        <button type="button" class="tb" data-side="back">Back</button>
+      </div>
+      <div class="tb-group">
+        <button type="button" class="tb" data-size-switch="1">250ml</button>
+        <button type="button" class="tb" data-size-switch="2">500ml</button>
+        <button type="button" class="tb" data-size-switch="3">1L</button>
+      </div>
+      <div class="tb-group">
+        <button type="button" class="tb" id="rotate-left">⟲</button>
+        <button type="button" class="tb" id="rotate-right">⟳</button>
+        <button type="button" class="tb" id="zoom-out">−</button>
+        <button type="button" class="tb" id="zoom-reset">100%</button>
+        <button type="button" class="tb" id="zoom-in">+</button>
+      </div>
+      <div class="tb-group">
+        <button type="button" class="tb" id="btn-download">⬇ PNG</button>
+      </div>
+    </div>
+
+    <div class="studio-stage">
+      <div id="studio-stage-inner" class="studio-stage-inner">
+
+        <div id="bottle-image-ref" class="bottle-image-ref" hidden style="text-align:center;margin-bottom:0.8rem">
+          <img id="bottle-image-ref-img" alt="" style="max-height:220px;max-width:100%;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))">
+          <p id="bottle-image-ref-status" class="form-note"></p>
+        </div>
+        <div id="bottle-image-map" hidden
+             data-map="<%= JSON.stringify(sizes.reduce(function (acc, s) { acc[s.id] = { path: s.image_path, status: s.image_status, name: s.name }; return acc; }, {})) %>"></div>
+
+        <div id="bottle-view" class="bottle-view">
+          <div id="bottle-front" class="bottle-face">
+            <div id="bottle-svg-wrap"></div>
+          </div>
+          <div id="bottle-back" class="bottle-face" hidden></div>
+        </div>
+
+        <div id="label-view" class="label-view" hidden>
+          <div class="label-canvas-wrap">
+            <canvas id="label-canvas" width="600" height="860"></canvas>
+            <div id="sel-box" class="sel-box" hidden></div>
+          </div>
+          <p class="form-note center">Click to select · drag to move · edit text in the side panel</p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="studio-foot">
+      <span id="studio-status" class="studio-status-pill muted">Initialising…</span>
+      <span class="muted" style="font-size:0.8rem">
+        Label dimensions from manufacturer data · Preview is indicative · Print artwork is produced only after mutual approval
+      </span>
+    </div>
+  </main>
+</div>
+
+<!-- Flat label artwork reference. Kept separate from the bottle mockup above:
+     the mockup shows the design on the real bottle shape, this panel shows the
+     flat artwork supplied by the owner. It is a reference, not an approved
+     print-ready file. -->
+<section class="section section-alt" id="label-reference">
+  <div class="container split label-reference-grid">
+    <div class="split-media frame" style="max-width:380px">
+      <img src="/media/label/KRYOFALCON-LABEL-DESIGN-01.png"
+           alt="KRYOFALCON label design reference artwork"
+           loading="lazy" decoding="async"
+           style="display:block;max-width:100%;max-height:560px;width:auto;height:auto;object-fit:contain;margin-inline:auto">
+    </div>
+    <div>
+      <span class="eyebrow">Label reference</span>
+      <h2>Flat artwork, shown at its true proportions.</h2>
+      <p class="lede">This is the owner-supplied KRYOFALCON label artwork, displayed without cropping or stretching. The bottle preview above fits your design onto the real bottle shape and dimensions.</p>
+      <ul class="feature-list">
+        <li><span><strong>Flat artwork</strong> — the owner-supplied label reference, separate from the 2D bottle preview above.</span></li>
+        <li><span><strong>Pending approval</strong> — this reference is not treated as a final print-ready file until the owner verifies dimensions, bleed, legal declarations and colours.</span></li>
+        <li><span><strong>Your own artwork</strong> — upload a logo or reference in step 3; our team reviews it before production.</span></li>
+      </ul>
+      <p class="form-note">Legal declarations, FSSAI/BIS details, MRP and manufacturer information are not invented here. They stay pending until the owner supplies verified data.</p>
+    </div>
+  </div>
+</section>
+
+<link rel="stylesheet" href="/css/studio.css?v=25">
+<script src="/js/vendor/JsBarcode.all.min.js" defer></script>
+<script src="/js/studio/bottle-image.js?v=24" defer></script>
+<script src="/js/studio/engine.js?v=25" defer></script>
+<script src="/js/studio/app.js?v=25" defer></script>
+
+<script>
+  (function () {
+    var tabs = document.querySelectorAll('.studio-tool-tabs .studio-tool');
+    tabs.forEach(function (b) {
+      b.addEventListener('click', function () {
+        tabs.forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+      });
+    });
+  })();
+</script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,66 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Payments</h1>
+    <p class="muted">Manual verification only — a customer upload never marks a payment as received.</p>
+  </div>
+</div>
+
+<div class="admin-tabs">
+  <a href="/admin/payments" class="<%= !query.status ? 'active' : '' %>">All</a>
+  <% ['proof_submitted','verified','rejected'].forEach(function(s) { %>
+    <a href="/admin/payments?status=<%= s %>" class="<%= query.status === s ? 'active' : '' %>"><%= s.replace(/_/g,' ') %></a>
+  <% }) %>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" action="/admin/payments" style="display:flex;gap:0.6rem;align-items:flex-end">
+    <div class="field"><label>Search</label><input name="q" value="<%= query.q || '' %>" placeholder="order no, email"></div>
+    <button class="btn btn-navy btn-sm">Search</button>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Order</th><th>Customer</th><th>Amount</th><th>Type</th><th>Method</th><th>Reference</th><th>Proofs</th><th>Status</th><th style="width:190px"></th></tr>
+    </thead>
+    <tbody>
+      <% payments.forEach(function(p) { %>
+        <tr>
+          <td>#<%= p.id %></td>
+          <td><%= p.order_number || '—' %></td>
+          <td><%= p.customer_email %></td>
+          <td><strong><%= inr(p.amount) %></strong></td>
+          <td><%= p.type %></td>
+          <td><%= (p.method || '').replace(/_/g,' ') %></td>
+          <td><small><%= p.reference_no || '—' %></small></td>
+          <td>
+            <% if (p.proof_count) { %><span class="pill pill-ice"><%= p.proof_count %> file(s)</span>
+            <% } else { %><span class="muted">—</span><% } %>
+          </td>
+          <td><span class="pill <%= p.status === 'verified' ? 'pill-green' : p.status === 'rejected' ? 'pill-red' : 'pill-gold' %>"><%= p.status.replace(/_/g,' ') %></span></td>
+          <td>
+            <% if (p.status === 'proof_submitted') { %>
+              <button class="btn btn-gold btn-sm" data-action="verify-payment" data-id="<%= p.id %>" data-decision="verified">Verify</button>
+              <button class="btn btn-danger btn-sm" data-action="verify-payment" data-id="<%= p.id %>" data-decision="rejected">Reject</button>
+            <% } else { %>
+              <small class="muted"><%= p.verified_at ? fmtDate(p.verified_at) : '' %></small>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!payments.length) { %><tr><td colspan="10" class="muted">No payments match.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<div class="alert alert-info" style="margin-top:1rem">
+  Verifying advance payments that together reach the order's 50% automatically marks the order
+  <strong>advance verified</strong> and notifies the customer — only then can production begin.
+</div>
+
+<%- include('../partials/pagination', { meta: meta, query: query }) %>
+
+<%- include('partials/foot') %>

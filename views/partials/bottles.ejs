@@ -1,0 +1,27 @@
+<%
+// Realistic PET bottle artwork. Callers pass `heights` (legacy API):
+//   [{ h: 340, w: 96, badge: '500ml' }]
+// The image is chosen from the badge/size text and scaled to the requested
+// height, so every page shows the same photographed bottles.
+var items = (typeof heights !== 'undefined' && heights) ? heights : [
+  { h: 250, badge: '250ml' },
+  { h: 330, badge: '500ml' },
+  { h: 430, badge: '1L' }
+];
+function bottleFile(badge) {
+  var s = String(badge || '');
+  if (/250/.test(s)) return '/img/products/bottle-250ml.svg';
+  if (/1\s*(l|litre|liter|000)/i.test(s)) return '/img/products/bottle-1litre.svg';
+  return '/img/products/bottle-500ml.svg';
+}
+function bottleAlt(badge) {
+  var s = String(badge || '');
+  if (/250/.test(s)) return 'KRYOFALCON 250 ml transparent PET bottle';
+  if (/1\s*(l|litre|liter|000)/i.test(s)) return 'KRYOFALCON 1 litre transparent PET bottle';
+  return 'KRYOFALCON 500 ml transparent PET bottle';
+}
+%>
+<% items.forEach(function (s) { %>
+<img class="bottle" src="<%= bottleFile(s.badge) %>" alt="<%= bottleAlt(s.badge) %>"
+     height="<%= s.h + 60 %>" style="height:<%= s.h + 60 %>px;width:auto" loading="lazy" decoding="async">
+<% }) %>

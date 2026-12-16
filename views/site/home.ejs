@@ -1,0 +1,438 @@
+<%- include('../partials/head', { title: title, meta: { description: 'KRYOFALCON — premium packaged drinking water in 200 ml, 250 ml, 500 ml, 750 ml and 1 litre PET bottles, with custom label design and B2B supply for hotels, offices, institutions and events from Aligarh.' } }) %>
+<% if (!brand || brand.introEnabled !== false || (typeof introPreview !== 'undefined' && introPreview)) { %><%- include('../partials/intro') %><% } %>
+<%- include('../partials/header') %>
+<%
+  // Product artwork is chosen by size so each bottle keeps its real proportions.
+  function bottleImg(p) {
+    if (p && p.size_image) return p.size_image;
+    var s = String((p && p.slug) || '') + ' ' + String((p && p.size_name) || '');
+    if (/250/.test(s)) return '/img/products/bottle-250ml.svg';
+    if (/1\s*(l|litre|liter|000)/i.test(s)) return '/img/products/bottle-1litre.svg';
+    return '/img/products/bottle-500ml.svg';
+  }
+  var sizeLabel = function (p) { return (p && (p.size_name || p.badge_text)) || 'Bottle'; };
+%>
+
+<!-- 1 · HERO. The Signature Luxury hero film runs behind the copy. -->
+<%
+  // The Signature Luxury hero film plays behind the hero copy. The path is
+  // fixed to the owner's file so a stale film row cannot take over the hero.
+  var heroFilmPath = '/media/video/KRYOFALCON-SIGNATURE-LUXURY-HERO-01.mp4';
+%>
+  <div class="hero-media" aria-hidden="true">
+    <video class="kfy-hero-film" muted loop playsinline preload="none" data-autoplay="1" data-site-film tabindex="-1">
+      <source src="<%= heroFilmPath %>" type="video/mp4">
+    </video>
+  </div>
+
+<!-- 1 · HERO -->
+<section class="hero" id="top">
+  <div class="container hero-grid hero-content">
+    <div>
+      <span class="eyebrow"><%= brand.heroEyebrow || 'Premium Packaged Drinking Water' %></span>
+      <%
+        // The second line of the headline is set in serif italic gold; an
+        // admin-typed headline without that phrase renders as plain text.
+        var hline = brand.heroHeadline || 'Pure water. Distinctive identity.';
+        var parts = hline.split('Distinctive identity.');
+      %>
+      <h1><%= parts[0] %><% if (parts.length > 1) { %><em>Distinctive identity.</em><%= parts[1] %><% } %></h1>
+      <p class="slogan"><%= brand.tagline || 'Pure by Nature… Safe for You' %></p>
+      <p class="lead"><%= brand.heroText || 'Premium packaged drinking water and customised bottle branding for businesses, institutions, hospitality and special occasions.' %></p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="/products">Explore Our Bottles</a>
+        <a class="btn btn-ghost" href="/studio">Create Custom Bottle</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>5 sizes</strong><span>200 · 250 · 500 ·<br>750 · 1000 ml</span></div>
+        <div><strong>168</strong><span>Label templates</span></div>
+        <div><strong>50%</strong><span>Advance, verified</span></div>
+        <div><strong>Aligarh</strong><span>Supply &amp; delivery</span></div>
+      </div>
+    </div>
+    <div class="hero-figure">
+      <img src="<%= brand.heroImagePath || '/media/carousel/KRYOFALCON-STUDIO-PRODUCT-SHOOT-02.png.jpeg' %>" alt="<%= brand.heroImageAlt || 'KRYOFALCON 200 ml, 250 ml, 500 ml, 750 ml and 1 litre clear PET bottles' %>" width="1360" height="766" fetchpriority="high">
+      <span class="hero-caption">200 · 250 · 500 · 750 ml · 1 litre</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · FIVE SIZES -->
+<section class="section" id="sizes">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Our Bottles</span>
+      <h2>Five sizes. One standard.</h2>
+      <p class="lede">Every size is photographed and fitted on its own — a compact 200 ml or 250 ml service bottle, the everyday 500 ml, a 750 ml for longer sittings, and a 1 litre bottle for tables, meeting rooms and events. Every label is fitted to the bottle, never stretched.</p>
+    </div>
+    <div class="grid grid-3 product-grid">
+      <% products.filter(function(p) { return !!p.size_name; }).forEach(function(p) { %>
+      <article class="card product-card">
+        <div class="card-media">
+          <img src="<%= bottleImg(p) %>" alt="<%= p.name %> — clear PET bottle" loading="lazy" width="896" height="1120">
+        </div>
+        <div class="card-body">
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+            <span class="pill pill-ice"><%= sizeLabel(p) %></span>
+            <% if (p.is_featured) { %><span class="pill pill-gold">Most requested</span><% } %>
+            <% if (p.offer_label) { %><span class="pill pill-green"><%= p.offer_label %></span><% } %>
+          </div>
+          <h3 class="card-title"><a href="/products/<%= p.slug %>"><%= p.name %></a></h3>
+          <p class="muted" style="font-size:0.9rem;flex:1"><%= p.short_desc || 'Clear food-grade PET bottle with a fitted premium label.' %></p>
+          <div class="product-meta">
+            <% if (p.price_status === 'published' && p.selling_price) { %>
+              <span class="price-tag"><%= inr(p.selling_price) %><span> / bottle</span></span>
+            <% } else { %>
+              <span class="price-on-request">Price on request</span>
+            <% } %>
+            <span class="product-actions">
+              <a class="btn btn-outline btn-sm" href="/products/<%= p.slug %>">Details</a>
+              <a class="btn btn-gold btn-sm" href="/enquiry?type=bulk&amp;product=<%= p.slug %>">Quote</a>
+            </span>
+          </div>
+          <p class="form-note"><% if (p.moq_units && p.carton_qty) { %>MOQ <%= p.moq_units %> · carton of <%= p.carton_qty %><% } else { %>MOQ and carton size confirmed in your quotation<% } %></p>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+    <p class="center" style="margin-top:2rem"><a class="btn btn-outline" href="/products">See all bottles and label options</a></p>
+  </div>
+</section>
+
+<!-- 3 · WHY KRYOFALCON -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="split">
+      <div>
+        <span class="eyebrow">Why KRYOFALCON</span>
+        <h2>Water that carries your name with confidence.</h2>
+        <p class="lede">We supply packaged drinking water to businesses that serve it in front of their own customers — hotels, clinics, offices, showrooms and celebrations. The bottle is part of their presentation, so the label has to look considered and the supply has to be dependable.</p>
+        <ul class="feature-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3l2.5 5.5L20 10l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1.5z"/></svg>
+            <span><strong>Premium presentation</strong>A fitted rectangular label, metallic gold accents and a clean PET bottle that looks right on a table, a desk or a reception counter.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+            <span><strong>One supplier, five sizes</strong>Order 200 ml, 250 ml, 500 ml, 750 ml and 1 litre together so a single delivery covers meeting rooms, guest rooms and events.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v18M5 10l7-7 7 7"/></svg>
+            <span><strong>Design in the browser</strong>Build your label in the Studio, see it on a bottle, and submit it for review without hiring a designer.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            <span><strong>Written quotations</strong>Price, freight, MOQ and timeline are confirmed in writing before anything goes into production.</span>
+          </li>
+        </ul>
+      </div>
+      <div class="split-media frame">
+        <img src="/media/carousel/KRYOFALCON-WATERFALL-REVEAL-09.png.jpeg" alt="KRYOFALCON bottle revealed in a waterfall campaign photograph" loading="lazy" width="1344" height="756">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · CUSTOM BRANDING SHOWCASE -->
+<section class="section section-dark">
+  <div class="container split">
+    <div class="split-media">
+      <img class="label-art" src="/media/label/KRYOFALCON-LABEL-DESIGN-01.png" alt="KRYOFALCON label artwork supplied by the owner" loading="lazy" width="450" height="1102">
+    </div>
+    <div>
+      <span class="eyebrow">Custom Bottle Branding</span>
+      <h2 style="color:var(--crystal)">Your brand. Your bottle. Your approval.</h2>
+      <p class="lede">A bottle handed to a guest is a small piece of your identity. We print your name, logo, colours and occasion onto a label designed to sit properly on the bottle — then produce only after you have approved the artwork.</p>
+      <ol class="steps" style="margin-top:1.6rem">
+        <li>Choose 200 ml, 250 ml, 500 ml, 750 ml or 1 litre and a starting template</li>
+        <li>Add your logo, name, tagline, dates and contact details</li>
+        <li>Preview front and back on a bottle and save versions</li>
+        <li>Submit for review, then approve the final artwork</li>
+      </ol>
+      <div class="btn-row" style="margin-top:2rem">
+        <a class="btn btn-gold" href="/studio">Open the Design Studio</a>
+        <a class="btn btn-outline" href="/customised-bottled-water">How customisation works</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4b · BRAND FILM (admin-managed, plays only on request) -->
+<% (filmsBySection.brand_showcase || []).forEach(function(film, i) { %>
+  <%- include('../partials/film', { video: film, filmEyebrow: 'The Brand Film', filmAnchor: 'brand-film' + (i ? '-' + (i + 1) : '') }) %>
+<% }) %>
+<% (filmsBySection.general || []).forEach(function(film, i) { %>
+  <%- include('../partials/film', { video: film, filmEyebrow: 'Film', filmAnchor: 'film-' + (i + 1) }) %>
+<% }) %>
+
+<!-- 4c · PHOTO CAROUSEL (database-backed, admin-managed) -->
+<%- include('../partials/carousel') %>
+
+<!-- 5 · BUSINESS & INSTITUTIONAL SOLUTIONS -->
+<section class="section" id="industries">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Who We Supply</span>
+      <h2>Built for every room where water is served.</h2>
+      <p class="lede">Different rooms need different bottles. We keep the same water standard and adapt the size, label and packaging to how your guests actually drink.</p>
+    </div>
+    <div class="grid grid-4">
+      <% (categories || []).slice(0, 8).forEach(function(c, i) { %>
+        <a class="tile" href="/category/<%= c.slug %>">
+          <span class="tile-index">0<%= i + 1 %></span>
+          <h3><%= c.name %></h3>
+          <p><%= (c.landing_content || 'Packaged drinking water supplied to this segment with custom labels.').replace(/<[^>]*>/g, '').slice(0, 96) %></p>
+        </a>
+      <% }) %>
+    </div>
+    <p class="center" style="margin-top:2rem"><a class="btn btn-outline" href="/industries">All industries we serve</a></p>
+  </div>
+</section>
+
+<!-- 6 · HOTELS & RESTAURANTS -->
+<section class="section section-alt">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">Hotels &amp; Restaurants</span>
+      <h2>A bottle that belongs on the table.</h2>
+      <p class="lede">Restaurants and hotels serve water in front of paying guests, so the bottle has to look as deliberate as the glassware. A 250 ml or 500 ml bottle with your crest, a short line of copy and a restrained palette reads as part of the table setting rather than a delivery.</p>
+      <ul class="feature-list">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Table and room service</strong>Small-format bottles for banquet rounds, minibars and welcome trays.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Event-ready labels</strong>Add a wedding date, a conference name or a seasonal line to the same artwork.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Repeat supply</strong>Standing orders for properties that go through cartons every week.</span></li>
+      </ul>
+      <a class="btn btn-navy" href="/enquiry?type=hospitality" style="margin-top:1.8rem">Request a hospitality quote</a>
+    </div>
+    <div class="split-media frame">
+      <img src="/media/carousel/KRYOFALCON-FALCON-FLIGHT-WATER-LEGACY-10.png.jpeg" alt="KRYOFALCON falcon flight campaign photograph" loading="lazy" width="1344" height="756">
+    </div>
+  </div>
+</section>
+
+<!-- 6b · HOSPITALITY FILM (admin-managed, plays only on request) -->
+<% (filmsBySection.hotel_hospitality || []).forEach(function(film, i) { %>
+  <%- include('../partials/film', { video: film, filmEyebrow: 'Hospitality Film', filmAnchor: 'hotel-film' + (i ? '-' + (i + 1) : '') }) %>
+<% }) %>
+
+<!-- 7 · CORPORATE & AUTOMOBILE -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Corporate &amp; Automobile Showrooms</span>
+      <h2>Brand presence in every meeting room.</h2>
+      <p class="lede">Offices, clinics and showrooms hand water to visitors all day. A branded 500 ml bottle on the conference table or in the customer lounge keeps your identity in the room long after the meeting.</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card"><div class="card-body">
+        <h3 class="card-title">Corporate offices</h3>
+        <p class="muted" style="font-size:0.9rem">Meeting rooms, reception and pantry supply with your company mark and a single accent colour.</p>
+        <a class="btn btn-outline btn-sm" href="/enquiry?type=corporate" style="align-self:flex-start;margin-top:auto">Corporate enquiry</a>
+      </div></article>
+      <article class="card"><div class="card-body">
+        <h3 class="card-title">Showrooms &amp; dealerships</h3>
+        <p class="muted" style="font-size:0.9rem">A bottle that matches the showroom finish — restrained label, metallic detail, consistent cartons.</p>
+        <a class="btn btn-outline btn-sm" href="/enquiry?type=automobile" style="align-self:flex-start;margin-top:auto">Showroom enquiry</a>
+      </div></article>
+      <article class="card"><div class="card-body">
+        <h3 class="card-title">Clinics &amp; institutions</h3>
+        <p class="muted" style="font-size:0.9rem">Waiting areas, camps and campus supply in 250 ml and 500 ml formats.</p>
+        <a class="btn btn-outline btn-sm" href="/enquiry?type=institutional" style="align-self:flex-start;margin-top:auto">Institutional enquiry</a>
+      </div></article>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · WEDDINGS & CELEBRATIONS -->
+<section class="section section-alt">
+  <div class="container split">
+    <div class="split-media frame">
+      <img src="/media/carousel/KRYOFALCON-CRYSTAL-WATER-BLOOM-11.png.jpeg" alt="KRYOFALCON crystal water bloom campaign photograph" loading="lazy" width="1344" height="756">
+    </div>
+    <div>
+      <span class="eyebrow">Weddings &amp; Celebrations</span>
+      <h2>One detail guests remember.</h2>
+      <p class="lede">A named bottle at a wedding, a birthday or an anniversary is a small, useful keepsake. Add the couple's names, the date and a short line — in a palette that matches the invitation rather than fighting it.</p>
+      <ul class="feature-list">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Names and dates</strong>Printed on both label panels, with an optional QR code for a photo album or event page.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Quantity planned with you</strong>We quote against your guest count and the number of functions.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Approval before printing</strong>You see the artwork on a bottle mockup and approve it before production.</span></li>
+      </ul>
+      <a class="btn btn-gold" href="/studio" style="margin-top:1.8rem">Design an occasion bottle</a>
+    </div>
+  </div>
+</section>
+
+<!-- 8b · WEDDING & CELEBRATION FILM (admin-managed) -->
+<% (filmsBySection.wedding_events || []).forEach(function(film, i) { %>
+  <%- include('../partials/film', { video: film, filmEyebrow: 'Wedding Film', filmAnchor: 'wedding-film' + (i ? '-' + (i + 1) : '') }) %>
+<% }) %>
+
+<!-- 9 · WATER QUALITY & PURIFICATION -->
+<section class="section section-dark" id="quality">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Water Quality &amp; Purification</span>
+      <h2 style="color:var(--crystal)">Verified facts only. Nothing assumed.</h2>
+      <p class="lede">The owner has not yet supplied the confirmed treatment stages, filter specifications, laboratory reports or licence details for publication. We do not guess them. Each step below stays marked pending until the owner confirms it in writing.</p>
+    </div>
+    <div class="process">
+      <div class="process-step">
+        <span class="pill pill-grey">Pending owner confirmation</span>
+        <h3>Source &amp; intake</h3>
+        <p>Water source, intake arrangements and raw-water testing records will be described here once confirmed.</p>
+      </div>
+      <div class="process-step">
+        <span class="pill pill-grey">Pending owner confirmation</span>
+        <h3>Filtration &amp; treatment</h3>
+        <p>The installed filtration and disinfection stages are not named on this website until the owner confirms the actual equipment and process.</p>
+      </div>
+      <div class="process-step">
+        <span class="pill pill-grey">Pending owner confirmation</span>
+        <h3>Quality checks</h3>
+        <p>Test parameters, laboratory names and batch records will be published only from verified documents.</p>
+      </div>
+      <div class="process-step">
+        <span class="pill pill-grey">Pending owner confirmation</span>
+        <h3>Bottling &amp; packing</h3>
+        <p>Filling, sealing and carton packing details are confirmed per bottle size in the written quotation.</p>
+      </div>
+    </div>
+    <p class="center" style="margin-top:2.4rem"><a class="btn btn-ghost" href="/purification-process">Read the current process status</a></p>
+  </div>
+</section>
+
+<!-- 10 · QUALITY & TESTING -->
+<section class="section">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">Quality &amp; Testing</span>
+      <h2>Claims wait for evidence.</h2>
+      <p class="lede">KRYOFALCON does not publish unconfirmed certificates, treatment technologies or test results. The Admin Panel has fields ready for the real records as soon as the owner supplies them.</p>
+      <ul class="feature-list">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>No invented certifications</strong>FSSAI, BIS or other licence numbers appear on this website only after valid documents are provided.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Treatment details pending</strong>RO, UV, ozone, filter ratings, TDS and pH values are not claimed until the owner confirms them.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Traceability record-keeping</strong>Batch records can be maintained in the Admin Panel. Public batch claims will be enabled once the owner confirms the process.</span></li>
+      </ul>
+      <div class="btn-row" style="margin-top:1.8rem">
+        <a class="btn btn-navy" href="/quality-testing">Quality &amp; testing status</a>
+        <a class="btn btn-outline" href="/certifications">Certifications status</a>
+      </div>
+    </div>
+    <div class="split-media">
+      <img src="/media/carousel/KRYOFALCON-CRYSTAL-WATER-BLOOM-12.png.jpeg" alt="KRYOFALCON crystal water bloom campaign photograph" loading="lazy" width="1344" height="756" style="margin-bottom:1.2rem">
+      <div class="stat-strip" style="grid-template-columns:1fr 1fr">
+        <div class="stat"><strong>5</strong><span>Bottle sizes</span></div>
+        <div class="stat"><strong>168</strong><span>Label templates</span></div>
+        <div class="stat"><strong>Pending</strong><span>Treatment details</span></div>
+        <div class="stat"><strong>Pending</strong><span>Certifications</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · DELIVERY COVERAGE -->
+<section class="section section-alt">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">Delivery Coverage</span>
+      <h2>Local delivery, quoted freight.</h2>
+      <p class="lede">We deliver across Aligarh and the surrounding region, and quote freight for Delhi NCR and bulk consignments. Enter a PIN code and we will tell you what we can do for that address — the final freight is confirmed in your written quotation.</p>
+      <div class="btn-row" style="margin-top:1.6rem">
+        <a class="btn btn-gold" href="/delivery-check">Check your PIN code</a>
+        <a class="btn btn-outline" href="/enquiry?type=bulk">Bulk enquiry</a>
+      </div>
+    </div>
+    <div class="split-media">
+      <div class="card"><div class="card-body">
+        <h3 class="card-title">What affects the quote</h3>
+        <dl class="kv" style="margin-top:.6rem">
+          <dt>Quantity</dt><dd>Cartons per delivery</dd>
+          <dt>Distance</dt><dd>Zone from Aligarh</dd>
+          <dt>Format</dt><dd>200 ml / 250 ml / 500 ml / 750 ml / 1 L mix</dd>
+          <dt>Label</dt><dd>Standard or custom print</dd>
+        </dl>
+        <p class="form-note">Nothing is charged online. Orders move to production only after the 50% advance is received and verified by our team.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERSHIP (only when the owner has published founders) -->
+<% if (founders.length) { %>
+<section class="section">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Leadership</span>
+      <h2>The people behind KRYOFALCON</h2>
+    </div>
+    <div class="grid grid-3" style="max-width:980px;margin-inline:auto">
+      <% founders.forEach(function(f) { %>
+      <div class="card">
+        <div class="card-body center" style="padding:1.8rem">
+          <% if (f.photo_path) { %>
+            <img src="/<%= f.photo_path %>" alt="<%= f.name %>" loading="lazy" style="width:104px;height:104px;border-radius:50%;object-fit:cover;margin:0 auto 1rem;border:2px solid var(--gold)">
+          <% } else { %>
+            <div style="width:92px;height:92px;border-radius:50%;margin:0 auto 1rem;background:var(--grad-navy);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1.9rem;color:var(--gold-light)">
+              <%= f.name.trim().charAt(0).toUpperCase() %>
+            </div>
+          <% } %>
+          <h3 style="font-size:1.15rem;margin-bottom:0.2rem"><%= f.name %></h3>
+          <p class="muted" style="font-size:0.84rem;margin-bottom:0.6rem"><%= f.designation || '' %></p>
+          <p style="font-size:0.9rem"><%= f.description || '' %></p>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<% if (offers && offers.length) { %>
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head center"><span class="eyebrow">Offers</span><h2>Current offers</h2></div>
+    <div class="grid grid-3">
+      <% offers.forEach(function(o) { %>
+        <div class="card"><div class="card-body">
+          <h3 class="card-title"><%= o.title %></h3>
+          <% if (o.code) { %><span class="pill pill-gold">Code: <%= o.code %></span><% } %>
+          <p class="muted" style="font-size:0.9rem"><%= o.description || '' %></p>
+          <% if (o.discount_note) { %><strong><%= o.discount_note %></strong><% } %>
+          <p class="form-note">Valid<%= o.valid_from ? ' from ' + fmtDate(o.valid_from) : '' %><%= o.valid_until ? ' until ' + fmtDate(o.valid_until) : '' %></p>
+        </div></div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<% if (testimonials.length) { %>
+<section class="quote-band">
+  <div class="container">
+    <div class="grid grid-3">
+      <% testimonials.forEach(function(t) { %>
+        <div>
+          <blockquote style="font-size:1.05rem;text-align:left">“<%= t.content %>”</blockquote>
+          <cite style="text-align:left"><%= t.author_name %><%= [t.author_role, t.company].filter(Boolean).length ? ' · ' + [t.author_role, t.company].filter(Boolean).join(', ') : '' %></cite>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- 12 · ENQUIRY CTA -->
+<section class="cta-band">
+  <div class="container">
+    <span class="eyebrow" style="justify-content:center">Start a Conversation</span>
+    <h2>Tell us how many bottles, and where.</h2>
+    <p>Send an enquiry with your quantity, city and the date you need them. We reply with a written quotation covering price, freight, MOQ and timeline — no payment is taken online.</p>
+    <div class="btn-row">
+      <a class="btn btn-gold" href="/enquiry">Request a quotation</a>
+      <a class="btn btn-ghost" href="/studio">Design your label</a>
+      <a class="btn btn-ghost" href="/contact">Talk to us</a>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

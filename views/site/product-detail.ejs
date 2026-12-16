@@ -1,0 +1,167 @@
+<%- include('../partials/head', { title: product.name, meta: { description: product.meta_description || product.short_desc || '' } }) %>
+<%- include('../partials/header') %>
+
+<%
+  var sizetext = String(product.slug || '') + ' ' + String(product.size_name || '');
+  var sizePhoto = product.size_image || null;
+  var mainArt = sizePhoto ? sizePhoto : /customised/.test(String(product.slug)) ? '/media/label/KRYOFALCON-LABEL-DESIGN-01.png'
+    : /250/.test(sizetext) ? '/img/products/bottle-250ml.svg'
+    : /1\s*(l|litre|liter|000)/i.test(sizetext) ? '/img/products/bottle-1litre.svg'
+    : '/img/products/bottle-500ml.svg';
+  // The gallery shows this product's own bottle photograph and the owner's
+  // label artwork. Other sizes are linked in the related-products section,
+  // so a 200 ml page never shows a 1 litre bottle as its own photograph.
+  var labelArt = '/media/label/KRYOFALCON-LABEL-DESIGN-01.png';
+  var gallery = [{ src: mainArt, label: 'This bottle' }];
+  if (mainArt !== labelArt) gallery.push({ src: labelArt, label: 'Label artwork' });
+%>
+
+<div class="page-hero">
+  <div class="container">
+    <span class="eyebrow"><%= product.category_name || 'Product' %></span>
+    <h1><%= product.name %></h1>
+    <p><%= product.short_desc || '' %></p>
+    <p class="form-note" style="margin-top:0.8rem"><a href="/products">← All products</a></p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container two-col">
+    <div>
+      <div class="card">
+        <div class="card-media" style="aspect-ratio:1/1;max-height:560px;padding:1.6rem">
+          <% if (media.find(function(m){return m.media_type==='image';})) { %>
+            <% var mainMedia = media.find(function(m) { return m.media_type === 'image'; }); %>
+            <img src="/<%= mainMedia.file_path %>" alt="<%= product.name %>" width="896" height="1120" fetchpriority="high">
+          <% } else { %>
+            <img id="main-product-art" src="<%= mainArt %>" alt="<%= product.name %> — clear PET bottle" width="896" height="1120" fetchpriority="high">
+          <% } %>
+        </div>
+      </div>
+
+      <div class="gallery-strip">
+        <% if (media.filter(function(m){return m.media_type==='image';}).length) { %>
+          <% media.filter(function(m){return m.media_type==='image';}).forEach(function(m) { %>
+            <button type="button" class="gallery-thumb" data-action="swap-image" data-src="/<%= m.file_path %>" aria-label="View image">
+              <img src="/<%= m.file_path %>" alt="<%= m.alt_text || product.name %>" loading="lazy" width="80" height="80">
+            </button>
+          <% }) %>
+        <% } else { %>
+          <% gallery.forEach(function(g) { %>
+            <button type="button" class="gallery-thumb<%= g.src === mainArt ? ' active' : '' %>" data-action="swap-image" data-src="<%= g.src %>" aria-label="View <%= g.label %>">
+              <img src="<%= g.src %>" alt="<%= product.name %> — <%= g.label %>" loading="lazy" width="80" height="80">
+            </button>
+          <% }) %>
+        <% } %>
+      </div>
+      <p class="form-note center" style="margin-top:0.6rem"><%= sizePhoto ? 'Real KRYOFALCON product photograph.' : 'KRYOFALCON bottle artwork. Real product photographs are shown on the sizes and products pages.' %> Printed label artwork is approved by you before production.</p>
+    </div>
+
+    <div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem">
+        <% if (product.size_name) { %><span class="pill pill-ice"><%= product.size_name %></span><% } %>
+        <% if (product.is_featured) { %><span class="pill pill-gold">Featured</span><% } %>
+        <% if (product.in_stock) { %><span class="pill pill-green">Available</span><% } else { %><span class="pill pill-red">Out of stock</span><% } %>
+        <% if (product.offer_label) { %><span class="pill pill-green"><%= product.offer_label %><%= product.offer_valid_until ? ' till ' + fmtDate(product.offer_valid_until) : '' %></span><% } %>
+      </div>
+
+      <% if (product.price_status === 'published' && product.selling_price) { %>
+        <p style="font-size:1.7rem;margin-bottom:0.2rem"><span class="price-tag" style="font-size:1.9rem"><%= inr(product.selling_price) %></span> <span class="muted">/ bottle</span></p>
+        <% if (product.mrp) { %><p class="form-note">MRP <%= inr(product.mrp) %> (incl. of all taxes)<%= product.discount_type ? ' • ' + (product.discount_type === 'percent' ? product.discount_value + '% off' : inr(product.discount_value) + ' off') : '' %></p><% } %>
+      <% } else { %>
+        <p class="product-detail-price"><span class="price-on-request" style="font-size:1rem">Price on request</span></p>
+        <p class="form-note">All prices are set by our team and confirmed on your written quotation — never a misleading ₹0.</p>
+      <% } %>
+
+      <dl class="kv" style="margin:1rem 0">
+        <dt>Minimum order</dt><dd><%= product.moq_units ? product.moq_units + ' bottles' : 'Pending confirmation' %></dd>
+        <dt>Carton quantity</dt><dd><%= product.carton_qty ? product.carton_qty + ' bottles/carton' : 'Pending confirmation' %></dd>
+        <% if (product.weight_kg_per_carton) { %><dt>Carton weight</dt><dd><%= product.weight_kg_per_carton %> kg</dd><% } %>
+        <% if (product.material) { %><dt>Material</dt><dd><%= product.material %></dd><% } %>
+        <% if (product.dimensions) { %><dt>Dimensions</dt><dd><%= product.dimensions %></dd><% } %>
+        <dt>SKU</dt><dd><%= product.sku || '—' %></dd>
+      </dl>
+
+      <% if (slabs.length) { %>
+        <div class="table-wrap" style="margin-bottom:1.2rem">
+          <table>
+            <thead><tr><th>Quantity slab</th><th>Unit price</th></tr></thead>
+            <tbody>
+              <% slabs.forEach(function(s) { %>
+                <tr>
+                  <td><%= s.min_qty %>–<%= s.max_qty ? s.max_qty : 'onward' %></td>
+                  <td><%= s.unit_price ? inr(s.unit_price) : 'On request' %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+
+      <div style="display:flex;gap:0.7rem;flex-wrap:wrap;align-items:flex-end" id="product-actions">
+        <div style="min-width:120px">Quantity
+          <input type="number" id="qty" name="qty" value="<%= product.moq_units || 100 %>" min="1" step="1" data-preserve-auth>
+        </div>
+        <% if (currentUser) { %>
+          <button class="btn btn-gold" data-action="add-to-cart" data-product="<%= product.id %>">Add to cart</button>
+        <% } else { %>
+          <a class="btn btn-gold" data-auth-link href="/login?next=<%= encodeURIComponent('/products/' + product.slug) %>&amp;protected=1">Login to order</a>
+          <a class="btn btn-outline" data-auth-link href="/register?next=<%= encodeURIComponent('/products/' + product.slug) %>&amp;protected=1">Register to order</a>
+        <% } %>
+        <a class="btn btn-outline" href="/studio?productId=<%= product.id %>">Customise this bottle</a>
+        <a class="btn btn-outline" href="/enquiry?type=bulk">Bulk quote</a>
+        <% if (currentUser) { %>
+          <button class="btn btn-outline" data-action="favourite" data-product="<%= product.id %>" title="Save to favourites">♡ Save</button>
+        <% } %>
+      </div>
+
+      <% if (product.customisation_price) { %>
+        <p class="form-note" style="margin-top:0.8rem">Custom label charge: <%= inr(product.customisation_price) %> / bottle (added when you select a custom label).</p>
+      <% } %>
+      <% if (product.product_kind === 'bottle_design') { %>
+        <div class="alert alert-info" style="margin-top:1rem">This is a bottle <strong>shape reference</strong> for label design — not a separately sold product unless our team enables it.</div>
+      <% } %>
+
+      <div class="card" style="margin-top:1.4rem"><div class="card-body">
+        <h3 class="card-title" style="font-size:1.05rem">How ordering works</h3>
+        <ol class="steps" style="margin-top:0.6rem">
+          <li>Send an enquiry or add to cart with your quantity</li>
+          <li>We confirm price, freight and timeline in writing</li>
+          <li>Production begins after the 50% advance is received and verified</li>
+          <li>Balance on dispatch, with batch details on the carton</li>
+        </ol>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<% if (product.description) { %>
+<section class="section section-alt">
+  <div class="container prose"><h2>About this bottle</h2><%- product.description %></div>
+</section>
+<% } %>
+
+<% if (related && related.length) { %>
+<section class="section">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">Also available</span><h2>Other sizes and formats</h2></div>
+    <div class="grid grid-4">
+      <% related.forEach(function(r) { %>
+        <% var rs = String(r.slug || '') + ' ' + String(r.size_name || ''); %>
+        <a class="card" href="/products/<%= r.slug %>">
+          <div class="card-media" style="aspect-ratio:4/5;padding:1rem">
+            <img src="<%= r.size_image || (/250/.test(rs) ? '/img/products/bottle-250ml.svg' : /1\s*(l|litre|liter|000)/i.test(rs) ? '/img/products/bottle-1litre.svg' : '/img/products/bottle-500ml.svg') %>" alt="<%= r.name %>" loading="lazy" width="896" height="1120">
+          </div>
+          <div class="card-body">
+            <h3 class="card-title" style="font-size:0.98rem"><%= r.name %></h3>
+            <p class="muted" style="font-size:0.85rem"><%= r.short_desc || '' %></p>
+            <% if (r.price_status === 'published' && r.selling_price) { %><span class="price-tag"><%= inr(r.selling_price) %></span><% } else { %><span class="price-on-request">Price on request</span><% } %>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<%- include('../partials/footer') %>

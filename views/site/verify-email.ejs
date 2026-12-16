@@ -1,0 +1,40 @@
+<%- include('../partials/head', { title: 'Verify Email — KRYOFALCON' }) %>
+<%- include('../partials/header') %>
+
+<div class="auth-wrap">
+  <div class="auth-card fade-in">
+    <h1>Verify Your Email</h1>
+    <p class="muted">Enter the 6-digit code we emailed to <strong><%= email %></strong>. It expires in 10 minutes.</p>
+    <% if (typeof testCode !== 'undefined' && testCode) { %>
+      <div class="alert alert-info" style="border:1px dashed var(--gold-500)">
+        <strong>TEST MODE — no email provider is configured yet.</strong><br>
+        Your verification code is <strong style="letter-spacing:0.35em;font-size:1.3rem"><%= testCode %></strong>.
+        This code is shown only in test mode. Configure SMTP in Admin → Settings to send real email.
+      </div>
+    <% } %>
+    <% if (notice) { %><div class="alert alert-<%= notice.type === 'success' ? 'success' : 'info' %>"><%= notice.text %></div><% } %>
+    <form method="POST" action="/verify-email" class="form-grid">
+      <div class="full">
+        <label>Email address *</label>
+        <input type="email" name="email" required value="<%= email %>" readonly>
+      </div>
+      <div class="full">
+        <label>Verification code *</label>
+        <input name="code" required inputmode="numeric" pattern="\d{6}" maxlength="6"
+               placeholder="6-digit code" style="letter-spacing:0.5em;font-size:1.4rem;text-align:center"
+               autofocus value="<%= formBody && formBody.code ? formBody.code : '' %>">
+        <% if (formErrors && formErrors.code) { %><span class="field-error"><%= formErrors.code %></span><% } %>
+      </div>
+      <div class="full">
+        <button class="btn btn-gold btn-block" type="submit">Verify &amp; continue</button>
+      </div>
+    </form>
+    <form method="POST" action="/resend-otp" style="margin-top:0.9rem">
+      <input type="hidden" name="email" value="<%= email %>">
+      <button class="btn btn-outline btn-block" type="submit">Resend code</button>
+    </form>
+    <p class="form-note" style="margin-top:0.9rem">Wrong address? <a href="/register">Register again</a>.</p>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

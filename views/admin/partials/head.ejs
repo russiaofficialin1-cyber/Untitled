@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="<%= typeof adminLang !== 'undefined' && adminLang === 'hi' ? 'hi' : 'en' %>" data-admin-lang="<%= typeof adminLang !== 'undefined' ? adminLang : 'en' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= typeof title !== 'undefined' && title ? title : 'Admin' %> · KRYOFALCON</title>
+  <link rel="stylesheet" href="/css/kfy.css?v=28">
+  <link rel="stylesheet" href="/css/admin.css?v=7">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+<%- include('sidebar') %>
+<div class="admin-content">
+  <header class="admin-topbar">
+    <button class="admin-burger" data-action="admin-burger" aria-label="Menu">☰</button>
+    <div class="admin-search">
+      <form method="GET" action="/admin/products">
+        <input name="q" placeholder="Search catalogue…" value="<%= typeof query !== 'undefined' && query && query.q ? query.q : '' %>">
+      </form>
+    </div>
+    <div class="admin-top-actions">
+      <span class="admin-lang" role="group" aria-label="Language / Bhasha">
+        <a href="/admin/language?lang=en&back=<%= encodeURIComponent(path) %>" class="<%= (typeof adminLang === 'undefined' || adminLang === 'en') ? 'active' : '' %>" title="English">EN</a>
+        <a href="/admin/language?lang=hi&back=<%= encodeURIComponent(path) %>" class="<%= (typeof adminLang !== 'undefined' && adminLang === 'hi') ? 'active' : '' %>" title="Hinglish"><span data-lang-badge>हिं</span></a>
+      </span>
+      <a class="admin-chip" href="/" target="_blank" rel="noopener">View website ↗</a>
+      <span class="admin-who"><%= currentAdmin ? currentAdmin.name : '' %><br><small><%= currentAdmin ? currentAdmin.roleName : '' %></small></span>
+      <form method="POST" action="/admin/logout" data-no-csrf><button class="admin-logout" type="submit">Sign out</button></form>
+    </div>
+  </header>
+  <% if (typeof notice !== 'undefined' && notice) { %>
+    <div class="admin-flash admin-flash-<%= notice.type %>"><%= notice.text %>
+      <button data-action="dismiss-flash" aria-label="Dismiss">×</button>
+    </div>
+  <% } %>
+  <main class="admin-main">

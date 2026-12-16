@@ -1,0 +1,97 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1><%= enquiry.subject %></h1>
+    <p class="muted">KFY-ENQ-<%= String(enquiry.id).padStart(5, '0') %> · <%= fmtDate(enquiry.created_at) %></p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/admin/enquiries">← Enquiries</a>
+    <a class="btn btn-gold btn-sm" href="/admin/quotations/new?enquiryId=<%= enquiry.id %>">Create quotation</a>
+  </div>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start">
+  <div class="admin-form-card">
+    <h3>Conversation</h3>
+    <ul class="admin-activity" style="max-height:none">
+      <% messages.forEach(function(m) { %>
+        <li>
+          <span><strong><%= m.sender_type === 'admin' ? 'KRYOFALCON' : 'Customer' %>:</strong><br>
+            <span style="white-space:pre-line"><%= m.message %></span></span>
+          <span class="muted"><%= fmtDate(m.created_at) %></span>
+        </li>
+      <% }) %>
+      <% if (!messages.length) { %><li class="muted">No messages.</li><% } %>
+    </ul>
+
+    <form method="POST" action="/admin/enquiries/<%= enquiry.id %>/reply" data-busy style="margin-top:1rem">
+      <div class="form-grid">
+        <div class="full">
+          <label>Reply (emailed to the customer)</label>
+          <textarea name="message" rows="4" required minlength="2" maxlength="4000"></textarea>
+        </div>
+        <div class="full"><button class="btn btn-gold btn-sm">Send reply</button></div>
+      </div>
+    </form>
+
+    <form method="POST" action="/admin/enquiries/<%= enquiry.id %>/attachment" enctype="multipart/form-data" data-fetch data-stay style="margin-top:1rem">
+      <div class="form-grid">
+        <div class="full"><label>Attach document (image or PDF)</label><input type="file" name="file" accept="image/*,application/pdf" required></div>
+        <div class="full"><button class="btn btn-outline btn-sm">Upload attachment</button></div>
+      </div>
+    </form>
+    <% if (attachments.length) { %>
+      <div style="margin-top:0.7rem">
+        <% attachments.forEach(function(a) { %>
+          <a class="btn btn-outline btn-sm" href="/<%= a.file_path %>" target="_blank" rel="noopener">📎 <%= a.original_name %></a>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <div>
+    <div class="admin-form-card">
+      <h3>Details</h3>
+      <dl class="kv">
+        <dt>Status</dt>
+        <dd>
+          <form method="POST" action="/admin/enquiries/<%= enquiry.id %>/status" data-fetch data-stay style="display:flex;gap:0.5rem">
+            <select name="status">
+              <% ['new','in_progress','quoted','converted','closed','spam'].forEach(function(s) { %>
+                <option value="<%= s %>" <%= enquiry.status === s ? 'selected' : '' %>><%= s.replace(/_/g,' ') %></option>
+              <% }) %>
+            </select>
+            <button class="btn btn-navy btn-sm">Update</button>
+          </form>
+        </dd>
+        <dt>Type</dt><dd><%= enquiry.type %></dd>
+        <dt>Contact</dt><dd><%= enquiry.contact_name %><br><a href="mailto:<%= enquiry.contact_email %>"><%= enquiry.contact_email %></a>
+          <% if (enquiry.contact_phone) { %><br><%= enquiry.contact_phone %><% } %></dd>
+        <dt>Company</dt><dd><%= enquiry.company || '—' %></dd>
+        <dt>Location</dt><dd><%= [enquiry.city, enquiry.pincode].filter(Boolean).join(' ') || '—' %></dd>
+        <dt>Quantity hint</dt><dd><%= enquiry.quantity_hint || '—' %></dd>
+        <dt>Category</dt><dd><%= enquiry.category_name || '—' %></dd>
+        <dt>Account</dt><dd><%= enquiry.account_email || 'guest enquiry' %></dd>
+        <dt>Message</dt><dd><span style="white-space:pre-line"><%= enquiry.message %></span></dd>
+      </dl>
+      <form method="POST" action="/admin/enquiries/<%= enquiry.id %>/lead" style="margin-top:0.8rem">
+        <button class="btn btn-outline btn-sm">Add to CRM as lead</button>
+      </form>
+    </div>
+
+    <div class="admin-form-card">
+      <h3>Quotations from this enquiry</h3>
+      <% if (quotations.length) { %>
+        <ul class="admin-activity">
+          <% quotations.forEach(function(q) { %>
+            <li><span><strong><%= q.quote_number %></strong> <%= q.status %> <%= q.total ? inr(q.total) : '' %></span>
+            <a class="btn btn-navy btn-sm" href="/admin/quotations/<%= q.id %>/edit">Open</a></li>
+          <% }) %>
+        </ul>
+      <% } else { %><p class="muted">None yet.</p><% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

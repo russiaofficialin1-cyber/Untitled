@@ -1,0 +1,69 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Backups</h1>
+    <p class="muted">Database dumps are written outside the web root and are never publicly accessible.</p>
+  </div>
+  <div class="admin-head-actions">
+    <form method="POST" action="/admin/backups/run" data-busy style="display:inline">
+      <button class="btn btn-gold" data-confirm="Run a database backup now?">Run backup now</button>
+    </form>
+    <a class="btn btn-outline btn-sm" href="/admin/settings?group=backup_config">Retention settings</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-tile"><span class="stat-tile-num"><%= logs.filter(function(l){ return l.status === 'success'; }).length %></span><span class="stat-tile-label">Successful runs (recent 30)</span></div>
+  <div class="stat-tile"><span class="stat-tile-num"><%= files.length %></span><span class="stat-tile-label">Backup files on disk</span></div>
+  <div class="stat-tile"><span class="stat-tile-num"><%= backupCfg.retentionDays || 30 %></span><span class="stat-tile-label">Retention (days)</span></div>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start;margin-top:1.2rem">
+  <div class="admin-form-card">
+    <h3>Backup files</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>File</th><th>Size</th><th>Created</th></tr></thead>
+        <tbody>
+          <% files.forEach(function(f) { %>
+            <tr>
+              <td><code><%= f.name %></code></td>
+              <td><%= (f.size / (1024 * 1024)).toFixed(2) %> MB</td>
+              <td><small><%= fmtDateTime(f.mtime) %></small></td>
+            </tr>
+          <% }) %>
+          <% if (!files.length) { %><tr><td colspan="3" class="muted">No backup files yet — run the first backup.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+    <div class="form-note">Restore is a deliberate manual step: <code>KRYOFALCON_RESTORE.bat</code> / <code>scripts/restore</code> asks for confirmation before touching anything.</div>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Backup history</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>When</th><th>File</th><th>Status</th><th>Note</th></tr></thead>
+        <tbody>
+          <% logs.forEach(function(l) { %>
+            <tr>
+              <td><small><%= fmtDateTime(l.created_at) %></small></td>
+              <td><small><code><%= l.file_name || '—' %></code></small></td>
+              <td><span class="pill <%= l.status === 'success' ? 'pill-green' : 'pill-red' %>"><%= l.status %></span></td>
+              <td><small class="muted"><%= (l.note || '').slice(0, 80) %></small></td>
+            </tr>
+          <% }) %>
+          <% if (!logs.length) { %><tr><td colspan="4" class="muted">No backups recorded yet.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="alert alert-info" style="margin-top:1rem">
+  <strong>Scheduled backups:</strong> run <code>KRYOFALCON_BACKUP.bat</code> (Windows Task Scheduler) or the Linux cron example in
+  <code>DEPLOYMENT.md</code>. Retention cleanup only removes files older than the configured retention days.
+</div>
+
+<%- include('partials/foot') %>

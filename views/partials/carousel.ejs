@@ -1,0 +1,36 @@
+<%#
+  Homepage photo carousel. One complete photograph at a time, database-backed.
+  Photos keep their own aspect ratio inside an "object-fit: contain" stage;
+  the script advances every carouselConfig.interval (2 s by default).
+%>
+<% if (typeof carouselItems !== 'undefined' && carouselItems && carouselItems.length) { %>
+<section class="section carousel-section" id="photo-carousel" aria-labelledby="carousel-title"
+         data-carousel data-autoplay="<%= carouselConfig.autoplay ? '1' : '0' %>"
+         data-interval="<%= carouselConfig.interval %>"
+         tabindex="0" role="region" aria-roledescription="carousel">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">The Gallery</span>
+      <h2 id="carousel-title">KRYOFALCON in frame.</h2>
+      <p class="lede">Product photography and campaign artwork from the KRYOFALCON collection.</p>
+    </div>
+    <div class="carousel-wrap">
+      <button class="carousel-nav carousel-prev" type="button" data-carousel-prev aria-label="Previous photograph">‹</button>
+      <div class="carousel-track" data-carousel-track>
+        <% carouselItems.forEach(function (item, i) { %>
+          <figure class="carousel-item<%= i === 0 ? ' is-active' : '' %>" aria-hidden="<%= i === 0 ? 'false' : 'true' %>">
+            <% if (item.link_url) { %><a href="<%= item.link_url %>"><% } %>
+              <img src="<%= item.file_path %>" alt="<%= item.alt_text || item.title %>"
+                   loading="<%= i === 0 ? 'eager' : 'lazy' %>" decoding="async" fetchpriority="<%= i === 0 ? 'high' : 'auto' %>">
+            <% if (item.link_url) { %></a><% } %>
+            <figcaption><%= item.title %></figcaption>
+          </figure>
+        <% }) %>
+      </div>
+      <button class="carousel-nav carousel-next" type="button" data-carousel-next aria-label="Next photograph">›</button>
+    </div>
+    <p class="carousel-status"><span data-carousel-counter>1 / <%= carouselItems.length %></span></p>
+  </div>
+</section>
+<script src="/js/carousel.js?v=23" defer></script>
+<% } %>

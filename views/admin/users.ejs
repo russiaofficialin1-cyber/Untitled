@@ -1,0 +1,123 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Admin &amp; Roles</h1>
+    <p class="muted">Staff accounts, role assignments and TOTP two-factor authentication (no SMS needed).</p>
+  </div>
+</div>
+
+<div class="admin-tabs">
+  <a href="#accounts" class="active">Accounts</a>
+  <a href="#roles">Roles &amp; permissions</a>
+  <a href="#2fa">Two-factor</a>
+</div>
+
+<!-- Accounts -->
+<div class="admin-form-card" id="accounts" style="margin-top:1.2rem">
+  <h3>Add / edit admin account</h3>
+  <form method="POST" action="/admin/users/save" data-busy>
+    <input type="hidden" name="id" id="a-id" value="">
+    <div class="form-grid" style="max-width:860px">
+      <div><label>Email *</label><input type="email" name="email" id="a-email" required maxlength="190"></div>
+      <div><label>Full name *</label><input name="full_name" id="a-name" required maxlength="160"></div>
+      <div>
+        <label>Role</label>
+        <select name="role_id" id="a-role">
+          <% roles.forEach(function(r) { %><option value="<%= r.id %>"><%= r.name %></option><% }) %>
+        </select>
+      </div>
+      <div>
+        <label>Status</label>
+        <select name="status" id="a-status"><option value="active">active</option><option value="suspended">suspended</option></select>
+      </div>
+      <div class="full"><label>Password <small class="muted">(min 10 chars, letters + numbers; leave blank when editing)</small></label>
+        <input type="password" name="password" id="a-password" minlength="10" autocomplete="new-password"></div>
+      <div class="full" style="display:flex;gap:0.6rem">
+        <button class="btn btn-gold">Save account</button>
+        <button type="button" class="btn btn-outline" data-action="a-reset">Clear</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="table-wrap" style="margin-top:1rem">
+    <table>
+      <thead><tr><th>ID</th><th>Admin</th><th>Role</th><th>2FA</th><th>Last login</th><th>Status</th><th style="width:190px"></th></tr></thead>
+      <tbody>
+        <% admins.forEach(function(a) { %>
+          <tr>
+            <td><%= a.id %></td>
+            <td><strong><%= a.full_name %></strong><br><small class="muted"><%= a.email %></small></td>
+            <td>
+              <select data-admin-role="<%= a.id %>">
+                <% roles.forEach(function(r) { %>
+                  <option value="<%= r.id %>" <%= a.role_slug === r.slug ? 'selected' : '' %>><%= r.name %></option>
+                <% }) %>
+              </select>
+              <button class="btn btn-navy btn-sm" data-action="assign-role" data-id="<%= a.id %>">Set</button>
+            </td>
+            <td><span class="pill <%= a.totp_enabled ? 'pill-green' : 'pill-grey' %>"><%= a.totp_enabled ? 'on' : 'off' %></span></td>
+            <td><small><%= a.last_login_at ? fmtDateTime(a.last_login_at) : 'never' %></small></td>
+            <td><span class="pill <%= a.status === 'active' ? 'pill-green' : 'pill-red' %>"><%= a.status %></span></td>
+            <td>
+              <button class="btn btn-navy btn-sm" data-action="a-edit"
+                data-id="<%= a.id %>" data-email="<%= a.email %>" data-name="<%= a.full_name %>"
+                data-status="<%= a.status %>">Edit</button>
+              <% if (a.status === 'active') { %>
+                <button class="btn btn-danger btn-sm" data-action="admin-status" data-id="<%= a.id %>" data-status="suspended">Suspend</button>
+              <% } else { %>
+                <button class="btn btn-outline btn-sm" data-action="admin-status" data-id="<%= a.id %>" data-status="active">Activate</button>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Roles -->
+<div class="admin-form-card" id="roles">
+  <h3>Roles &amp; permission matrix <small class="muted">(read-only — seeded by migration)</small></h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Module</th><th>Permission</th>
+        <% roles.forEach(function(r) { %><th><%= r.name %></th><% }) %>
+      </tr></thead>
+      <tbody>
+        <% perms.forEach(function(p) { %>
+          <tr>
+            <td><span class="pill pill-ice"><%= p.module %></span></td>
+            <td><code><%= p.permission_key %></code></td>
+            <% roles.forEach(function(r) { %>
+              <td>
+                <%= rolePerms.some(function(rp) { return rp.role_id === r.id && rp.permission_id === p.id; }) ? '✓' : '—' %>
+              </td>
+            <% }) %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <div class="form-note">Every admin action is written to the activity log with the acting account.</div>
+</div>
+
+<!-- 2FA -->
+<div class="admin-form-card" id="2fa">
+  <h3>Two-factor authentication (TOTP)</h3>
+  <div class="alert alert-info">Works with any authenticator app (Google Authenticator, Authy, 1Password…). 2FA can only be configured on your own account.</div>
+  <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center">
+    <button class="btn btn-gold" data-action="2fa-setup" data-id="<%= selfId %>">Start setup</button>
+    <span style="display:inline-flex;gap:0.5rem;align-items:center">
+      <input id="twofa-code" placeholder="6-digit code" maxlength="6" inputmode="numeric" style="width:130px">
+      <button class="btn btn-navy" data-action="2fa-confirm">Confirm &amp; enable</button>
+    </span>
+    <button class="btn btn-danger" data-action="2fa-disable">Disable 2FA</button>
+  </div>
+  <div id="twofa-panel" style="margin-top:1rem;display:none">
+    <div class="form-note">Secret (enter manually if you cannot scan): <code id="twofa-secret"></code></div>
+    <img id="twofa-qr" alt="TOTP QR code" style="margin-top:0.5rem;border:1px solid #e3e9f0;border-radius:10px">
+  </div>
+</div>
+
+<%- include('partials/foot') %>

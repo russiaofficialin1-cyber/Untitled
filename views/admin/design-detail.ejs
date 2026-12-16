@@ -1,0 +1,234 @@
+<%- include('partials/head', { title: title }) %>
+<%
+  var specAttr = JSON.stringify(design.design_spec || {}).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+%>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Design #<%= design.id %> — <%= design.title %></h1>
+    <p class="muted">
+      <%= design.customer_email %> · <%= design.size_name || '—' %>
+      <% if (design.label_width_mm && design.label_height_mm) { %> · label <%= design.label_width_mm %> × <%= design.label_height_mm %> mm (manufacturer)<% } %>
+      · template: <%= design.template_name || '—' %>
+    </p>
+  </div>
+  <div class="admin-head-actions">
+    <span class="pill <%= design.status === 'approved' ? 'pill-green' : 'pill-gold' %>"><%= design.status.replace(/_/g, ' ') %></span>
+    <% if (design.locked_at) { %><span class="pill pill-green">locked <%= fmtDate(design.locked_at) %></span><% } %>
+    <a class="btn btn-outline btn-sm" href="/admin/designs">← Reviews</a>
+  </div>
+</div>
+
+<div class="admin-form-card" id="final-label" style="border:2px solid var(--gold)">
+  <div class="admin-page-head" style="margin-bottom:0.6rem">
+    <div>
+      <h2 style="margin:0;font-size:1.3rem">FINAL BOTTLE LABEL</h2>
+      <p class="muted" style="margin:0.2rem 0 0">Print-ready artwork for this order. The KRYOFALCON identity band is added automatically and cannot be removed by the customer.</p>
+    </div>
+    <div class="admin-head-actions">
+      <% if (labelVersions.length) { %>
+        <a class="btn btn-outline btn-sm" href="/admin/designs/<%= design.id %>/label.pdf?version=<%= labelVersions[0].version_no %>" target="_blank" rel="noopener">Download PDF</a>
+        <a class="btn btn-navy btn-sm" href="/admin/designs/<%= design.id %>/label/print">Print label ↗</a>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="gap:1rem;align-items:start">
+    <div>
+      <dl class="kv">
+        <dt>Bottle size</dt><dd><%= design.size_name || '—' %></dd>
+        <dt>Label size (trim)</dt><dd><%= design.label_width_mm && design.label_height_mm ? design.label_width_mm + ' × ' + design.label_height_mm + ' mm' : 'not configured' %></dd>
+        <dt>Bleed / safe area</dt><dd><%= design.label_bleed_mm != null ? design.label_bleed_mm + ' mm' : 'not set' %> / <%= design.label_safe_mm != null ? design.label_safe_mm + ' mm' : 'not set' %></dd>
+        <dt>Print specification</dt><dd><span class="pill <%= design.print_spec_status === 'verified' ? 'pill-green' : 'pill-gold' %>"><%= (design.print_spec_status || 'pending').replace(/_/g, ' ') %></span></dd>
+        <dt>Saved versions</dt><dd><%= labelVersions.length %></dd>
+        <dt>Latest</dt><dd><%= labelVersions.length ? 'v' + labelVersions[0].version_no + ' · ' + fmtDate(labelVersions[0].created_at) : 'none yet' %></dd>
+      </dl>
+
+      <% if (labelBlockers.length) { %>
+        <div class="alert alert-warning" style="margin-top:0.8rem">
+          <strong>Save Label is blocked:</strong>
+          <ul style="margin:0.4rem 0 0 1rem">
+            <% labelBlockers.forEach(function (b) { %><li><%= b %></li><% }) %>
+          </ul>
+        </div>
+      <% } else { %>
+        <div class="alert alert-success" style="margin-top:0.8rem">Company profile complete and no customer contact details found in the label text.</div>
+      <% } %>
+
+      <form method="POST" action="/admin/designs/<%= design.id %>/label/save">
+        <label>Version note (optional)</label>
+        <input name="note" maxlength="400" placeholder="e.g. corrected spelling before printing">
+        <button class="btn btn-gold" style="margin-top:0.6rem" <%= labelReady ? '' : 'disabled' %>>Save label</button>
+        <p class="form-note">Saves a new print-ready PDF version with the company profile revision. Nothing is overwritten.</p>
+      </form>
+
+      <% if (labelVersions.length) { %>
+        <form method="POST" action="/admin/designs/<%= design.id %>/label/printed" style="margin-top:0.8rem">
+          <input type="hidden" name="version" value="<%= labelVersions[0].version_no %>">
+          <button class="btn btn-outline btn-sm">Record printing of v<%= labelVersions[0].version_no %></button>
+        </form>
+      <% } %>
+    </div>
+
+    <div>
+      <h4 style="margin-top:0">Saved print files</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Version</th><th>Profile rev.</th><th>Saved</th><th></th></tr></thead>
+          <tbody>
+            <% labelVersions.forEach(function (v) { %>
+              <tr>
+                <td><strong>v<%= v.version_no %></strong></td>
+                <td><%= v.profile_version_id ? '#' + v.profile_version_id : '—' %></td>
+                <td><small><%= fmtDate(v.created_at) %></small></td>
+                <td><a href="/admin/designs/<%= design.id %>/label.pdf?version=<%= v.version_no %>" target="_blank" rel="noopener">PDF</a></td>
+              </tr>
+            <% }) %>
+            <% if (!labelVersions.length) { %><tr><td colspan="4" class="muted">No print-ready label saved yet.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+      <p class="form-note">Print settings: exact label size, no scaling. The PDF is vector text at the configured millimetre size with crop marks in the bleed. The print sheet also exports a 300 dpi PNG of the same artwork.</p>
+    </div>
+  </div>
+</div>
+
+<div class="admin-form-card" id="production" style="border:2px solid var(--gold)">
+  <div class="admin-page-head" style="margin-bottom:0.6rem">
+    <div>
+      <h2 style="margin:0;font-size:1.3rem">PRODUCTION APPROVAL</h2>
+      <p class="muted" style="margin:0.2rem 0 0">A separate gate from design review. It opens only when the print data and the legal lines are real and the customer has locked the artwork.</p>
+    </div>
+    <div class="admin-head-actions">
+      <% if (design.production_approved_at) { %>
+        <span class="pill pill-green">approved <%= fmtDate(design.production_approved_at) %></span>
+      <% } else if (productionReady) { %>
+        <span class="pill pill-ice">ready to approve</span>
+      <% } else { %>
+        <span class="pill pill-gold">blocked</span>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (productionTechnical.length) { %>
+    <div class="alert alert-warning">
+      <strong>Technical checks to fix in the Admin Panel:</strong>
+      <ul style="margin:0.4rem 0 0 1rem">
+        <% productionTechnical.forEach(function (t) { %><li><%= t %></li><% }) %>
+      </ul>
+    </div>
+  <% } %>
+  <% if (productionOwner.length) { %>
+    <div class="alert alert-warning">
+      <strong>Needs owner or print-vendor confirmation:</strong>
+      <ul style="margin:0.4rem 0 0 1rem">
+        <% productionOwner.forEach(function (o) { %><li><%= o %></li><% }) %>
+      </ul>
+      <p class="form-note" style="margin-bottom:0">Enter these facts in Admin → Bottle Sizes and Admin → Company &amp; Label. Nothing is filled in automatically.</p>
+    </div>
+  <% } %>
+  <% if (productionReady && !design.production_approved_at) { %>
+    <div class="alert alert-success">All technical and owner checks have data. Confirm the run below.</div>
+  <% } %>
+
+  <% if (!design.production_approved_at) { %>
+    <form method="POST" action="/admin/designs/<%= design.id %>/production-approve">
+      <label>Approval note (optional)</label>
+      <input name="note" maxlength="400" placeholder="e.g. print vendor confirmed 70 × 110 mm with 3 mm bleed">
+      <button class="btn btn-gold" style="margin-top:0.6rem" <%= productionReady ? '' : 'disabled' %>>Approve for production</button>
+      <% if (!productionReady) { %><p class="form-note">The button opens automatically when every check above has data.</p><% } %>
+    </form>
+  <% } else { %>
+    <p class="form-note" style="margin:0">Approved on <%= fmtDate(design.production_approved_at) %>. The checks recorded at approval time are stored with the design.</p>
+  <% } %>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start">
+  <div class="admin-form-card">
+    <h3>Current artwork preview</h3>
+    <div class="center" data-spec-preview="<%- specAttr %>"></div>
+    <p class="form-note center">Rendered by the same browser engine the customer uses.</p>
+  </div>
+
+  <div>
+    <div class="admin-form-card">
+      <h3>Review actions</h3>
+      <form method="POST" action="/admin/designs/<%= design.id %>/review" data-fetch data-stay>
+        <div class="form-grid">
+          <div class="full">
+            <label>Action</label>
+            <select name="action" required>
+              <option value="start">Start review (→ in review)</option>
+              <option value="changes">Request changes (→ customer must edit)</option>
+              <option value="ready">Mark ready for customer approval</option>
+              <option value="reject">Reject design (archive)</option>
+            </select>
+          </div>
+          <div class="full">
+            <label>Comments to customer</label>
+            <textarea name="comments" rows="3" maxlength="2000" placeholder="e.g. Please increase the logo size and remove the photo behind the text."></textarea>
+          </div>
+          <div class="full">
+            <button class="btn btn-gold" <%= design.locked_at ? 'disabled' : '' %>>Submit review</button>
+          </div>
+        </div>
+      </form>
+      <% if (design.locked_at) { %><div class="alert alert-info" style="margin-top:0.7rem">Approved &amp; locked — only “start review” is accepted; customers must duplicate to edit further.</div><% } %>
+    </div>
+
+    <div class="admin-form-card">
+      <h3>Details</h3>
+      <dl class="kv">
+        <dt>Status</dt><dd><%= design.status %></dd>
+        <dt>Shape / cap / format</dt><dd><%= design.shape_key || 'default' %> · <%= design.cap_color || 'default' %> · <%= design.label_format || 'default' %></dd>
+        <dt>Created</dt><dd><%= fmtDate(design.created_at) %></dd>
+        <dt>Submitted</dt><dd><%= design.submitted_at ? fmtDate(design.submitted_at) : '—' %></dd>
+        <dt>Updated</dt><dd><%= fmtDate(design.updated_at) %></dd>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start;margin-top:1.2rem">
+  <div class="admin-form-card">
+    <h3>Versions (<%= versions.length %>)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Version</th><th>Note</th><th>Files</th><th>Created</th></tr></thead>
+        <tbody>
+          <% versions.forEach(function(v) { %>
+            <tr>
+              <td><strong>v<%= v.version_no %></strong> <%= v.is_approved ? '✓' : '' %></td>
+              <td><%= v.note || '—' %></td>
+              <td>
+                <% if (v.preview_file) { %><a href="/<%= v.preview_file %>" target="_blank" rel="noopener">preview</a> <% } %>
+                <% if (v.artwork_file) { %><a href="/<%= v.artwork_file %>" target="_blank" rel="noopener">artwork</a><% } %>
+                <% if (!v.preview_file && !v.artwork_file) { %><span class="muted">—</span><% } %>
+              </td>
+              <td><%= fmtDate(v.created_at) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Approval log</h3>
+    <ul class="admin-activity">
+      <% approvals.forEach(function(a) { %>
+        <li>
+          <span><strong><%= a.action %></strong> · <%= a.actor_type %><% if (a.actor_email) { %> (<%= a.actor_email %>)<% } %>
+            <% if (a.comments) { %><br><span class="muted"><%= a.comments %></span><% } %></span>
+          <span class="muted"><%= fmtDate(a.created_at) %></span>
+        </li>
+      <% }) %>
+      <% if (!approvals.length) { %><li class="muted">No actions yet.</li><% } %>
+    </ul>
+  </div>
+</div>
+
+<script src="/js/studio/engine.js" defer></script>
+<script src="/js/studio/preview.js" defer></script>
+
+<%- include('partials/foot') %>

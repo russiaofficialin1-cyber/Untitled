@@ -1,0 +1,71 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Catalogue</h1>
+    <p class="muted">Bottle designs, filled products and customisation options. Draft prices show as “Price on request”.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-gold btn-sm" href="/admin/products/new">+ New product</a>
+    <a class="btn btn-navy btn-sm" href="/admin/bottle-sizes">Bottle sizes</a>
+    <a class="btn btn-navy btn-sm" href="/admin/variants">Shapes &amp; caps</a>
+    <a class="btn btn-navy btn-sm" href="/admin/coupons">Coupons</a>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" action="/admin/products" style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:flex-end">
+    <div class="field"><label>Search</label><input name="q" value="<%= query.q || '' %>" placeholder="name or SKU"></div>
+    <button class="btn btn-navy btn-sm">Filter</button>
+    <% if (query.q) { %><a class="btn btn-outline btn-sm" href="/admin/products">Clear</a><% } %>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th><th>Category</th><th>Size</th><th>Price</th><th>Stock</th><th>Status</th><th style="width:210px">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% products.forEach(function(p) { %>
+        <tr>
+          <td>
+            <strong><%= p.name %></strong><br>
+            <small class="muted">SKU <%= p.sku || '—' %> · <%= p.product_kind === 'bottle_design' ? 'bottle shape' : 'filled' %></small>
+          </td>
+          <td><%= p.category_name || '—' %></td>
+          <td><%= p.size_name || '—' %></td>
+          <td>
+            <% if (p.price_status === 'published' && p.selling_price) { %>
+              <span class="price-tag"><%= inr(p.selling_price) %></span>
+            <% } else { %>
+              <span class="pill pill-grey">Draft → on request</span>
+            <% } %>
+          </td>
+          <td>
+            <%= p.stock_qty == null ? '—' : p.stock_qty %>
+            <% if (!p.in_stock) { %><span class="pill pill-red">out</span><% } %>
+          </td>
+          <td>
+            <span class="pill <%= p.is_available ? 'pill-green' : 'pill-grey' %>"><%= p.is_available ? 'visible' : 'hidden' %></span>
+            <% if (p.is_featured) { %><span class="pill pill-gold">featured</span><% } %>
+          </td>
+          <td>
+            <a class="btn btn-navy btn-sm" href="/admin/products/<%= p.id %>/edit">Edit</a>
+            <button class="btn btn-outline btn-sm" data-post="/admin/products/<%= p.id %>/toggle"><%= p.is_available ? 'Hide' : 'Show' %></button>
+            <form method="POST" action="/admin/products/<%= p.id %>/delete" data-confirm="Archive <%= p.name %>? It disappears from the website but data is kept." style="display:inline">
+              <button class="btn btn-danger btn-sm">Archive</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!products.length) { %><tr><td colspan="7" class="muted">No products yet — add your first bottle.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pagination', { meta: meta, query: query }) %>
+
+<%- include('partials/foot') %>

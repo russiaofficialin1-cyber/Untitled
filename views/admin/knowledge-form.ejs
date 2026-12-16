@@ -1,0 +1,98 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1><%= article ? 'Edit article' : 'New article' %></h1>
+    <p class="muted">
+      <% if (article) { %>
+        <code>/knowledge/<%= article.slug %></code> · <span class="pill pill-ice"><%= article.status %></span>
+      <% } else { %>
+        Write an educational article. Save as a draft first, then publish when you are happy with it.
+      <% } %>
+    </p>
+  </div>
+  <div class="admin-head-actions">
+    <% if (article && article.status === 'published') { %><a class="btn btn-outline btn-sm" href="/knowledge/<%= article.slug %>" target="_blank">View live ↗</a><% } %>
+    <a class="btn btn-outline btn-sm" href="/admin/knowledge">← All articles</a>
+  </div>
+</div>
+
+<form method="POST" action="/admin/knowledge/save" data-busy>
+  <% if (article) { %><input type="hidden" name="id" value="<%= article.id %>"><% } %>
+  <div class="grid grid-2" style="gap:1.2rem;align-items:start">
+    <div class="admin-form-card">
+      <h3>Article</h3>
+      <div class="form-grid">
+        <div class="full"><label>Title *</label><input name="title" value="<%= article ? article.title : '' %>" required maxlength="190"></div>
+        <div><label>Address (slug) *</label><input name="slug" value="<%= article ? article.slug : '' %>" required maxlength="190" placeholder="how-to-read-a-water-label"></div>
+        <div>
+          <label>Topic</label>
+          <select name="category_id">
+            <option value="">— none —</option>
+            <% categories.forEach(function(c) { %>
+              <option value="<%= c.id %>" <%= article && article.category_id === c.id ? 'selected' : '' %>><%= c.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="full"><label>Summary (shown on cards and in search)</label><input name="summary" value="<%= article ? (article.summary || '') : '' %>" maxlength="400"></div>
+        <div class="full">
+          <label>Body (HTML allowed — headings, paragraphs, lists)</label>
+          <textarea name="body" rows="22" maxlength="120000" style="font-family:ui-monospace,Menlo,monospace;font-size:0.86rem"><%= article ? (article.body || '') : '' %></textarea>
+          <p class="form-note">Use &lt;h2&gt; for sections, &lt;p&gt; for paragraphs, &lt;ul&gt;&lt;li&gt; for lists. Do not paste text from another website.</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="admin-form-card">
+        <h3>Publishing</h3>
+        <div class="form-grid">
+          <div>
+            <label>Status</label>
+            <select name="status">
+              <% ['draft','published','scheduled'].forEach(function(s) { %>
+                <option value="<%= s %>" <%= article && article.status === s ? 'selected' : '' %>><%= s %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div><label>Publish from (for scheduled)</label><input type="datetime-local" name="publish_at"
+            value="<%= article && article.publish_at ? String(article.publish_at).slice(0, 16).replace(' ', 'T') : '' %>"></div>
+          <div><label>Sort order</label><input type="number" name="sort_order" value="<%= article ? article.sort_order : 0 %>"></div>
+          <div><label>Read time (minutes)</label><input type="number" name="read_minutes" min="1" max="120" value="<%= article && article.read_minutes ? article.read_minutes : '' %>"></div>
+          <div class="full"><label>Author name</label><input name="author_name" value="<%= article ? (article.author_name || '') : 'KRYOFALCON Editorial' %>" maxlength="120"></div>
+          <div class="full"><button class="btn btn-gold">Save article</button></div>
+        </div>
+      </div>
+
+      <div class="admin-form-card">
+        <h3>Display</h3>
+        <div class="form-grid">
+          <div class="full">
+            <label>Hero image path (optional)</label>
+            <input name="hero_image" value="<%= article ? (article.hero_image || '') : '' %>" maxlength="255" placeholder="img/knowledge/example.jpg">
+            <p class="form-note">A file inside <code>public/</code>, without a leading slash. Leave blank for a text-only article.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-form-card">
+        <h3>Search &amp; sharing</h3>
+        <div class="form-grid">
+          <div class="full"><label>Meta title</label><input name="meta_title" value="<%= article ? (article.meta_title || '') : '' %>" maxlength="190"></div>
+          <div class="full"><label>Meta description</label><textarea name="meta_description" rows="2" maxlength="300"><%= article ? (article.meta_description || '') : '' %></textarea></div>
+        </div>
+      </div>
+
+      <% if (article) { %>
+        <div class="admin-form-card">
+          <h3>Details</h3>
+          <p class="muted" style="margin:0">Created <%= fmtDateTime(article.created_at) %><br>
+             Last saved <%= fmtDateTime(article.updated_at) %><br>
+             Reads <%= article.view_count %></p>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</form>
+
+<%- include('partials/foot') %>

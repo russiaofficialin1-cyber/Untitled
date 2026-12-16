@@ -1,0 +1,144 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Knowledge Centre</h1>
+    <p class="muted">Educational articles for the public website. Write, preview, publish, unpublish, reorder or archive — no code changes needed.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/knowledge" target="_blank">View live ↗</a>
+    <% if (can('knowledge.create')) { %><a class="btn btn-gold btn-sm" href="/admin/knowledge/new">+ New article</a><% } %>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-tile"><span class="stat-tile-num"><%= stats.total || 0 %></span><span class="stat-tile-label">Articles</span></div>
+  <div class="stat-tile"><span class="stat-tile-num"><%= stats.published || 0 %></span><span class="stat-tile-label">Published</span></div>
+  <div class="stat-tile"><span class="stat-tile-num"><%= stats.drafts || 0 %></span><span class="stat-tile-label">Drafts</span></div>
+  <div class="stat-tile"><span class="stat-tile-num"><%= stats.views || 0 %></span><span class="stat-tile-label">Total reads</span></div>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" action="/admin/knowledge" style="display:flex;gap:0.6rem;align-items:flex-end;flex-wrap:wrap">
+    <div class="field"><label>Search</label><input name="q" value="<%= query.q || '' %>" placeholder="title or slug"></div>
+    <div class="field">
+      <label>Status</label>
+      <select name="status">
+        <option value="">all</option>
+        <% ['published','draft','scheduled'].forEach(function(s) { %>
+          <option value="<%= s %>" <%= query.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label>Topic</label>
+      <select name="category">
+        <option value="">all</option>
+        <% categories.forEach(function(c) { %>
+          <option value="<%= c.slug %>" <%= query.category === c.slug ? 'selected' : '' %>><%= c.name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <button class="btn btn-navy btn-sm">Filter</button>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Title</th><th>Topic</th><th>Status</th><th>Read</th><th>Views</th><th>Sort</th><th style="width:330px"></th></tr></thead>
+    <tbody>
+      <% articles.forEach(function(a) { %>
+        <tr>
+          <td>
+            <strong><%= a.title %></strong><br>
+            <small class="muted"><code>/knowledge/<%= a.slug %></code></small>
+          </td>
+          <td><%= a.category_name || '—' %></td>
+          <td>
+            <span class="pill <%= a.status === 'published' ? 'pill-green' : a.status === 'scheduled' ? 'pill-gold' : 'pill-grey' %>"><%= a.status %></span>
+            <% if (a.publish_at) { %><br><small class="muted">from <%= fmtDateTime(a.publish_at) %></small><% } %>
+          </td>
+          <td><%= a.read_minutes ? a.read_minutes + ' min' : '—' %></td>
+          <td><%= a.view_count %></td>
+          <td><%= a.sort_order %></td>
+          <td>
+            <div style="display:flex;gap:0.35rem;flex-wrap:nowrap;align-items:center">
+              <a class="btn btn-navy btn-sm" href="/admin/knowledge/<%= a.id %>/edit">Edit</a>
+              <% if (a.status === 'published') { %>
+                <a class="btn btn-outline btn-sm" href="/knowledge/<%= a.slug %>" target="_blank">View</a>
+              <% } %>
+              <% if (can('knowledge.edit')) { %>
+                <form method="POST" action="/admin/knowledge/<%= a.id %>/status" style="display:inline;margin:0">
+                  <input type="hidden" name="status" value="<%= a.status === 'published' ? 'draft' : 'published' %>">
+                  <button class="btn btn-outline btn-sm"><%= a.status === 'published' ? 'Draft' : 'Publish' %></button>
+                </form>
+              <% } %>
+              <% if (can('knowledge.delete')) { %>
+                <form method="POST" action="/admin/knowledge/<%= a.id %>/delete" data-confirm="Archive this article? It will disappear from the website." style="display:inline;margin:0">
+                  <button class="btn btn-danger btn-sm">✕</button>
+                </form>
+              <% } %>
+            </div>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!articles.length) { %><tr><td colspan="7" class="muted">No articles match this filter.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<div class="admin-form-card" id="categories" style="margin-top:2rem">
+  <h3>Topics</h3>
+  <p class="muted" style="margin-top:0">Topics group articles on the public knowledge index. Rename, reorder or hide them at any time.</p>
+  <% if (categories.length) { %>
+    <% categories.forEach(function(c) { %>
+      <div class="list-row" style="display:block;padding:0.7rem 0;border-bottom:1px dashed #e6ebf2">
+        <div style="display:flex;justify-content:space-between;gap:0.8rem;flex-wrap:wrap;align-items:center">
+          <div>
+            <strong><%= c.name %></strong>
+            <span class="pill <%= c.is_active ? 'pill-green' : 'pill-grey' %>"><%= c.is_active ? 'visible' : 'hidden' %></span>
+            <br><small class="muted">/knowledge?category=<%= c.slug %> · order <%= c.sort_order %></small>
+          </div>
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap">
+            <a class="btn btn-outline btn-sm" href="/knowledge?category=<%= c.slug %>" target="_blank">View</a>
+            <% if (can('knowledge.delete')) { %>
+              <form method="POST" action="/admin/knowledge/categories/<%= c.id %>/delete" data-confirm="Remove this topic? Articles in it stay published, without a topic." style="display:inline;margin:0">
+                <button class="btn btn-danger btn-sm">✕</button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+        <details style="margin-top:0.5rem">
+          <summary style="cursor:pointer;font-size:0.82rem;color:#61748c">Edit this topic</summary>
+          <form method="POST" action="/admin/knowledge/categories/save" style="margin-top:0.6rem">
+            <input type="hidden" name="id" value="<%= c.id %>">
+            <div class="form-grid" style="max-width:760px">
+              <div><label>Name *</label><input name="name" value="<%= c.name %>" maxlength="120" required></div>
+              <div><label>Address</label><input name="slug" value="<%= c.slug %>" maxlength="140"></div>
+              <div class="full"><label>Description</label><input name="description" value="<%= c.description || '' %>" maxlength="400"></div>
+              <div><label>Sort order</label><input type="number" name="sort_order" value="<%= c.sort_order %>"></div>
+              <div><label><input type="checkbox" name="is_active" value="1" <%= c.is_active ? 'checked' : '' %>> Visible on the website</label></div>
+              <div class="full"><button class="btn btn-navy btn-sm">Save topic</button></div>
+            </div>
+          </form>
+        </details>
+      </div>
+    <% }) %>
+  <% } else { %>
+    <p class="muted">No topics yet.</p>
+  <% } %>
+
+  <h3 style="margin-top:1.2rem">Add topic</h3>
+  <form method="POST" action="/admin/knowledge/categories/save" data-busy>
+    <div class="form-grid" style="max-width:760px">
+      <div><label>Name *</label><input name="name" required maxlength="120" placeholder="Water Basics"></div>
+      <div><label>Address (optional)</label><input name="slug" maxlength="140" placeholder="water-basics"></div>
+      <div class="full"><label>Description</label><input name="description" maxlength="400"></div>
+      <div><label>Sort order</label><input type="number" name="sort_order" value="0"></div>
+      <div><label><input type="checkbox" name="is_active" value="1" checked> Visible</label></div>
+      <div class="full"><button class="btn btn-gold btn-sm">Add topic</button></div>
+    </div>
+  </form>
+</div>
+
+<%- include('partials/foot') %>

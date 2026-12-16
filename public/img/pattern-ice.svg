@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <rect width="240" height="240" fill="none"/>
+  <g fill="none" stroke="#D6ECF7" stroke-width="1" opacity="0.5">
+    <path d="M0 60 Q 60 20 120 60 T 240 60"/>
+    <path d="M0 120 Q 60 80 120 120 T 240 120"/>
+    <path d="M0 180 Q 60 140 120 180 T 240 180"/>
+  </g>
+</svg>

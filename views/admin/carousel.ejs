@@ -1,0 +1,84 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Homepage Carousel</h1>
+    <p class="muted">Database-backed photo carousel. Rotation, order, visibility and images are controlled here.</p>
+  </div>
+</div>
+
+<div class="admin-form-card">
+  <h3>Rotation settings</h3>
+  <form method="POST" action="/admin/carousel/config" data-busy>
+    <div class="form-grid" style="max-width:820px">
+      <div>
+        <label>Autoplay</label>
+        <select name="autoplay">
+          <option value="1" <%= config.autoplay ? 'selected' : '' %>>on</option>
+          <option value="0" <%= !config.autoplay ? 'selected' : '' %>>off</option>
+        </select>
+      </div>
+      <div>
+        <label>Milliseconds per photograph</label>
+        <input type="number" name="interval" min="1000" max="60000" step="500" value="<%= config.interval %>">
+        <small class="muted">In milliseconds. 2000 = one photograph shown for two seconds.</small>
+      </div>
+      <div>
+        <label>Layout</label>
+        <input value="One photograph at a time, full frame" disabled>
+        <small class="muted">The frame follows each photograph's own shape, so nothing is cropped.</small>
+      </div>
+      <div class="full"><button class="btn btn-gold">Save settings</button></div>
+    </div>
+  </form>
+</div>
+
+<div class="admin-form-card">
+  <h3>Add a carousel image</h3>
+  <form method="POST" action="/admin/carousel/upload" enctype="multipart/form-data" data-busy>
+    <div class="form-grid" style="max-width:980px">
+      <div><label>Image *</label><input type="file" name="file" accept="image/png,image/jpeg,image/webp" required></div>
+      <div><label>Title</label><input name="title" maxlength="160"></div>
+      <div><label>Alt text</label><input name="alt_text" maxlength="190"></div>
+      <div><label>Sort order</label><input type="number" name="sort_order" value="0"></div>
+      <div class="full"><button class="btn btn-gold">Add to carousel</button></div>
+    </div>
+  </form>
+</div>
+
+<div class="table-wrap" style="margin-top:1.2rem">
+  <table>
+    <thead><tr><th>Preview</th><th>Image</th><th>Order</th><th>Visible</th><th>Link</th><th></th></tr></thead>
+    <tbody>
+      <% items.forEach(function (item) { %>
+        <tr>
+          <td><img src="<%= item.file_path %>" alt="<%= item.alt_text || item.title %>" style="width:120px;height:72px;object-fit:contain;background:#071426;border-radius:6px"></td>
+          <td>
+            <form method="POST" action="/admin/carousel/<%= item.id %>/update" id="car-<%= item.id %>">
+              <input name="title" value="<%= item.title %>" maxlength="160" style="max-width:280px">
+              <input name="alt_text" value="<%= item.alt_text || '' %>" maxlength="190" placeholder="alt text" style="max-width:280px;margin-top:0.3rem">
+              <input name="link_url" value="<%= item.link_url || '' %>" maxlength="255" placeholder="/studio (optional)" style="max-width:280px;margin-top:0.3rem">
+            </form>
+            <small class="muted"><%= item.file_path %></small>
+          </td>
+          <td><input form="car-<%= item.id %>" type="number" name="sort_order" value="<%= item.sort_order %>" style="width:80px"></td>
+          <td>
+            <select form="car-<%= item.id %>" name="is_active" style="width:100px">
+              <option value="1" <%= item.is_active ? 'selected' : '' %>>yes</option>
+              <option value="0" <%= !item.is_active ? 'selected' : '' %>>hidden</option>
+            </select>
+          </td>
+          <td>
+            <button form="car-<%= item.id %>" class="btn btn-navy btn-sm">Save</button>
+            <form method="POST" action="/admin/carousel/<%= item.id %>/delete" data-confirm="Remove this image from the carousel?" style="display:inline">
+              <button class="btn btn-danger btn-sm">Remove</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!items.length) { %><tr><td colspan="6" class="muted">No carousel images yet.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('partials/foot') %>

@@ -1,0 +1,103 @@
+<%- include('../partials/head', { title: title, meta: page ? { description: page.meta_description, keywords: page.meta_keywords } : null }) %>
+<%- include('../partials/header') %>
+
+<%
+  function artFor(p) {
+    if (p && p.size_image) return p.size_image;
+    // The custom-label product shows the owner's label artwork, not a bottle
+    // drawing: the label is what that product is about.
+    if (p && /customised/.test(String(p.slug))) return '/media/label/KRYOFALCON-LABEL-DESIGN-01.png';
+    var s = String((p && p.slug) || '') + ' ' + String((p && p.size_name) || '');
+    if (/250/.test(s)) return '/img/products/bottle-250ml.svg';
+    if (/1\s*(l|litre|liter|000)/i.test(s)) return '/img/products/bottle-1litre.svg';
+    return '/img/products/bottle-500ml.svg';
+  }
+%>
+
+<div class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Our Products</span>
+    <h1><%= page ? (page.hero_title || page.title) : 'Bottles made for the table, the desk and the occasion.' %></h1>
+    <p><%= page ? page.hero_subtitle : 'Five clear PET sizes with a fitted premium label — supplied plain, or printed with your own brand, from Aligarh.' %></p>
+    <div class="btn-row" style="margin-top:1.6rem">
+      <a class="btn btn-gold" href="/studio">Design your label</a>
+      <a class="btn btn-ghost" href="/enquiry?type=bulk">Request a quotation</a>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="tmpl-filters" style="margin-bottom:2rem">
+      <a href="/products" class="<%= !activeCategory ? 'active' : '' %>">All products</a>
+      <% categories.forEach(function(c) { %>
+        <a href="/products?category=<%= c.slug %>" class="<%= activeCategory === c.slug ? 'active' : '' %>"><%= c.name %></a>
+      <% }) %>
+    </div>
+
+    <% if (!products.length) { %>
+      <div class="alert alert-info">No products in this category yet. <a href="/products">View all products</a>.</div>
+    <% } %>
+
+    <div class="grid grid-3">
+      <% products.forEach(function(p) { %>
+      <article class="card product-card">
+        <div class="card-media">
+          <% if (p.primary_image) { %>
+            <img src="/<%= p.primary_image %>" alt="<%= p.name %>" loading="lazy" width="896" height="1120">
+          <% } else { %>
+            <img src="<%= artFor(p) %>" alt="<%= p.name %> — clear PET bottle" loading="lazy" width="896" height="1120">
+          <% } %>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+            <% if (p.category_name) { %><span class="pill pill-grey"><%= p.category_name %></span><% } %>
+            <% if (p.size_name) { %><span class="pill pill-ice"><%= p.size_name %></span><% } %>
+            <% if (!p.in_stock) { %><span class="pill pill-red">Out of stock</span><% } %>
+            <% if (p.offer_label) { %><span class="pill pill-green"><%= p.offer_label %></span><% } %>
+          </div>
+          <h3 class="card-title"><a href="/products/<%= p.slug %>"><%= p.name %></a></h3>
+          <p class="muted" style="font-size:0.92rem;flex:1"><%= p.short_desc || '' %></p>
+          <div class="product-meta">
+            <% if (p.price_status === 'published' && p.selling_price) { %>
+              <span class="price-tag"><%= inr(p.selling_price) %><span> / bottle</span></span>
+            <% } else { %>
+              <span class="price-on-request">Price on request</span>
+            <% } %>
+            <span class="product-actions">
+              <a class="btn btn-outline btn-sm" href="/products/<%= p.slug %>">View bottle</a>
+              <a class="btn btn-gold btn-sm" href="/enquiry?type=bulk&amp;product=<%= p.slug %>">Quote</a>
+            </span>
+          </div>
+          <p class="form-note"><% if (p.moq_units && p.carton_qty) { %>MOQ <%= p.moq_units %> bottles · Carton of <%= p.carton_qty %><% } else if (p.moq_units) { %>MOQ <%= p.moq_units %> bottles · carton quantity confirmed in your quotation<% } else { %>MOQ and carton quantity confirmed in your quotation<% } %><%= p.sku ? ' · SKU ' + p.sku : '' %></p>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+
+    <%- include('../partials/pagination', { meta: meta, query: query }) %>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">Not sure which size?</span>
+      <h2>We will plan the mix with you.</h2>
+      <p class="lede">Most customers order two sizes: 200 ml or 250 ml for banquet rounds and short meetings, 500 ml or 750 ml for desks and guest rooms, 1 litre for tables and long events. Tell us the rooms and the headcount and we will propose quantities in your quotation.</p>
+      <div class="btn-row" style="margin-top:1.4rem">
+        <a class="btn btn-navy" href="/bottle-sizes">Compare bottle sizes</a>
+        <a class="btn btn-outline" href="/contact">Talk to our team</a>
+      </div>
+    </div>
+    <div class="bottle-strip">
+      <img src="/media/products/KRYOFALCON-PRODUCT-BOTTLE-200ML.jpg" alt="KRYOFALCON 200 ml bottle" loading="lazy" width="896" height="1120">
+      <img src="/media/products/KRYOFALCON-PRODUCT-BOTTLE-250ML.jpg" alt="KRYOFALCON 250 ml bottle" loading="lazy" width="896" height="1120">
+      <img src="/media/products/KRYOFALCON-PRODUCT-BOTTLE-500ML.jpg" alt="KRYOFALCON 500 ml bottle" loading="lazy" width="896" height="1120">
+      <img src="/media/products/KRYOFALCON-PRODUCT-BOTTLE-750ML.jpg" alt="KRYOFALCON 750 ml bottle" loading="lazy" width="896" height="1120">
+      <img src="/media/carousel/KRYOFALCON-PRODUCT-BOTTLE-1L.png.jpeg" alt="KRYOFALCON 1 litre bottle" loading="lazy" width="1281" height="1600">
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

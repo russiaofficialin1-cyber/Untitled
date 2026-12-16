@@ -1,0 +1,47 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div><h1>Orders</h1><p class="muted">Advance → production → dispatch. Production is blocked until the 50% advance is verified.</p></div>
+</div>
+
+<div class="admin-tabs">
+  <a href="/admin/orders" class="<%= !query.status ? 'active' : '' %>">All</a>
+  <% ['advance_payment_pending','advance_verified','production_started','quality_check','dispatch_ready','dispatched','delivered','cancelled'].forEach(function(s) { %>
+    <a href="/admin/orders?status=<%= s %>" class="<%= query.status === s ? 'active' : '' %>"><%= s.replace(/_/g,' ') %></a>
+  <% }) %>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" action="/admin/orders" style="display:flex;gap:0.6rem;align-items:flex-end">
+    <div class="field"><label>Search</label><input name="q" value="<%= query.q || '' %>" placeholder="order no, customer"></div>
+    <button class="btn btn-navy btn-sm">Search</button>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Advance</th><th>Status</th><th>Created</th><th></th></tr></thead>
+    <tbody>
+      <% orders.forEach(function(o) { %>
+        <tr>
+          <td><strong><%= o.order_number %></strong></td>
+          <td><%= o.customer_name || o.customer_email %></td>
+          <td><%= inr(o.total) %></td>
+          <td>
+            <%= inr(o.advance_amount) %><br>
+            <% if (o.advance_verified_at) { %><span class="pill pill-green">verified</span>
+            <% } else { %><span class="pill pill-gold">pending</span><% } %>
+          </td>
+          <td><span class="pill <%= o.status === 'delivered' ? 'pill-green' : o.status === 'cancelled' ? 'pill-red' : 'pill-gold' %>"><%= o.status.replace(/_/g,' ') %></span></td>
+          <td><%= fmtDate(o.created_at) %></td>
+          <td><a class="btn btn-navy btn-sm" href="/admin/orders/<%= o.id %>">Open</a></td>
+        </tr>
+      <% }) %>
+      <% if (!orders.length) { %><tr><td colspan="7" class="muted">No orders match.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pagination', { meta: meta, query: query }) %>
+
+<%- include('partials/foot') %>

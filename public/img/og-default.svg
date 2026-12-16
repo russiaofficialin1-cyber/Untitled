@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="KRYOFALCON — premium packaged drinking water">
+  <defs>
+    <linearGradient id="ogBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071527"/>
+      <stop offset="55%" stop-color="#0B1F3A"/>
+      <stop offset="100%" stop-color="#12283F"/>
+    </linearGradient>
+    <linearGradient id="ogGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E4C567"/>
+      <stop offset="100%" stop-color="#C9A227"/>
+    </linearGradient>
+    <radialGradient id="ogGlow" cx="0.78" cy="0.2" r="0.6">
+      <stop offset="0%" stop-color="#D6ECF7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#D6ECF7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#ogBg)"/>
+  <rect width="1200" height="630" fill="url(#ogGlow)"/>
+  <rect x="0" y="0" width="1200" height="6" fill="url(#ogGold)"/>
+  <g transform="translate(96, 168)">
+    <circle cx="44" cy="44" r="44" fill="none" stroke="url(#ogGold)" stroke-width="2.5"/>
+    <path d="M44 18 C 58 32, 76 50, 82 76 C 64 62, 54 60, 44 68 C 34 60, 24 62, 6 76 C 12 50, 30 32, 44 18 Z" fill="url(#ogGold)"/>
+    <text x="110" y="42" font-family="Helvetica, Arial, sans-serif" font-size="42" font-weight="bold" fill="#FFFFFF" letter-spacing="7">KRYOFALCON</text>
+    <text x="112" y="70" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#B8C0C8" letter-spacing="4">PREMIUM PACKAGED DRINKING WATER</text>
+    <text x="0" y="150" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="bold" fill="#FFFFFF">Custom bottle branding,</text>
+    <text x="0" y="196" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="bold" fill="url(#ogGold)">engineered for your brand.</text>
+    <text x="0" y="244" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#D6ECF7">250 ml · 500 ml · 1 litre  —  corporate, hotel, hospital, wedding and event labels</text>
+    <text x="0" y="300" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#B8C0C8">kryofalcon.com  ·  support@kryofalcon.com</text>
+  </g>
+</svg>

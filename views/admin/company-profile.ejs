@@ -1,0 +1,77 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Company &amp; Label</h1>
+    <p class="muted">The verified details printed on every custom label. Labels use this profile — never customer contact details, never a guessed licence number.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/admin/designs">Design reviews</a>
+  </div>
+</div>
+
+<% warnings.forEach(function (w) { %>
+  <div class="alert alert-warning"><%= w %></div>
+<% }) %>
+
+<div class="alert alert-info">
+  <strong>Print rule.</strong> Every saved label carries a protected band with the KRYOFALCON text wordmark, “<%= profile.presentedBy %>”, the official contact line and the legal line below. Customer phone numbers, e-mail addresses and websites are refused at save time. Leave a field empty if the fact is not verified — an empty field is safe, an invented one is not.
+</div>
+
+<div class="admin-form-card">
+  <h3>Identity and contact</h3>
+  <form method="POST" action="/admin/company-profile" data-busy>
+    <div class="form-grid" style="max-width:1000px">
+      <div><label>Legal entity name</label><input name="legalName" value="<%= profile.legalName %>" maxlength="190" placeholder="Exact registered name, if any"><p class="form-note">Use the real registration only. A proprietorship has no CIN.</p></div>
+      <div><label>Brand name on labels</label><input name="brandName" value="<%= profile.brandName %>" maxlength="120"></div>
+      <div><label>Brand line</label><input name="presentedBy" value="<%= profile.presentedBy %>" maxlength="120"></div>
+      <div><label>Official website</label><input name="website" value="<%= profile.website %>" maxlength="190" placeholder="kryofalcon.com"></div>
+      <div><label>Official e-mail</label><input name="email" value="<%= profile.email %>" maxlength="190" type="email"></div>
+      <div><label>Official contact number</label><input name="phone" value="<%= profile.phone %>" maxlength="30" placeholder="Printed on labels — leave empty until real"></div>
+      <div class="full"><label>Registered / operational address</label><textarea name="address" rows="2" maxlength="400"><%= profile.address %></textarea></div>
+    </div>
+
+    <h3 style="margin-top:1.4rem">Roles and legal declarations</h3>
+    <p class="form-note">State only the role KRYOFALCON actually holds. If a licensed third party bottles the water, record it as the manufacturer and keep KRYOFALCON as marketer.</p>
+    <div class="form-grid" style="max-width:1000px">
+      <div><label>Manufacturer name</label><input name="manufacturerName" value="<%= profile.manufacturerName %>" maxlength="190"></div>
+      <div><label>Manufacturer address</label><input name="manufacturerAddress" value="<%= profile.manufacturerAddress %>" maxlength="400"></div>
+      <div><label>Packer / bottler</label><input name="packerName" value="<%= profile.packerName %>" maxlength="190"></div>
+      <div><label>Packer address</label><input name="packerAddress" value="<%= profile.packerAddress %>" maxlength="400"></div>
+      <div><label>Marketer / brand owner</label><input name="marketerName" value="<%= profile.marketerName %>" maxlength="190"></div>
+      <div><label>FSSAI licence number</label><input name="fssaiLicence" value="<%= profile.fssaiLicence %>" maxlength="14" inputmode="numeric" placeholder="14 digits, only when held"><p class="form-note">Not every business model needs the same licence. Confirm before entering.</p></div>
+      <div><label>BIS licence number</label><input name="bisLicence" value="<%= profile.bisLicence %>" maxlength="60" placeholder="Only when valid and applicable"></div>
+      <div><label>Net quantity wording</label><input name="netQuantityNote" value="<%= profile.netQuantityNote %>" maxlength="120" placeholder="e.g. 500 ml — set per bottle size"></div>
+      <div class="full"><label>Extra footer note (optional)</label><input name="labelFooterNote" value="<%= profile.labelFooterNote %>" maxlength="300" placeholder="Short note printed in the brand band, if needed"></div>
+    </div>
+
+    <div class="alert alert-warning" style="margin-top:1rem">
+      <label style="font-weight:600"><input type="checkbox" name="confirm" value="on"> I have verified these details against the actual documents.</label>
+      <p class="form-note" style="margin-bottom:0">Required when you change the website, e-mail, phone, licence numbers or legal roles.</p>
+    </div>
+    <button class="btn btn-gold">Save company profile</button>
+  </form>
+</div>
+
+<div class="admin-form-card">
+  <h3>Revision history</h3>
+  <p class="form-note">Saved labels record the revision they used, so a printed bottle can always be traced to the details that were current at that time.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Revision</th><th>Action</th><th>By</th><th>When</th></tr></thead>
+      <tbody>
+        <% history.forEach(function (h) { %>
+          <tr>
+            <td>#<%= h.id %></td>
+            <td><span class="pill <%= h.action === 'verified' ? 'pill-green' : 'pill-grey' %>"><%= h.action %></span></td>
+            <td><%= h.admin_name || '—' %></td>
+            <td><%= fmtDateTime(h.created_at) %></td>
+          </tr>
+        <% }) %>
+        <% if (!history.length) { %><tr><td colspan="4" class="muted">No revisions yet.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

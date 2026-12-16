@@ -1,0 +1,76 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>User Management</h1>
+    <p class="muted">Registered customers, verification status and account controls.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/admin/users">Administrators &amp; roles →</a>
+    <a class="btn btn-outline btn-sm" href="/admin/customers/export.csv">Export CSV</a>
+  </div>
+</div>
+
+<div class="grid grid-4" style="gap:0.9rem;margin-bottom:1.2rem">
+  <div class="stat-card"><span class="stat-num"><%= stats ? stats.total || 0 : 0 %></span><span class="stat-label">Total customers</span></div>
+  <div class="stat-card"><span class="stat-num"><%= stats ? stats.verified || 0 : 0 %></span><span class="stat-label">Verified</span></div>
+  <div class="stat-card"><span class="stat-num"><%= stats ? stats.unverified || 0 : 0 %></span><span class="stat-label">Unverified</span></div>
+  <div class="stat-card"><span class="stat-num"><%= adminCount || 0 %></span><span class="stat-label">Administrators</span></div>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" action="/admin/customers" style="display:flex;gap:0.6rem;align-items:flex-end;flex-wrap:wrap">
+    <div class="field"><label>Search</label><input name="q" value="<%= query.q || '' %>" placeholder="UID, username, email, phone, name"></div>
+    <div class="field">
+      <label>Status</label>
+      <select name="status">
+        <option value="">all</option>
+        <% ['active','blocked','pending'].forEach(function(s) { %>
+          <option value="<%= s %>" <%= query.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label>Verified</label>
+      <select name="verified">
+        <option value="">all</option>
+        <option value="yes" <%= query.verified === 'yes' ? 'selected' : '' %>>verified</option>
+        <option value="no" <%= query.verified === 'no' ? 'selected' : '' %>>unverified</option>
+      </select>
+    </div>
+    <button class="btn btn-navy btn-sm">Search</button>
+    <a class="btn btn-outline btn-sm" href="/admin/customers">Reset</a>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>UID</th><th>Customer</th><th>Username</th><th>Phone</th><th>Verified</th><th>Orders</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+    <tbody>
+      <% customers.forEach(function(c) { %>
+        <tr>
+          <td><code><%= c.uid || '—' %></code></td>
+          <td>
+            <div style="display:flex;gap:0.6rem;align-items:center">
+              <% if (c.avatar_path) { %><img src="/<%= c.avatar_path %>" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover"><% } %>
+              <span><strong><%= c.full_name || '—' %></strong><br><small class="muted"><%= c.email %></small></span>
+            </div>
+            <% if (c.city || c.country) { %><small class="muted"><%= [c.city, c.state, c.country].filter(Boolean).join(', ') %></small><% } %>
+          </td>
+          <td><%= c.username ? '@' + c.username : '—' %></td>
+          <td><small><%= c.phone ? ((c.country_code || '') + ' ' + c.phone) : '—' %></small></td>
+          <td><span class="pill <%= c.email_verified_at ? 'pill-green' : 'pill-gold' %>"><%= c.email_verified_at ? 'verified' : 'unverified' %></span></td>
+          <td><%= c.order_count %></td>
+          <td><span class="pill <%= c.status === 'active' ? 'pill-green' : c.status === 'blocked' ? 'pill-red' : 'pill-gold' %>"><%= c.status %></span></td>
+          <td><small><%= fmtDate(c.created_at) %></small></td>
+          <td><a class="btn btn-navy btn-sm" href="/admin/customers/<%= c.id %>">Open</a></td>
+        </tr>
+      <% }) %>
+      <% if (!customers.length) { %><tr><td colspan="9" class="muted">No customers match.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pagination', { meta: meta, query: query }) %>
+
+<%- include('partials/foot') %>

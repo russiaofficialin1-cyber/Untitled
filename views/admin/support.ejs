@@ -1,0 +1,84 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Support Inbox</h1>
+    <p class="muted">Website conversations only. Customers see replies in the chat panel; no email, SMS or WhatsApp is sent.</p>
+  </div>
+</div>
+
+<div class="admin-form-card">
+  <h3>Support contact settings</h3>
+  <form method="POST" action="/admin/support/settings" data-busy>
+    <div class="form-grid" style="max-width:920px">
+      <div><label>Display name *</label><input name="display_name" required maxlength="120" value="<%= settings.display_name %>"></div>
+      <div><label>Country code *</label><input name="country_code" required maxlength="8" value="<%= settings.country_code %>"></div>
+      <div><label>Phone number</label><input name="phone" maxlength="25" value="<%= settings.phone || '' %>" placeholder="Leave empty until the real number is confirmed"></div>
+      <div><label>Working hours</label><input name="hours" maxlength="190" value="<%= settings.hours || '' %>"></div>
+      <div class="full"><label>Welcome text *</label><input name="welcome_text" required maxlength="400" value="<%= settings.welcome_text %>"></div>
+      <div><label class="switch-row"><input type="checkbox" name="phone_enabled" <%= settings.phone_enabled ? 'checked' : '' %>> Show the call button</label></div>
+      <div class="full"><button class="btn btn-gold">Save settings</button></div>
+    </div>
+    <p class="form-note">The call button stays hidden until you enter a real number and enable it.</p>
+  </form>
+</div>
+
+<div class="table-wrap" style="margin-top:1.2rem">
+  <table>
+    <thead><tr><th>Ticket</th><th>Customer</th><th>Last message</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+    <tbody>
+      <% conversations.forEach(function (c) { %>
+        <tr>
+          <td><strong><%= c.ticket_number %></strong><br><small class="muted"><%= c.subject || 'Support chat' %></small></td>
+          <td>
+            <%= c.account_name || c.guest_name || 'Guest' %><br>
+            <small class="muted"><%= c.uid ? c.uid + ' · ' : '' %><%= c.account_email || c.guest_email || c.guest_phone || '' %></small>
+          </td>
+          <td style="max-width:320px"><small><%= (c.last_body || '').slice(0, 120) %></small></td>
+          <td><span class="pill <%= c.status === 'resolved' ? 'pill-grey' : (c.status === 'pending' ? 'pill-green' : 'pill-ice') %>"><%= c.status %></span>
+            <% if (c.unread) { %><br><small class="muted"><%= c.unread %> new</small><% } %></td>
+          <td><small><%= fmtDateTime(c.last_message_at || c.created_at) %></small></td>
+          <td><a class="btn btn-navy btn-sm" href="/admin/support?id=<%= c.id %>">Open</a></td>
+        </tr>
+      <% }) %>
+      <% if (!conversations.length) { %><tr><td colspan="6" class="muted">No support conversations yet.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<% if (open) { %>
+<div class="admin-form-card" style="margin-top:1.2rem">
+  <h3><%= open.ticket_number %> — <%= open.account_name || open.guest_name || 'Guest' %></h3>
+  <p class="muted">
+    <%= open.uid ? 'UID ' + open.uid + ' · ' : '' %>
+    <%= open.account_email || open.guest_email || '' %>
+    <%= open.account_phone || open.guest_phone || '' %>
+    · Status: <strong><%= open.status %></strong>
+  </p>
+  <div style="max-height:420px;overflow:auto;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:.8rem;margin-bottom:1rem">
+    <% messages.forEach(function (m) { %>
+      <p style="margin:.4rem 0;padding:.5rem .7rem;border-radius:8px;background:<%= m.sender_type === 'admin' ? 'rgba(201,162,39,.16)' : 'rgba(255,255,255,.06)' %>">
+        <small class="muted"><%= m.sender_type === 'admin' ? 'Admin' : 'Customer' %> · <%= fmtDateTime(m.created_at) %></small><br>
+        <%= m.body %>
+      </p>
+    <% }) %>
+  </div>
+  <form method="POST" action="/admin/support/<%= open.id %>/reply" data-busy>
+    <label>Reply to the customer</label>
+    <textarea name="message" rows="3" required maxlength="4000"></textarea>
+    <div style="display:flex;gap:.6rem;margin-top:.6rem;flex-wrap:wrap">
+      <button class="btn btn-gold">Send reply</button>
+    </div>
+  </form>
+  <form method="POST" action="/admin/support/<%= open.id %>/status" style="margin-top:.8rem;display:flex;gap:.6rem;align-items:end">
+    <div><label>Status</label>
+      <select name="status">
+        <% ['open','pending','resolved'].forEach(function (s) { %><option value="<%= s %>" <%= open.status === s ? 'selected' : '' %>><%= s %></option><% }) %>
+      </select>
+    </div>
+    <button class="btn btn-outline">Update status</button>
+  </form>
+</div>
+<% } %>
+
+<%- include('partials/foot') %>

@@ -1,0 +1,100 @@
+/* KRYOFALCON customer dashboard */
+.dash-layout {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 1.4rem;
+  align-items: start;
+  padding: 1.6rem 0 3rem;
+}
+
+.dash-nav {
+  position: sticky;
+  top: 90px;
+  background: #fff;
+  border: 1px solid var(--line, #e3e9f0);
+  border-radius: 14px;
+  padding: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.dash-nav button, .dash-nav a, .dash-logout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 0.6rem 0.7rem;
+  border-radius: 9px;
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: var(--navy-700, #12314f);
+  text-decoration: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+.dash-nav button:hover, .dash-nav a:hover { background: #f2f6fb; }
+.dash-nav button.active {
+  background: linear-gradient(135deg, #0a1b33, #12314f);
+  color: #e6c65c;
+}
+.dash-nav form { margin: 0; }
+.dash-logout { color: #a12b2b !important; justify-content: flex-start; }
+.dash-nav .badge-count {
+  background: var(--gold-500, #c9a227);
+  color: #071426;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.05rem 0.42rem;
+}
+
+.dash-main { min-width: 0; }
+.dash-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+.dash-panel-head h2, .dash-panel-head h3 { margin: 0; }
+
+.stat-card {
+  background: linear-gradient(160deg, #0a1b33, #12314f);
+  color: #fff;
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+}
+.stat-num { font-size: 1.9rem; font-family: Georgia, serif; color: #e6c65c; font-weight: 700; }
+.stat-label { font-size: 0.8rem; color: #cfe0ee; }
+
+.dash-list { min-height: 60px; }
+
+.logo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.9rem; }
+.logo-card {
+  border: 1px solid var(--line, #e3e9f0);
+  border-radius: 12px;
+  padding: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  background: #fff;
+  font-size: 0.78rem;
+}
+.logo-card img { width: 100%; height: 84px; object-fit: contain; background: #f7f9fc; border-radius: 8px; }
+
+.dash-list .table-wrap { background: #fff; }
+
+@media (max-width: 900px) {
+  .dash-layout { grid-template-columns: 1fr; }
+  .dash-nav { position: static; flex-direction: row; flex-wrap: wrap; }
+  .dash-nav button, .dash-nav a { width: auto; }
+}

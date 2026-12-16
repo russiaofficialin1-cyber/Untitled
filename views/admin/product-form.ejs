@@ -1,0 +1,209 @@
+<%- include('partials/head', { title: title }) %>
+<%
+  var p = product;
+  function val(v) { return v == null ? '' : String(v); }
+%>
+
+<div class="admin-page-head">
+  <div>
+    <h1><%= p ? 'Edit — ' + p.name : 'Add Product' %></h1>
+    <p class="muted">All prices are entered by you — customers see “Price on request” until a price is published.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/admin/products">← Catalogue</a>
+    <% if (p) { %><a class="btn btn-outline btn-sm" href="/products/<%= p.slug %>" target="_blank">View on site ↗</a><% } %>
+  </div>
+</div>
+
+<form method="POST" action="/admin/products/save" data-busy>
+  <% if (p) { %><input type="hidden" name="id" value="<%= p.id %>"><% } %>
+
+  <div class="admin-form-card">
+    <h3>Basics</h3>
+    <div class="form-grid">
+      <div>
+        <label>Name *</label>
+        <input name="name" required maxlength="190" value="<%= val(p && p.name) %>">
+        <% if (formErrors && formErrors.name) { %><span class="field-error"><%= formErrors.name %></span><% } %>
+      </div>
+      <div>
+        <label>Slug *</label>
+        <input name="slug" required maxlength="220" value="<%= val(p && p.slug) %>" placeholder="500ml-premium-bottle">
+        <% if (formErrors && formErrors.slug) { %><span class="field-error"><%= formErrors.slug %></span><% } %>
+      </div>
+      <div>
+        <label>Category</label>
+        <select name="category_id">
+          <option value="">— none —</option>
+          <% categories.forEach(function(c) { %>
+            <option value="<%= c.id %>" <%= p && p.category_id === c.id ? 'selected' : '' %>><%= c.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <label>Bottle size</label>
+        <select name="bottle_size_id">
+          <option value="">— none —</option>
+          <% sizes.forEach(function(s) { %>
+            <option value="<%= s.id %>" <%= p && p.bottle_size_id === s.id ? 'selected' : '' %>><%= s.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <label>Product kind</label>
+        <select name="product_kind">
+          <option value="filled" <%= p && p.product_kind === 'filled' ? 'selected' : '' %>>Filled drinking water</option>
+          <option value="bottle_design" <%= p && p.product_kind === 'bottle_design' ? 'selected' : '' %>>Empty bottle shape (design reference)</option>
+        </select>
+        <p class="form-note">Bottle shapes are design/size references — not purchasable unless direct purchase is enabled below.</p>
+      </div>
+      <div>
+        <label>SKU</label>
+        <input name="sku" maxlength="80" value="<%= val(p && p.sku) %>">
+      </div>
+      <div class="full">
+        <label>Short description</label>
+        <input name="short_desc" maxlength="400" value="<%= val(p && p.short_desc) %>">
+      </div>
+      <div class="full">
+        <label>Full description (HTML allowed — admin authored)</label>
+        <textarea name="description" rows="5"><%= val(p && p.description) %></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Specification</h3>
+    <div class="form-grid">
+      <div><label>Material</label><input name="material" maxlength="80" value="<%= val(p && p.material) %>" placeholder="PET"></div>
+      <div><label>Dimensions</label><input name="dimensions" maxlength="120" value="<%= val(p && p.dimensions) %>" placeholder="as per manufacturer"></div>
+      <div><label>MOQ (bottles)</label><input type="number" name="moq_units" min="0" value="<%= val(p ? p.moq_units : 100) %>"></div>
+      <div><label>Carton quantity</label><input type="number" name="carton_qty" min="0" value="<%= val(p ? p.carton_qty : 24) %>"></div>
+      <div><label>Carton weight (kg)</label><input type="number" step="0.01" name="weight_kg_per_carton" value="<%= val(p && p.weight_kg_per_carton) %>"></div>
+      <div><label>Sort order</label><input type="number" name="sort_order" value="<%= val(p ? p.sort_order : 0) %>"></div>
+      <div class="full">
+        <label>Specifications JSON <span class="form-note">array of {"label":"…","value":"…"}</span></label>
+        <textarea name="specifications" rows="3" placeholder='[{"label":"Purification","value":"RO + UV"}]'><%= val(p && p.specifications) %></textarea>
+        <% if (formErrors && formErrors.specifications) { %><span class="field-error"><%= formErrors.specifications %></span><% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Pricing</h3>
+    <div class="form-grid">
+      <div><label>MRP (₹)</label><input type="number" step="0.01" min="0" name="mrp" value="<%= val(p && p.mrp) %>"></div>
+      <div>
+        <label>Selling price (₹)</label>
+        <input type="number" step="0.01" min="0" name="selling_price" value="<%= val(p && p.selling_price) %>">
+        <% if (formErrors && formErrors.selling_price) { %><span class="field-error"><%= formErrors.selling_price %></span><% } %>
+        <p class="form-note">Leave empty → “Price on request”. Never a misleading ₹0.</p>
+      </div>
+      <div><label>Customisation charge (₹/btl)</label><input type="number" step="0.01" min="0" name="customisation_price" value="<%= val(p && p.customisation_price) %>"></div>
+      <div><label>Carton price (₹)</label><input type="number" step="0.01" min="0" name="carton_price" value="<%= val(p && p.carton_price) %>"></div>
+      <div>
+        <label>Discount type</label>
+        <select name="discount_type">
+          <option value="">— none —</option>
+          <option value="percent" <%= p && p.discount_type === 'percent' ? 'selected' : '' %>>Percentage</option>
+          <option value="flat" <%= p && p.discount_type === 'flat' ? 'selected' : '' %>>Flat amount</option>
+        </select>
+      </div>
+      <div><label>Discount value</label><input type="number" step="0.01" min="0" name="discount_value" value="<%= val(p && p.discount_value) %>"></div>
+      <div>
+        <label>Price status</label>
+        <select name="price_status">
+          <option value="draft" <%= !p || p.price_status !== 'published' ? 'selected' : '' %>>Draft (show on request)</option>
+          <option value="published" <%= p && p.price_status === 'published' ? 'selected' : '' %>>Published (show price)</option>
+        </select>
+      </div>
+      <div><label>Price note</label><input name="price_note" maxlength="120" value="<%= val(p && p.price_note) %>"></div>
+      <div><label>Offer label</label><input name="offer_label" maxlength="120" value="<%= val(p && p.offer_label) %>" placeholder="Festive offer"></div>
+      <div><label>Offer valid until</label><input type="date" name="offer_valid_until" value="<%= val(p && p.offer_valid_until && p.offer_valid_until.toISOString ? p.offer_valid_until.toISOString().slice(0,10) : p && p.offer_valid_until) %>"></div>
+    </div>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Availability</h3>
+    <div class="form-grid">
+      <div><label>Stock quantity</label><input type="number" min="0" name="stock_qty" value="<%= val(p && p.stock_qty) %>"></div>
+      <div>&nbsp;</div>
+      <label class="matrix" style="grid-column:span 1"><input type="checkbox" name="in_stock" <%= !p || p.in_stock ? 'checked' : '' %>> In stock</label>
+      <label class="matrix"><input type="checkbox" name="is_available" <%= !p || p.is_available ? 'checked' : '' %>> Visible on website</label>
+      <label class="matrix"><input type="checkbox" name="is_featured" <%= p && p.is_featured ? 'checked' : '' %>> Featured</label>
+      <label class="matrix"><input type="checkbox" name="allow_direct_purchase" <%= p && p.allow_direct_purchase ? 'checked' : '' %>> Allow direct purchase</label>
+      <div class="full" style="display:flex;gap:0.6rem;margin-top:0.6rem">
+        <button class="btn btn-gold">Save product</button>
+        <a class="btn btn-outline" href="/admin/products">Cancel</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<% if (p) { %>
+  <!-- Media -->
+  <div class="admin-form-card">
+    <h3>Photographs &amp; gallery</h3>
+    <form method="POST" action="/admin/products/<%= p.id %>/media" enctype="multipart/form-data" data-fetch data-stay>
+      <div class="form-grid">
+        <div class="full">
+          <label>Add up to 6 images (PNG / JPG / WebP / GIF — magic-byte checked)</label>
+          <input type="file" name="files" accept="image/*" multiple required>
+        </div>
+        <div class="full"><button class="btn btn-navy btn-sm">Upload images</button></div>
+      </div>
+    </form>
+    <div class="grid grid-4" style="margin-top:0.9rem">
+      <% media.forEach(function(m) { %>
+        <div class="card" style="position:relative">
+          <div class="card-media" style="aspect-ratio:1/1">
+            <img src="/<%= m.file_path %>" alt="<%= m.alt_text || '' %>" loading="lazy">
+          </div>
+          <div class="card-body" style="padding:0.5rem 0.6rem;display:flex;gap:0.35rem;flex-wrap:wrap">
+            <% if (m.is_primary) { %><span class="pill pill-gold">primary</span><% } %>
+            <button class="btn btn-outline btn-sm" data-post="/admin/media/<%= m.id %>/primary">Make primary</button>
+            <button class="btn btn-danger btn-sm" data-post="/admin/media/<%= m.id %>/delete" data-confirm="Delete this image?">✕</button>
+          </div>
+        </div>
+      <% }) %>
+      <% if (!media.length) { %><p class="muted">No images yet — the bottle mockup is used as a fallback.</p><% } %>
+    </div>
+  </div>
+
+  <!-- Quantity slabs -->
+  <div class="admin-form-card">
+    <h3>Quantity slabs (bulk pricing)</h3>
+    <form method="POST" action="/admin/products/<%= p.id %>/slabs" data-fetch data-stay id="slabs-form">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Min qty</th><th>Max qty (blank = onward)</th><th>Unit price ₹</th><th>Carton price ₹</th><th></th></tr></thead>
+          <tbody id="slab-rows">
+            <% var rows = slabs.length ? slabs : [{ min_qty: '', max_qty: '', unit_price: '', carton_price: '' }]; %>
+            <% rows.forEach(function(s, i) { %>
+              <tr>
+                <td><input type="number" name="slabs[<%= i %>][min_qty]" value="<%= s.min_qty == null ? '' : s.min_qty %>" required></td>
+                <td><input type="number" name="slabs[<%= i %>][max_qty]" value="<%= s.max_qty == null ? '' : s.max_qty %>"></td>
+                <td><input type="number" step="0.01" name="slabs[<%= i %>][unit_price]" value="<%= s.unit_price == null ? '' : s.unit_price %>"></td>
+                <td><input type="number" step="0.01" name="slabs[<%= i %>][carton_price]" value="<%= s.carton_price == null ? '' : s.carton_price %>"></td>
+                <td><button type="button" class="btn btn-danger btn-sm" data-action="slab-remove">✕</button></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;gap:0.6rem;margin-top:0.7rem">
+        <button type="button" class="btn btn-outline btn-sm" data-action="slab-add">+ Add slab</button>
+        <button class="btn btn-navy btn-sm">Save slabs</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="admin-form-card">
+    <form method="POST" action="/admin/products/<%= p.id %>/delete" data-confirm="Archive this product? It will disappear from the website.">
+      <button class="btn btn-danger btn-sm">Archive product</button>
+      <span class="form-note">Archiving is reversible by the database team — nothing is hard-deleted.</span>
+    </form>
+  </div>
+<% } %>
+
+<%- include('partials/foot') %>

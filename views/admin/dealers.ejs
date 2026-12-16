@@ -1,0 +1,192 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Dealers &amp; Distributors</h1>
+    <p class="muted">Territory assignment, dealer applications and document verification. Dealer registration never grants admin access.</p>
+  </div>
+</div>
+
+<div class="admin-tabs">
+  <a href="#applications" class="active">Applications (<%= applications.length %>)</a>
+  <a href="#distributors">Distributors (<%= distributors.length %>)</a>
+  <a href="#territories">Territories (<%= territories.length %>)</a>
+  <a href="#documents">Documents (<%= docs.length %>)</a>
+</div>
+
+<!-- Applications -->
+<div class="admin-form-card" id="applications" style="margin-top:1.2rem">
+  <h3>Dealer applications</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Business</th><th>Contact</th><th>Category</th><th>Status</th><th style="width:340px">Decision</th></tr></thead>
+      <tbody>
+        <% applications.forEach(function(a) { %>
+          <tr>
+            <td><%= a.id %></td>
+            <td>
+              <strong><%= a.business_name %></strong>
+              <% if (a.account_email) { %><br><small class="muted">account: <%= a.account_email %></small><% } %>
+            </td>
+            <td><small><%= [a.contact_person, a.phone, a.email].filter(Boolean).join(' · ') %></small></td>
+            <td><small><%= a.category || '—' %></small></td>
+            <td><span class="pill <%= a.status === 'approved' ? 'pill-green' : a.status === 'rejected' ? 'pill-red' : 'pill-gold' %>"><%= (a.status || '').replace(/_/g,' ') %></span></td>
+            <td>
+              <form method="POST" action="/admin/dealers/applications/<%= a.id %>" data-busy style="display:flex;gap:0.4rem;flex-wrap:wrap">
+                <select name="status">
+                  <% ['submitted','under_review','approved','rejected'].forEach(function(s) { %>
+                    <option value="<%= s %>" <%= a.status === s ? 'selected' : '' %>><%= s %></option>
+                  <% }) %>
+                </select>
+                <input name="note" placeholder="admin note" maxlength="400" style="min-width:120px">
+                <button class="btn btn-navy btn-sm">Save</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (!applications.length) { %><tr><td colspan="6" class="muted">No applications yet.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start;margin-top:1.2rem">
+  <!-- Distributors -->
+  <div class="admin-form-card" id="distributors">
+    <h3>Add / edit distributor</h3>
+    <form method="POST" action="/admin/dealers/distributors" data-busy>
+      <input type="hidden" name="id" id="d-id" value="">
+      <div class="form-grid">
+        <div><label>Business name *</label><input name="business_name" id="d-business" required maxlength="190"></div>
+        <div><label>Owner name *</label><input name="owner_name" id="d-owner" required maxlength="160"></div>
+        <div><label>Email *</label><input type="email" name="email" id="d-email" required maxlength="190"></div>
+        <div><label>Phone *</label><input name="phone" id="d-phone" required maxlength="25"></div>
+        <div><label>City</label><input name="city" id="d-city" maxlength="120"></div>
+        <div><label>State</label><input name="state" id="d-state" value="Uttar Pradesh" maxlength="120"></div>
+        <div><label>Pincode</label><input name="pincode" id="d-pincode" maxlength="6"></div>
+        <div><label>GSTIN</label><input name="gstin" id="d-gstin" maxlength="20"></div>
+        <div><label>Credit terms</label><input name="credit_terms" id="d-credit" maxlength="120"></div>
+        <div>
+          <label>Status</label>
+          <select name="status" id="d-status">
+            <% ['enquiry','approved','active','suspended','rejected'].forEach(function(s) { %>
+              <option value="<%= s %>"><%= s %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="full"><label>Address</label><input name="address" id="d-address" maxlength="400"></div>
+        <div class="full"><label>Notes</label><textarea name="notes" id="d-notes" rows="2" maxlength="2000"></textarea></div>
+        <div class="full" style="display:flex;gap:0.6rem">
+          <button class="btn btn-gold">Save distributor</button>
+          <button type="button" class="btn btn-outline" data-action="d-reset">Clear</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="table-wrap" style="margin-top:1rem">
+      <table>
+        <thead><tr><th>Business</th><th>Contact</th><th>City</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <% distributors.forEach(function(d) { %>
+            <tr>
+              <td><strong><%= d.business_name %></strong></td>
+              <td><small><%= d.owner_name %><br><%= d.phone %></small></td>
+              <td><%= d.city || '—' %></td>
+              <td><span class="pill <%= d.status === 'active' ? 'pill-green' : d.status === 'rejected' || d.status === 'suspended' ? 'pill-red' : 'pill-gold' %>"><%= d.status %></span></td>
+              <td>
+                <button class="btn btn-navy btn-sm" data-action="d-edit"
+                  data-id="<%= d.id %>" data-business="<%= d.business_name %>" data-owner="<%= d.owner_name %>"
+                  data-email="<%= d.email %>" data-phone="<%= d.phone %>" data-city="<%= d.city || '' %>"
+                  data-state="<%= d.state || '' %>" data-pincode="<%= d.pincode || '' %>" data-gstin="<%= d.gstin || '' %>"
+                  data-credit="<%= d.credit_terms || '' %>" data-status="<%= d.status %>"
+                  data-address="<%= d.address || '' %>" data-notes="<%= d.notes || '' %>">Edit</button>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!distributors.length) { %><tr><td colspan="5" class="muted">No distributors yet.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <!-- Territories -->
+    <div class="admin-form-card" id="territories">
+      <h3>Assign territory</h3>
+      <form method="POST" action="/admin/dealers/territories" data-busy>
+        <div class="form-grid">
+          <div class="full">
+            <label>Distributor *</label>
+            <select name="distributor_id" required>
+              <% distributors.forEach(function(d) { %><option value="<%= d.id %>"><%= d.business_name %></option><% }) %>
+            </select>
+          </div>
+          <div>
+            <label>Zone</label>
+            <select name="zone_id">
+              <option value="">—</option>
+              <% zones.forEach(function(z) { %><option value="<%= z.id %>"><%= z.name %></option><% }) %>
+            </select>
+          </div>
+          <div><label>Area name *</label><input name="area_name" required maxlength="190"></div>
+          <div><label>PIN from</label><input name="pincode_from" maxlength="6"></div>
+          <div><label>PIN to</label><input name="pincode_to" maxlength="6"></div>
+          <div><label><input type="checkbox" name="is_exclusive"> Exclusive</label></div>
+          <div class="full"><label>Notes</label><input name="notes" maxlength="400"></div>
+          <div class="full"><button class="btn btn-navy btn-sm">Assign territory</button></div>
+        </div>
+      </form>
+
+      <div class="table-wrap" style="margin-top:1rem">
+        <table>
+          <thead><tr><th>Distributor</th><th>Area</th><th>Zone</th><th>PIN range</th><th>Excl.</th></tr></thead>
+          <tbody>
+            <% territories.forEach(function(t) { %>
+              <tr>
+                <td><%= t.business_name %></td>
+                <td><%= t.area_name %></td>
+                <td><%= t.zone_name || '—' %></td>
+                <td><small><%= [t.pincode_from, t.pincode_to].filter(Boolean).join(' – ') || '—' %></small></td>
+                <td><%= t.is_exclusive ? 'yes' : 'no' %></td>
+              </tr>
+            <% }) %>
+            <% if (!territories.length) { %><tr><td colspan="5" class="muted">No territories yet.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div class="admin-form-card" id="documents">
+      <h3>Dealer documents</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Document</th><th>Dealer</th><th>Verification</th><th style="width:220px">Action</th></tr></thead>
+          <tbody>
+            <% docs.forEach(function(dd) { %>
+              <tr>
+                <td>
+                  <strong><%= dd.doc_type || dd.filename || ('#' + dd.id) %></strong><br>
+                  <a href="/uploads/<%= dd.stored_name || dd.path || '' %>" target="_blank" class="muted"><small>view</small></a>
+                </td>
+                <td><small><%= dd.business_name || dd.app_business || '—' %></small></td>
+                <td><span class="pill <%= dd.verification_status === 'verified' ? 'pill-green' : dd.verification_status === 'rejected' ? 'pill-red' : 'pill-gold' %>"><%= dd.verification_status || 'pending' %></span></td>
+                <td>
+                  <select data-doc-id="<%= dd.id %>">
+                    <% ['pending','verified','rejected'].forEach(function(s) { %>
+                      <option value="<%= s %>" <%= dd.verification_status === s ? 'selected' : '' %>><%= s %></option>
+                    <% }) %>
+                  </select>
+                  <button class="btn btn-navy btn-sm" data-action="doc-verify" data-id="<%= dd.id %>">Save</button>
+                </td>
+              </tr>
+            <% }) %>
+            <% if (!docs.length) { %><tr><td colspan="4" class="muted">No dealer documents uploaded.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

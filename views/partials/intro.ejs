@@ -1,0 +1,175 @@
+<!--
+  Homepage brand intro. Primary layer: the real KRYOFALCON cinematic film
+  (Admin → Settings → Brand → Intro video). If the video is switched off, not
+  supplied, blocked by the browser or fails to load, the CSS/SVG flight below
+  plays instead. Session-remembered, reduced-motion aware, and never
+  skippable: the approved film finishes before the site opens.
+-->
+<%
+  var ib = (typeof brand !== 'undefined' && brand) ? brand : {};
+  var defaultVideo = '/media/video/kryofalcon-cinematic-intro-10s.mp4';
+  var defaultPoster = '/media/video/kryofalcon-intro-poster.jpg';
+  var introVideoPath = ib.introVideoPath || defaultVideo;
+  // A lighter copy of the same film for narrow screens (same frames, smaller
+  // file). Only the owner's own replacement video skips it.
+  var mobileVideoPath = '/media/video/kryofalcon-cinematic-intro-10s-mobile.mp4';
+  var introMobileVideo = introVideoPath === defaultVideo ? mobileVideoPath : '';
+  var introPosterPath = ib.introPosterPath || defaultPoster;
+  var introVideo = ib.introVideoEnabled !== false && !!introVideoPath;
+  var introPlayback = ['session', 'always', 'browser'].indexOf(ib.introPlayback) >= 0 ? ib.introPlayback : 'session';
+  var introMode = introVideo ? 'video' : 'animation';
+  // The old falcon/rooster logo icon was removed. The intro uses the existing
+  // owner film; if the film cannot play, the text-only intro panel remains.
+  var defaultBottle = '/img/products/bottle-500ml.svg';
+  var introBottlePath = ib.introBottlePath || defaultBottle;
+  var introTheme = ['navy', 'ink', 'gold'].indexOf(ib.introTheme) >= 0 ? ib.introTheme : 'navy';
+  var introWater = ib.introWater !== false;
+  var introDuration = Math.min(14, Math.max(4, Number(ib.introDuration) || 6.6));
+  var introSpeedOptions = [0.75, 1, 1.25, 1.5];
+  var introSpeed = introSpeedOptions.indexOf(Number(ib.introSpeed)) >= 0 ? Number(ib.introSpeed) : 1;
+  var dropCount = 9;
+  var sparkCount = 8;
+%>
+<div id="kfy-intro" class="kfy-intro kfy-intro--<%= introTheme %> kfy-intro--<%= introMode %><%= introWater ? '' : ' kfy-intro--no-water' %>"
+     data-duration="<%= introDuration %>" data-speed="<%= introSpeed %>"
+     data-mode="<%= introMode %>" data-playback="<%= introPlayback %>"
+     role="dialog" aria-modal="true" aria-label="KRYOFALCON brand introduction">
+
+  <% if (introVideo) { %>
+  <!-- the approved cinematic film: sharp portrait copy over a blurred fill -->
+  <div class="kfy-intro-video-layer" aria-hidden="true">
+    <img class="kfy-intro-video-fill" src="<%= introPosterPath %>" alt="" width="478" height="850" aria-hidden="true">
+    <video class="kfy-intro-video" data-intro-video src="<%= introVideoPath %>"
+           <% if (introMobileVideo) { %>data-mobile-src="<%= introMobileVideo %>"<% } %>
+           poster="<%= introPosterPath %>"
+           muted playsinline autoplay preload="auto" tabindex="-1" disablepictureinpicture></video>
+  </div>
+  <% } %>
+
+  <!-- sky: glow, light rays, drifting dust -->
+  <div class="kfy-intro-sky" aria-hidden="true">
+    <span class="kfy-intro-glow"></span>
+    <span class="kfy-intro-rays"></span>
+    <span class="kfy-intro-vignette"></span>
+    <% for (var d = 0; d < sparkCount; d++) { %>
+      <span class="kfy-intro-spark" style="--i:<%= d %>;--x:<%= 12 + (d * 11) %>%;--y:<%= 18 + ((d % 4) * 17) %>%"></span>
+    <% } %>
+    <span class="kfy-intro-waterline"></span>
+    <span class="kfy-intro-ripple kfy-intro-ripple-1"></span>
+    <span class="kfy-intro-ripple kfy-intro-ripple-2"></span>
+    <span class="kfy-intro-ripple kfy-intro-ripple-3"></span>
+  </div>
+
+  <div class="kfy-intro-stage" aria-hidden="true">
+    <!-- golden light trail across the intro stage -->
+    <svg class="kfy-intro-trail" viewBox="0 0 1200 420" preserveAspectRatio="none" focusable="false">
+      <defs>
+        <linearGradient id="kfyTrailGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#D6AD55" stop-opacity=".05"/>
+          <stop offset=".4" stop-color="#F3DFA6" stop-opacity=".5"/>
+          <stop offset=".78" stop-color="#FFF6D8" stop-opacity=".85"/>
+          <stop offset="1" stop-color="#FFFFFF" stop-opacity=".2"/>
+        </linearGradient>
+        <filter id="kfyTrailBlur" x="-10%" y="-40%" width="120%" height="180%">
+          <feGaussianBlur stdDeviation="5"/>
+        </filter>
+      </defs>
+      <path class="kfy-intro-trail-soft" pathLength="100"
+            d="M10 372 C 190 330 360 268 540 232 C 720 198 900 190 1180 214"
+            fill="none" stroke="#D6AD55" stroke-opacity=".2" stroke-width="9"
+            stroke-linecap="round" filter="url(#kfyTrailBlur)"/>
+      <path class="kfy-intro-trail-path" pathLength="100"
+            d="M10 372 C 190 330 360 268 540 232 C 720 198 900 190 1180 214"
+            fill="none" stroke="url(#kfyTrailGrad)" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Text-only fallback while the official logo file is unavailable. -->
+    <div class="kfy-intro-falcon kfy-intro-wordmark">
+      <span class="brand-wordmark brand-wordmark--light" role="img" aria-label="KRYOFALCON — packaged drinking water">
+        <strong>KRYOFALCON</strong>
+        <small>Drinking Water</small>
+      </span>
+    </div>
+
+    <!-- water: splash crown, droplets, mist -->
+    <div class="kfy-intro-splash">
+      <svg viewBox="0 0 900 420" width="100%" height="100%" focusable="false">
+        <defs>
+          <linearGradient id="kfySplash" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+            <stop offset=".5" stop-color="#b6e6f8" stop-opacity=".5"/>
+            <stop offset="1" stop-color="#8edcf2" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="kfyMist" cx="0.5" cy="0.8" r="0.6">
+            <stop offset="0" stop-color="#dff6ff" stop-opacity=".5"/>
+            <stop offset="1" stop-color="#dff6ff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="450" cy="360" rx="330" ry="52" fill="url(#kfyMist)"/>
+        <!-- crown of the splash -->
+        <g class="kfy-intro-crown" fill="none" stroke="url(#kfySplash)" stroke-linecap="round">
+          <% for (var c = 0; c < 7; c++) {
+               var cx = 450 + (c - 3) * 62;
+               var cy = 346 - Math.abs(c - 3) * 4;
+               var tall = 74 + (3 - Math.abs(c - 3)) * 26;
+          %>
+            <path d="M<%= cx %> <%= cy %> C <%= cx - 8 %> <%= cy - tall * 0.6 %> <%= cx - 3 %> <%= cy - tall %> <%= cx %> <%= (cy - tall) %>"
+                  stroke-width="<%= (2.6 - Math.abs(c - 3) * 0.3).toFixed(1) %>" stroke-opacity="<%= (0.85 - Math.abs(c - 3) * 0.12).toFixed(2) %>"/>
+          <% } %>
+        </g>
+        <!-- body of water -->
+        <g fill="none" stroke="#cdefff">
+          <ellipse cx="450" cy="358" rx="286" ry="40" stroke-opacity=".14"/>
+          <ellipse cx="450" cy="358" rx="222" ry="30" stroke-opacity=".22"/>
+          <ellipse cx="450" cy="358" rx="158" ry="21" stroke-opacity=".32"/>
+          <ellipse cx="450" cy="358" rx="96" ry="13" stroke-opacity=".44"/>
+        </g>
+        <ellipse cx="450" cy="358" rx="222" ry="20" fill="url(#kfySplash)"/>
+        <!-- droplets thrown up by the impact -->
+        <g class="kfy-intro-drops" fill="#eaf9ff">
+          <% var drops = [[150,196,7],[206,150,5],[268,118,6],[336,100,4],[424,92,7],[498,104,4],[566,124,6],[628,158,5],[700,198,7],[104,268,5],[796,264,5],[352,168,3.4],[552,174,3.4]];
+             for (var i = 0; i < drops.length; i++) { %>
+            <circle class="kfy-intro-drop" style="--i:<%= i %>" cx="<%= drops[i][0] %>" cy="<%= drops[i][1] %>" r="<%= drops[i][2] %>"/>
+          <% } %>
+        </g>
+        <g class="kfy-intro-streaks" stroke="#eaf9ff" stroke-linecap="round" fill="none">
+          <% var streaks = [[330,300,306,236],[380,318,368,252],[520,316,532,248],[566,300,586,240]];
+             for (var s = 0; s < streaks.length; s++) { %>
+            <path style="--i:<%= s %>" d="M<%= streaks[s][0] %> <%= streaks[s][1] %> L<%= streaks[s][2] %> <%= streaks[s][3] %>" stroke-width="2" stroke-opacity=".55"/>
+          <% } %>
+        </g>
+      </svg>
+    </div>
+
+    <!-- the bottle: rises out of the water, floats, catches the light -->
+    <div class="kfy-intro-bottle-rise">
+      <div class="kfy-intro-bottle-float">
+        <div class="kfy-intro-bottle" style="--kfy-bottle-mask:url('<%= introBottlePath %>')">
+          <img src="<%= introBottlePath %>" alt="" width="150" height="330">
+          <span class="kfy-intro-bottle-sheen"></span>
+          <span class="kfy-intro-bottle-reflection"></span>
+          <span class="kfy-intro-bottle-mist"></span>
+          <% for (var cd = 0; cd < 7; cd++) { %>
+            <span class="kfy-intro-cond" style="--i:<%= cd %>;--x:<%= 18 + (cd * 11) %>%;--y:<%= 24 + ((cd % 3) * 18) %>%"></span>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- wordmark reveal -->
+  <div class="kfy-intro-reveal">
+    <span class="kfy-intro-eyebrow">Premium Packaged Drinking Water</span>
+    <h2 class="kfy-intro-word"><span>KRYOFALCON</span></h2>
+    <span class="kfy-intro-rule"></span>
+    <p class="kfy-intro-line">Pure by Nature. Safe for You.</p>
+    <p class="kfy-intro-sub">Premium bottled water and customised bottle branding for businesses, hospitality, institutions and special occasions.</p>
+    <div class="kfy-intro-cta">
+      <a class="btn btn-gold" href="/products">Explore Our Bottles</a>
+      <a class="btn btn-ghost" href="/studio">Create Your Custom Bottle</a>
+    </div>
+  </div>
+
+  <noscript><style>#kfy-intro{display:none!important}html.kfy-intro-lock,html.kfy-intro-lock body{overflow:auto!important}</style></noscript>
+</div>
+<script src="/js/intro.js?v=4"></script>

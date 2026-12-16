@@ -1,0 +1,72 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>Database Health</h1>
+    <p class="muted">Live MySQL statistics for <code><%= process.env.DB_NAME || 'kryofalcon_db' %></code>.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-outline btn-sm" href="/admin/health">Refresh</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-tile"><span class="stat-tile-num"><%= tableCount %></span><span class="stat-tile-label">Tables</span></div>
+  <div class="stat-tile"><span class="stat-tile-num"><%= (dbSize / (1024 * 1024)).toFixed(1) %> MB</span><span class="stat-tile-label">Database size</span></div>
+  <div class="stat-tile"><span class="stat-tile-num"><%= migrations.length %></span><span class="stat-tile-label">Migrations applied</span></div>
+  <div class="stat-tile"><span class="stat-tile-num"><%= innodb.mc %></span><span class="stat-tile-label">Max connections</span></div>
+</div>
+
+<div class="admin-form-card" style="margin-top:1.2rem">
+  <h3>Server</h3>
+  <table class="kv-table" style="max-width:640px">
+    <tr><th>MySQL version</th><td><%= innodb.v %></td></tr>
+    <tr><th>Compile OS</th><td><%= innodb.os %></td></tr>
+    <tr><th>InnoDB buffer pool</th><td><%= (innodb.bps / (1024 * 1024)).toFixed(0) %> MB</td></tr>
+    <tr><th>Max connections</th><td><%= innodb.mc %></td></tr>
+  </table>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start">
+  <div class="admin-form-card">
+    <h3>Key record counts</h3>
+    <table class="kv-table">
+      <% Object.keys(keyCounts).forEach(function(t) { %>
+        <tr><th><code><%= t %></code></th><td><%= keyCounts[t] %></td></tr>
+      <% }) %>
+    </table>
+  </div>
+
+  <div class="admin-form-card">
+    <h3>Migrations</h3>
+    <div class="table-wrap" style="max-height:340px;overflow:auto">
+      <table>
+        <thead><tr><th>Migration</th><th>Applied</th></tr></thead>
+        <tbody>
+          <% migrations.forEach(function(m) { %>
+            <tr>
+              <td><code><%= m.name %></code></td>
+              <td><small><%= fmtDateTime(m.applied_at) %></small></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="admin-form-card">
+  <h3>All tables <small class="muted">(information_schema)</small></h3>
+  <div class="table-wrap" style="max-height:340px;overflow:auto">
+    <table>
+      <thead><tr><th>Table</th><th>Approx. rows</th></tr></thead>
+      <tbody>
+        <% counts.forEach(function(c) { %>
+          <tr><td><code><%= c.table_name %></code></td><td><%= c.table_rows || '—' %></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

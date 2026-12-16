@@ -1,0 +1,133 @@
+<%- include('partials/head', { title: title }) %>
+
+<div class="admin-page-head">
+  <div>
+    <h1>CRM &amp; Follow-up</h1>
+    <p class="muted">Leads, reminders, feedback and won deals: <%= wonCount %></p>
+  </div>
+</div>
+
+<div class="admin-tabs">
+  <a href="/admin/crm" class="<%= !query.stage ? 'active' : '' %>">All leads</a>
+  <% ['new','contacted','qualified','quotation','won','lost'].forEach(function(s) { %>
+    <a href="/admin/crm?stage=<%= s %>" class="<%= query.stage === s ? 'active' : '' %>"><%= s %></a>
+  <% }) %>
+</div>
+
+<div class="grid grid-2" style="gap:1.2rem;align-items:start;margin-top:1.2rem">
+  <!-- Leads -->
+  <div>
+    <div class="admin-form-card">
+      <h3>Leads <small class="muted">(due follow-ups first)</small></h3>
+      <% leads.forEach(function(l) { %>
+        <div class="lead-card">
+          <div class="lead-head">
+            <strong><%= l.name %></strong>
+            <span class="pill pill-ice"><%= l.stage %></span>
+            <% if (l.value_estimate) { %><span class="pill pill-gold"><%= inr(l.value_estimate) %></span><% } %>
+          </div>
+          <small class="muted">
+            <%= [l.company, l.email, l.phone].filter(Boolean).join(' · ') || '—' %>
+            · source: <%= l.source %>
+            <% if (l.assignee) { %> · assigned: <%= l.assignee %><% } %>
+          </small>
+          <% if (l.notes) { %><div class="lead-note"><%= (l.notes || '').slice(0, 160) %></div><% } %>
+          <div class="lead-actions">
+            <select data-lead-stage="<%= l.id %>">
+              <% ['new','contacted','qualified','quotation','won','lost'].forEach(function(s) { %>
+                <option value="<%= s %>" <%= l.stage === s ? 'selected' : '' %>><%= s %></option>
+              <% }) %>
+            </select>
+            <select data-lead-assignee="<%= l.id %>">
+              <option value="">— unassigned —</option>
+              <% admins.forEach(function(a) { %>
+                <option value="<%= a.id %>" <%= l.assigned_to === a.id ? 'selected' : '' %>><%= a.full_name %></option>
+              <% }) %>
+            </select>
+            <input type="datetime-local" data-lead-followup="<%= l.id %>"
+              value="<%= l.next_followup_at ? String(l.next_followup_at).slice(0, 16).replace(' ', 'T') : '' %>">
+            <button class="btn btn-navy btn-sm" data-action="lead-update" data-id="<%= l.id %>">Save</button>
+          </div>
+        </div>
+      <% }) %>
+      <% if (!leads.length) { %><p class="muted">No leads in this stage.</p><% } %>
+    </div>
+
+    <!-- New lead -->
+    <div class="admin-form-card">
+      <h3>Add lead</h3>
+      <form method="POST" action="/admin/crm/leads" data-busy>
+        <div class="form-grid">
+          <div><label>Name *</label><input name="name" required maxlength="160"></div>
+          <div><label>Company</label><input name="company" maxlength="190"></div>
+          <div><label>Email</label><input type="email" name="email" maxlength="190"></div>
+          <div><label>Phone</label><input name="phone" maxlength="25"></div>
+          <div><label>Source</label><input name="source" value="manual" maxlength="60"></div>
+          <div><label>Category</label><input name="category" maxlength="60" placeholder="hotel, hospital…"></div>
+          <div><label>Value estimate ₹</label><input type="number" step="0.01" name="value_estimate"></div>
+          <div>
+            <label>Assign to</label>
+            <select name="assigned_to">
+              <option value="">—</option>
+              <% admins.forEach(function(a) { %><option value="<%= a.id %>"><%= a.full_name %></option><% }) %>
+            </select>
+          </div>
+          <div><label>Next follow-up</label><input type="datetime-local" name="next_followup_at"></div>
+          <div class="full"><label>Notes</label><textarea name="notes" rows="2" maxlength="2000"></textarea></div>
+          <div class="full"><button class="btn btn-gold">Create lead</button></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <!-- Reminders -->
+    <div class="admin-form-card">
+      <h3>Reminders <small class="muted">(next 7 days)</small></h3>
+      <% remindersDue.forEach(function(r) { %>
+        <div class="list-row">
+          <div>
+            <strong><%= r.title %></strong><br>
+            <small class="muted"><%= r.customer_email || '' %> <%= r.note || '' %> · <%= fmtDateTime(r.remind_at) %></small>
+          </div>
+          <form method="POST" action="/admin/crm/reminders/<%= r.id %>/done" data-busy>
+            <button class="btn btn-outline btn-sm">✓ Done</button>
+          </form>
+        </div>
+      <% }) %>
+      <% if (!remindersDue.length) { %><p class="muted">Nothing due.</p><% } %>
+
+      <h3 style="margin-top:1rem">New reminder</h3>
+      <form method="POST" action="/admin/crm/reminders" data-busy>
+        <div class="form-grid">
+          <div class="full"><label>Title *</label><input name="title" required maxlength="190"></div>
+          <div><label>Remind at *</label><input type="datetime-local" name="remind_at" required></div>
+          <div><label>Lead ID</label><input type="number" name="lead_id"></div>
+          <div class="full"><label>Note</label><input name="note" maxlength="500"></div>
+          <div class="full"><button class="btn btn-navy btn-sm">Set reminder</button></div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Feedback -->
+    <div class="admin-form-card">
+      <h3>Customer feedback &amp; reviews</h3>
+      <% feedback.forEach(function(f) { %>
+        <div class="list-row">
+          <div>
+            <strong>★ <%= f.rating || '—' %></strong> <%= (f.comment || '').slice(0, 120) %><br>
+            <small class="muted"><%= f.email || '' %> <%= f.order_number || '' %> · <%= f.is_published ? 'published' : 'hidden' %></small>
+          </div>
+          <form method="POST" action="/admin/crm/feedback/<%= f.id %>/publish" data-busy>
+            <button class="btn btn-outline btn-sm"><%= f.is_published ? 'Hide' : 'Publish' %></button>
+          </form>
+        </div>
+      <% }) %>
+      <% if (!feedback.length) { %><p class="muted">No feedback yet.</p><% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/pagination', { meta: meta, query: query }) %>
+
+<%- include('partials/foot') %>
