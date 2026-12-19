@@ -34,10 +34,25 @@ function registrationView(req, res, extra) {
   const formBody = locals.formBody || req.session.formBody || null;
   const formErrors = locals.formErrors || req.session.formErrors || null;
   const countries = geo.countries;
-  const callingCodes = require('../lib/countries');
+  const callingCodeList = require('../lib/countries');
+  const dialByCode = new Map(callingCodeList.map((c) => [c.code, c.dial]));
+  let phoneCallingCode = null;
+  try { phoneCallingCode = require('libphonenumber-js').getCountryCallingCode; } catch (_) { phoneCallingCode = null; }
+  // Every country in the Country dropdown has a matching entry in the calling
+  // code dropdown (same ISO code), so selecting either one can update the
+  // other and the two never disagree.
+  const callingCodes = countries.map((c) => {
+    let dial = dialByCode.get(c.code);
+    if (!dial && phoneCallingCode) {
+      try { dial = '+' + phoneCallingCode(c.code); } catch (_) { dial = ''; }
+    }
+    return dial ? { code: c.code, name: c.name, dial } : null;
+  }).filter(Boolean);
   const selectedCountry = geo.countryByName(formBody && formBody.country)
     || geo.countryByCode(formBody && formBody.country_iso)
     || geo.countryByCode('IN');
+  const dialForCountry = callingCodes.find((c) => c.code === selectedCountry.code);
+  const selectedDial = dialForCountry ? dialForCountry.dial : '+91';
   const states = geo.statesForCountryCode(selectedCountry.code);
   const selectedState = formBody && formBody.state ? String(formBody.state) : '';
   const next = safeLocalPath(req.session.returnTo);
@@ -46,6 +61,7 @@ function registrationView(req, res, extra) {
     countries,
     callingCodes,
     selectedCountry,
+    selectedDial,
     states,
     selectedState,
     postal: geo.postalRule(selectedCountry.code),

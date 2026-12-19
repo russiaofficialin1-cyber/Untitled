@@ -56,7 +56,7 @@ test('all five bottle cards open their own detail page and offer a quotation act
 
   const productsPage = await client.get('/products');
   assert.equal(productsPage.status, 200);
-  assert.equal((productsPage.text.match(/class="card product-card"/g) || []).length, 6, 'five sizes plus custom label');
+  assert.equal((productsPage.text.match(/class="card product-card"/g) || []).length, 5, 'only the five real bottle products are listed');
 
   const css = fs.readFileSync('public/css/kfy.css', 'utf8');
   assert.match(css, /\.product-card \.card-title a::after\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0/,
@@ -99,9 +99,10 @@ test('unverified treatment, testing and facility claims are not published', asyn
 test('image markup and studio wording stay honest about proportions and 2D preview', async () => {
   const client = h.newClient();
   const home = await client.get('/');
-  assert.match(home.text, /class="label-art"[^>]*width="450" height="1102"/, 'label artwork uses its real 450x1102 portrait size');
+  assert.match(home.text, /src="\/media\/products\/KRYOFALCON-PRODUCT-BOTTLE-500ML\.jpg"/, 'the custom branding section shows a real bottle photograph');
+  assert.doesNotMatch(home.text, /media\/label\/KRYOFALCON-LABEL-DESIGN-01\.png/, 'standalone label artwork is not shown on the public homepage');
   assert.match(home.text, /width="896" height="1120"/, 'bottle photographs use their real 896x1120 size');
-  assert.match(home.text, /object-fit:\s*contain|kfy\.css\?v=32/, 'updated stylesheet is loaded');
+  assert.match(home.text, /object-fit:\s*contain|kfy\.css\?v=33/, 'updated stylesheet is loaded');
 
   const studio = await client.get('/studio');
   assert.equal(studio.status, 200);
@@ -114,18 +115,18 @@ test('image markup and studio wording stay honest about proportions and 2D previ
 test('motion assets and cache version are served', async () => {
   const client = h.newClient();
   const home = await client.get('/');
-  assert.match(home.text, /\/css\/kfy\.css\?v=32/);
-  assert.match(home.text, /\/js\/animations\.js\?v=26/);
+  assert.match(home.text, /\/css\/kfy\.css\?v=33/);
+  assert.match(home.text, /\/js\/animations\.js\?v=27/);
   assert.match(home.text, /\/js\/carousel\.js\?v=24/);
 
-  const js = await client.get('/js/animations.js?v=26');
+  const js = await client.get('/js/animations.js?v=27');
   assert.equal(js.status, 200);
   for (const name of ['initPageAnimations', 'initHeroAnimations', 'initScrollReveals', 'initMaskReveals', 'initParallax', 'initProductAnimations', 'initWaterEffects', 'initNavigationAnimations', 'cleanupAnimations']) {
     assert.ok(js.text.includes(name), `${name} utility exists`);
   }
   assert.match(js.text, /prefers-reduced-motion: reduce/);
 
-  const css = await client.get('/css/kfy.css?v=32');
+  const css = await client.get('/css/kfy.css?v=33');
   assert.equal(css.status, 200);
   assert.match(css.text, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css.text, /\.kfy-reveal-in/);
@@ -156,7 +157,8 @@ test('homepage carousel keeps rotating without hover and never pauses on pointer
 test('layout stability: lazy artwork is reserved, anchors clear the header and dark sections stay readable', async () => {
   const css = fs.readFileSync('public/css/kfy.css', 'utf8');
   assert.match(css, /scroll-padding-top:\s*calc\(var\(--kfy-header-h\)/, 'anchors scroll clear of the sticky header');
-  assert.match(css, /\.label-art\s*\{[^}]*height:\s*460px;[^}]*aspect-ratio:\s*450 \/ 1102/, 'label artwork reserves its 460 px box before loading');
+  assert.doesNotMatch(css, /\.site-header\s*\{[^}]*backdrop-filter/, 'the sticky header does not run a backdrop blur');
+  assert.match(css, /\.hero::after\s*\{[^}]*\}/, 'the hero light pool rule stays in the stylesheet');
   assert.doesNotMatch(css, /img\[loading="lazy"\]\s*\{[^}]*content-visibility/, 'lazy images are not collapsed to zero height');
   assert.match(css, /\.hero,\s*\.page-hero,\s*\.section-dark[^{]*\{[^}]*--muted-ink:\s*#/, 'dark surfaces keep light muted text');
   assert.match(css, /\.steps li\s*\{[^}]*color:\s*var\(--text/, 'numbered steps use dark text on light pages');

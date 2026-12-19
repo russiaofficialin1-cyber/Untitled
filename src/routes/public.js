@@ -20,7 +20,7 @@ router.get('/', async (req, res, next) => {
   try {
     const [banners, products, featuredTemplates, founders, testimonials, offers, categories, films, carouselItems, carouselRow] = await Promise.all([
       db.all("SELECT * FROM banners WHERE location = 'home_hero' AND status = 'published' AND (publish_at IS NULL OR publish_at <= UTC_TIMESTAMP()) AND (expire_at IS NULL OR expire_at >= UTC_TIMESTAMP()) ORDER BY sort_order LIMIT 5"),
-      db.all('SELECT p.*, bs.name AS size_name, bs.badge_text, bs.image_path AS size_image, bs.image_status AS size_image_status FROM products p LEFT JOIN bottle_sizes bs ON bs.id = p.bottle_size_id WHERE p.is_available = 1 AND p.deleted_at IS NULL ORDER BY p.sort_order, p.id LIMIT 6'),
+      db.all('SELECT p.*, bs.name AS size_name, bs.volume_ml, bs.badge_text, bs.image_path AS size_image, bs.image_status AS size_image_status FROM products p LEFT JOIN bottle_sizes bs ON bs.id = p.bottle_size_id WHERE p.is_available = 1 AND p.deleted_at IS NULL ORDER BY p.sort_order, p.id LIMIT 6'),
       db.all("SELECT id, name, slug, category_id, thumbnail_svg, is_featured FROM design_templates WHERE status = 'published' ORDER BY is_featured DESC, usage_count DESC, id LIMIT 8"),
       // Placeholder rows stay unpublished until the owner supplies real people
       // and photographs — a public "Founder Name — placeholder" card is not honest.
@@ -93,7 +93,7 @@ router.get('/products', async (req, res, next) => {
     if (catSlug) { where.push('c.slug = ?'); params.push(catSlug); }
     const total = (await db.one(`SELECT COUNT(*) AS c FROM products p LEFT JOIN product_categories c ON c.id = p.category_id WHERE ${where.join(' AND ')}`, params)).c;
     const products = await db.all(
-      `SELECT p.*, c.name AS category_name, c.slug AS category_slug, bs.name AS size_name, bs.badge_text,
+      `SELECT p.*, c.name AS category_name, c.slug AS category_slug, bs.name AS size_name, bs.volume_ml, bs.badge_text,
               bs.image_path AS size_image, bs.image_status AS size_image_status,
               (SELECT file_path FROM product_media pm WHERE pm.product_id = p.id AND pm.media_type = 'image' ORDER BY pm.is_primary DESC, pm.sort_order LIMIT 1) AS primary_image
        FROM products p
@@ -104,7 +104,10 @@ router.get('/products', async (req, res, next) => {
        LIMIT ? OFFSET ?`,
       [...params, limit, (pg - 1) * limit]
     );
-    const cats = await db.all('SELECT id, name, slug FROM product_categories WHERE is_active = 1 ORDER BY sort_order');
+    const cats = await db.all(`SELECT c.id, c.name, c.slug FROM product_categories c
+      WHERE c.is_active = 1
+        AND EXISTS (SELECT 1 FROM products p WHERE p.category_id = c.id AND p.is_available = 1 AND p.deleted_at IS NULL)
+      ORDER BY c.sort_order`);
     const pageRow = await db.one("SELECT * FROM website_pages WHERE slug = 'products'");
     res.render('site/products', {
       title: (pageRow && pageRow.meta_title) || 'Our Products',
@@ -123,14 +126,14 @@ router.get('/products/:slug', async (req, res, next) => {
        FROM products p
        LEFT JOIN product_categories c ON c.id = p.category_id
        LEFT JOIN bottle_sizes bs ON bs.id = p.bottle_size_id
-       WHERE p.slug = ? AND p.deleted_at IS NULL`,
+       WHERE p.slug = ? AND p.deleted_at IS NULL AND p.is_available = 1`,
       [req.params.slug]
     );
     if (!product) return res.status(404).render('site/message', { title: 'Not found', message: 'That product does not exist.' });
     const [media, slabs, related] = await Promise.all([
       db.all('SELECT * FROM product_media WHERE product_id = ? ORDER BY is_primary DESC, sort_order', [product.id]),
       db.all('SELECT * FROM quantity_slabs WHERE product_id = ? ORDER BY min_qty', [product.id]),
-      db.all(`SELECT p.id, p.name, p.slug, p.short_desc, p.price_status, p.selling_price, bs.image_path AS size_image
+      db.all(`SELECT p.id, p.name, p.slug, p.short_desc, p.price_status, p.selling_price, bs.image_path AS size_image, bs.volume_ml
               FROM products p LEFT JOIN bottle_sizes bs ON bs.id = p.bottle_size_id
               WHERE p.category_id = ? AND p.id != ? AND p.deleted_at IS NULL AND p.is_available = 1 ORDER BY p.sort_order LIMIT 4`,
         [product.category_id, product.id]),

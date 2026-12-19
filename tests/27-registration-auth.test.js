@@ -40,9 +40,15 @@ test('registration page has independent eye buttons and removed confusing fields
 
   assert.match(html, /id="full-name-preview"/, 'full name is shown as a preview, not a redundant input');
   assert.doesNotMatch(html, /name="full_name"/, 'no Full Name input');
-  assert.match(html, /id="reg-phone-code"/, 'country calling code selector exists');
+  assert.match(html, /id="reg-phone-code"/, 'country calling code field exists');
   assert.match(html, /id="country-search"/, 'country search box exists');
   assert.match(html, /id="state-search"/, 'state search box exists');
+  // Every search input sits inside its own dropdown panel; none is external.
+  assert.match(html, /class="kfy-combo" data-combo="country"[\s\S]*?id="country-search"[\s\S]*?id="reg-country"/, 'country search is inside the country dropdown');
+  assert.match(html, /class="kfy-combo" data-combo="calling-code"[\s\S]*?id="calling-code-search"[\s\S]*?id="reg-phone-code"/, 'calling-code search is inside the calling-code dropdown');
+  assert.match(html, /class="kfy-combo" id="state-combo"[\s\S]*?id="state-search"[\s\S]*?id="reg-state-select"/, 'state search is inside the state dropdown');
+  assert.equal((html.match(/name="country"/g) || []).length, 1, 'only one Country field is submitted');
+  assert.equal((html.match(/type="search"/g) || []).length, 3, 'only the three in-dropdown search inputs exist');
   assert.doesNotMatch(html, /name="category"|Customer category/i, 'customer category is absent from registration');
   assert.doesNotMatch(html, /PIN \/ Postal code/i, 'combined PIN / Postal code label is not used');
 
@@ -51,9 +57,10 @@ test('registration page has independent eye buttons and removed confusing fields
   assert.match(html, /name="account_type" value="business"/);
   assert.match(html, /id="business-fields"[^>]*hidden/, 'company field is hidden for personal customers');
   assert.match(html, /id="reg-company"[^>]*disabled/, 'company field is disabled for personal customers');
-  assert.match(html, /<option value="India"[^>]*data-code="IN"[^>]*selected/, 'India is the default country');
-  assert.match(html, /<option value="Uttar Pradesh"/, 'Indian states are rendered for the default country');
-  assert.match(html, /<option value="Ladakh"/, 'union territories are included');
+  assert.match(html, /data-value="India"[^>]*data-code="IN"[^>]*aria-selected="true"/, 'India is the default country');
+  assert.match(html, /data-value="\+91"/, 'the Indian calling code is available');
+  assert.match(html, /data-value="Uttar Pradesh"/, 'Indian states are rendered for the default country');
+  assert.match(html, /data-value="Ladakh"/, 'union territories are included');
   assert.match(html, /At least 8 characters, with letters and numbers/, 'password rules stay visible');
 
   const authUi = fs.readFileSync('public/js/auth-return.js', 'utf8');
@@ -67,6 +74,9 @@ test('registration page has independent eye buttons and removed confusing fields
   assert.match(regJs, /stateSelect\.value = '';[\s\S]*stateManual\.value = '';/, 'changing country clears the old state');
   assert.match(regJs, /businessWrap\.hidden = !business/, 'business option reveals the company field');
   assert.match(regJs, /pinLabel\.textContent = r\.label/, 'postal label follows the selected country');
+  assert.match(regJs, /countryCombo\.opts\.onSelect[\s\S]*?codeCombo\.select\(dialOption, true\)/, 'selecting a country updates the calling code');
+  assert.match(regJs, /codeCombo\.opts\.onSelect[\s\S]*?countryCombo\.select\(countryOption, true\)/, 'selecting a calling code updates the country');
+  assert.match(regJs, /search\.focus\(\)/, 'opening a dropdown focuses its search box');
 });
 
 test('India registration builds Full Name from first/last, saves address and completes OTP + login', async () => {
@@ -376,20 +386,20 @@ test('premium motion is loaded on public, auth, Studio and dashboard pages and r
   for (const p of pages) {
     const res = await c.get(p);
     assert.equal(res.status, 200);
-    assert.match(res.text, /\/js\/animations\.js\?v=26/, `${p} loads animations.js`);
+    assert.match(res.text, /\/js\/animations\.js\?v=27/, `${p} loads animations.js`);
   }
 
   const customer = h.newClient();
   await customer.post('/login', { form: { email: EMAIL, password: PASSWORD } });
   const dash = await customer.get('/dashboard');
-  assert.match(dash.text, /\/js\/animations\.js\?v=26/, 'dashboard loads animations.js');
+  assert.match(dash.text, /\/js\/animations\.js\?v=27/, 'dashboard loads animations.js');
 
-  const js = await c.get('/js/animations.js?v=26');
+  const js = await c.get('/js/animations.js?v=27');
   assert.equal(js.status, 200);
   for (const token of ['.auth-card', '.studio-side', '.studio-main', '.dash-main', '.product-card', 'prefers-reduced-motion: reduce', 'reducedMotion']) {
     assert.ok(js.text.includes(token), `animations.js includes ${token}`);
   }
-  const css = await c.get('/css/kfy.css?v=32');
+  const css = await c.get('/css/kfy.css?v=33');
   assert.equal(css.status, 200);
   assert.match(css.text, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css.text, /\.brand-wordmark/);

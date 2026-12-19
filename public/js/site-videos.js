@@ -17,10 +17,16 @@
   var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   var saveData = !!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')));
 
+  var entries = [];
+
   function pauseOthers(except) {
     films.forEach(function (other) {
       if (other !== except && !other.paused) other.pause();
     });
+  }
+
+  function pauseAll() {
+    films.forEach(function (v) { if (!v.paused) v.pause(); });
   }
 
   films.forEach(function (video) {
@@ -29,12 +35,17 @@
     var frame = video.closest('.film-frame') || video.closest('[data-film-section]');
     var sound = frame ? frame.querySelector('[data-film-sound]') : null;
     var wantsAutoplay = video.getAttribute('data-autoplay') === '1';
+    var entry = { video: video, inView: false, wantsAutoplay: wantsAutoplay, sound: sound };
+    entries.push(entry);
 
     if (video.getAttribute('data-loop') === '1') video.loop = true;
+    // Do not hint the decoder to stay warm when the film is far off-screen.
+    try { if (wantsAutoplay) { video.disablePictureInPicture = true; video.preload = 'none'; } } catch (_) { /* ignore */ }
 
     video.addEventListener('play', function () {
       pauseOthers(video);
       if (sound) sound.setAttribute('aria-pressed', String(!video.muted));
+      if (document.hidden) video.pause();
     });
 
     video.addEventListener('error', function () {
@@ -56,9 +67,12 @@
     if (reduceMotion || saveData) return;
 
     if ('IntersectionObserver' in window) {
-      var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
+      var observer = new IntersectionObserver(function (observed) {
+        observed.forEach(function (item) {
+          if (item.target !== video) return;
+          entry.inView = item.isIntersecting && item.intersectionRatio >= 0.4;
+          if (entry.inView) {
+            if (document.hidden || reduceMotion || saveData) return;
             video.muted = true;
             if (sound) {
               sound.setAttribute('aria-pressed', 'false');
@@ -74,4 +88,19 @@
       observer.observe(video);
     }
   });
+
+  // Never decode a film in a hidden tab or after the page is left.
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      pauseAll();
+      return;
+    }
+    entries.forEach(function (entry) {
+      if (!entry.inView || !entry.wantsAutoplay || reduceMotion || saveData) return;
+      var attempt = entry.video.play();
+      if (attempt && attempt.catch) attempt.catch(function () { /* blocked */ });
+    });
+  });
+  window.addEventListener('pagehide', pauseAll);
+  window.addEventListener('beforeunload', pauseAll);
 })();

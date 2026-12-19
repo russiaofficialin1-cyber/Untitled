@@ -5,6 +5,7 @@
   var fb = formBody || {};
   var fe = formErrors || {};
   var country = selectedCountry || { code: 'IN', name: 'India' };
+  var countryDial = (typeof selectedDial !== 'undefined' && selectedDial) ? selectedDial : '+91';
   var countryStates = states || [];
   var selectedStateValue = selectedState || '';
   var postalInfo = postal || { label: 'Postal Code', pattern: '[A-Za-z0-9][A-Za-z0-9 -]{1,11}', maxLength: 12, inputMode: 'text', example: '' };
@@ -58,13 +59,24 @@
         <% if (fe.email) { %><span class="field-error"><%= fe.email %></span><% } %>
       </div>
       <div>
-        <label for="reg-phone-code">Country calling code</label>
-        <select id="reg-phone-code" name="phone_country_code" autocomplete="tel-country-code" data-searchable="calling-code">
-          <% (callingCodes || []).forEach(function (c) { %>
-            <option value="<%= c.dial %>" <%= (fb.phone_country_code || '+91') === c.dial ? 'selected' : '' %>><%= c.name %> (<%= c.dial %>)</option>
-          <% }) %>
-        </select>
-        <input type="search" id="calling-code-search" placeholder="Search country or code" aria-label="Search calling code" style="margin-top:0.4rem">
+        <label id="reg-phone-code-label">Country calling code</label>
+        <div class="kfy-combo" data-combo="calling-code" data-selected-code="<%= country.code %>">
+          <button type="button" class="kfy-combo-toggle" id="reg-phone-code-toggle" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="reg-phone-code-label reg-phone-code-value">
+            <span class="kfy-combo-value" id="reg-phone-code-value" data-combo-value><%= countryDial %> · <%= country.name %></span>
+            <span class="kfy-combo-caret" aria-hidden="true"></span>
+          </button>
+          <div class="kfy-combo-menu" hidden>
+            <input type="search" class="kfy-combo-search" id="calling-code-search" placeholder="Search country or calling code" aria-label="Search calling code" autocomplete="off">
+            <ul class="kfy-combo-options" role="listbox" id="reg-phone-code-list" aria-label="Country calling codes">
+              <% (callingCodes || []).forEach(function (c) { %>
+                <li class="kfy-combo-option" role="option" id="cc-<%= c.code %>" data-value="<%= c.dial %>" data-code="<%= c.code %>" data-label="<%= c.dial %> · <%= c.name %>" aria-selected="<%= c.code === country.code ? 'true' : 'false' %>"><span><%= c.name %></span><span class="kfy-combo-code"><%= c.dial %></span></li>
+              <% }) %>
+            </ul>
+            <p class="kfy-combo-empty" hidden>No country or calling code matches your search.</p>
+          </div>
+          <input type="hidden" id="reg-phone-code" name="phone_country_code" value="<%= countryDial %>">
+        </div>
+        <p class="form-note">Updates automatically with the selected country.</p>
       </div>
       <div>
         <label for="reg-phone">Mobile number <span class="form-note">optional</span></label>
@@ -133,24 +145,43 @@
         <input id="reg-address2" name="address_line2" maxlength="255" autocomplete="address-line2" value="<%= fb.address_line2 || '' %>">
       </div>
       <div>
-        <label for="reg-country">Country</label>
-        <input type="search" id="country-search" placeholder="Search country" aria-label="Search country" style="margin-bottom:0.4rem">
-        <select id="reg-country" name="country" autocomplete="country-name" data-state-url="/api/geo/states">
-          <% countries.forEach(function (c) { %>
-            <option value="<%= c.name %>" data-code="<%= c.code %>" <%= c.code === country.code ? 'selected' : '' %>><%= c.name %></option>
-          <% }) %>
-        </select>
+        <label id="reg-country-label">Country</label>
+        <div class="kfy-combo" data-combo="country" data-selected-code="<%= country.code %>" data-state-url="/api/geo/states">
+          <button type="button" class="kfy-combo-toggle" id="reg-country-toggle" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="reg-country-label reg-country-value">
+            <span class="kfy-combo-value" id="reg-country-value" data-combo-value><%= country.name %></span>
+            <span class="kfy-combo-caret" aria-hidden="true"></span>
+          </button>
+          <div class="kfy-combo-menu" hidden>
+            <input type="search" class="kfy-combo-search" id="country-search" placeholder="Search country" aria-label="Search country" autocomplete="off">
+            <ul class="kfy-combo-options" role="listbox" id="reg-country-list" aria-label="Countries">
+              <% countries.forEach(function (c) { %>
+                <li class="kfy-combo-option" role="option" id="country-<%= c.code %>" data-value="<%= c.name %>" data-code="<%= c.code %>" aria-selected="<%= c.code === country.code ? 'true' : 'false' %>"><span><%= c.name %></span><span class="kfy-combo-code"><%= c.code %></span></li>
+              <% }) %>
+            </ul>
+            <p class="kfy-combo-empty" hidden>No country matches your search.</p>
+          </div>
+          <input type="hidden" id="reg-country" name="country" value="<%= country.name %>">
+        </div>
         <% if (fe.country) { %><span class="field-error"><%= fe.country %></span><% } %>
       </div>
       <div>
-        <label for="reg-state-select">State / Province</label>
-        <input type="search" id="state-search" placeholder="Search state or province" aria-label="Search state" style="margin-bottom:0.4rem">
-        <select id="reg-state-select" name="state" autocomplete="address-level1" <%= hasStates ? '' : 'hidden disabled' %>>
-          <option value="">Select state / province</option>
-          <% countryStates.forEach(function (s) { %>
-            <option value="<%= s %>" <%= selectedStateMatch === s ? 'selected' : '' %>><%= s %></option>
-          <% }) %>
-        </select>
+        <label id="reg-state-label">State / Province</label>
+        <div class="kfy-combo" id="state-combo" data-combo="state" <%= hasStates ? '' : 'hidden' %>>
+          <button type="button" class="kfy-combo-toggle" id="reg-state-toggle" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="reg-state-label reg-state-value" <%= hasStates ? '' : 'disabled' %>>
+            <span class="kfy-combo-value" id="reg-state-value" data-combo-value><%= selectedStateMatch || 'Select state / province' %></span>
+            <span class="kfy-combo-caret" aria-hidden="true"></span>
+          </button>
+          <div class="kfy-combo-menu" hidden>
+            <input type="search" class="kfy-combo-search" id="state-search" placeholder="Search state or province" aria-label="Search state or province" autocomplete="off">
+            <ul class="kfy-combo-options" role="listbox" id="reg-state-select-list" aria-label="States and provinces">
+              <% countryStates.forEach(function (s, i) { %>
+                <li class="kfy-combo-option" role="option" id="state-<%= i %>" data-value="<%= s %>" aria-selected="<%= selectedStateMatch === s ? 'true' : 'false' %>"><span><%= s %></span></li>
+              <% }) %>
+            </ul>
+            <p class="kfy-combo-empty" hidden>No state or province matches your search.</p>
+          </div>
+          <input type="hidden" id="reg-state-select" name="state" value="<%= selectedStateMatch %>" <%= hasStates ? '' : 'disabled' %>>
+        </div>
         <input id="reg-state-manual" name="state" maxlength="120" autocomplete="address-level1" placeholder="Enter state, province or region" value="<%= hasStates ? '' : selectedStateValue %>" <%= hasStates ? 'hidden disabled' : '' %>>
         <p class="form-note" id="state-help" aria-live="polite"><%= hasStates ? 'States and union territories load from the selected country.' : 'No state list is available for this country. Enter the state, province or region manually.' %></p>
         <% if (fe.state) { %><span class="field-error"><%= fe.state %></span><% } %>
@@ -176,5 +207,5 @@
   </div>
 </div>
 
-<script src="/js/register.js?v=24" defer></script>
+<script src="/js/register.js?v=27" defer></script>
 <%- include('../partials/footer') %>

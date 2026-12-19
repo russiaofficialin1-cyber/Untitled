@@ -10,9 +10,11 @@ var items = (typeof heights !== 'undefined' && heights) ? heights : [
 ];
 function bottleFile(badge) {
   var s = String(badge || '');
-  if (/250/.test(s)) return '/img/products/bottle-250ml.svg';
-  if (/1\s*(l|litre|liter|000)/i.test(s)) return '/img/products/bottle-1litre.svg';
-  return '/img/products/bottle-500ml.svg';
+  if (/200/.test(s)) return '/media/products/KRYOFALCON-PRODUCT-BOTTLE-200ML.jpg';
+  if (/250/.test(s)) return '/media/products/KRYOFALCON-PRODUCT-BOTTLE-250ML.jpg';
+  if (/750/.test(s)) return '/media/products/KRYOFALCON-PRODUCT-BOTTLE-750ML.jpg';
+  if (/1\s*(l|litre|liter|000)/i.test(s)) return '/media/carousel/KRYOFALCON-PRODUCT-BOTTLE-1L.png.jpeg';
+  return '/media/products/KRYOFALCON-PRODUCT-BOTTLE-500ML.jpg';
 }
 function bottleAlt(badge) {
   var s = String(badge || '');

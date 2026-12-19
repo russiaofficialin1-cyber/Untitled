@@ -115,46 +115,14 @@
     return nodes;
   }
 
-  /* Restrained parallax: a few pixels of drift on large campaign images. */
+  /* Scroll parallax was removed. On every scroll frame it read layout for
+     each large campaign image and then wrote a CSS variable back onto it,
+     forcing style recalc and repaint of big images while the visitor scrolled.
+     The images keep their markup hook (data-parallax) but stay still so the
+     page scrolls at a smooth frame rate. This function remains so existing
+     callers and cleanup code keep working. */
   function initParallax() {
-    if (reduceMotion || saveData) return [];
-    var nodes = Array.prototype.slice.call(document.querySelectorAll('img[data-parallax]'));
-    if (!nodes.length || !window.requestAnimationFrame) return [];
-    var query = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    var frame = null;
-    function allowed() {
-      return window.innerWidth >= 768 && !document.hidden && !(query && query.matches);
-    }
-    function update() {
-      frame = null;
-      if (!allowed()) {
-        nodes.forEach(function (img) { img.style.removeProperty('--kfy-parallax'); });
-        return;
-      }
-      var vh = window.innerHeight || document.documentElement.clientHeight;
-      nodes.forEach(function (img) {
-        var host = img.parentElement || img;
-        var rect = host.getBoundingClientRect();
-        if (rect.bottom < -80 || rect.top > vh + 80) return;
-        var speed = Number(img.getAttribute('data-parallax'));
-        if (!isFinite(speed)) speed = 0.05;
-        speed = Math.max(-0.12, Math.min(0.12, speed));
-        var offset = ((rect.top + rect.height / 2) - vh / 2) * speed;
-        offset = Math.max(-14, Math.min(14, offset));
-        img.style.setProperty('--kfy-parallax', offset.toFixed(1) + 'px');
-      });
-    }
-    function onScroll() { if (!frame) frame = window.requestAnimationFrame(update); }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    update();
-    parallaxCleanups.push(function () {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-      nodes.forEach(function (img) { img.style.removeProperty('--kfy-parallax'); });
-    });
-    return parallaxCleanups;
+    return [];
   }
 
   function initProductAnimations() {
@@ -268,7 +236,6 @@
       initHeroAnimations();
       initScrollReveals();
       initMaskReveals();
-      initParallax();
       initProductAnimations();
       initWaterEffects();
       initNavigationAnimations();
